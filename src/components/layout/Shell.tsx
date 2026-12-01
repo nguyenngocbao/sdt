@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Bell, BookOpen, ChevronDown, ClipboardCheck, FileText, ListChecks, LogOut, Menu, PanelLeftClose,
+  Bell, BookOpen, ChevronDown, ClipboardCheck, FileText, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, School, Search, ShieldCheck, Users, X, type LucideIcon,
 } from 'lucide-react'
 import { useApp, MAN_HINH_THEO_VAI_TRO, type ManHinh } from '../../lib/store'
@@ -9,6 +9,7 @@ import { TEN_DE_TAI, CHU_DE_TRIEN_KHAI, Y_COT_LOI } from '../../lib/dedai'
 import { Avatar, Chip, Toast } from '../ui/Ui'
 import type { VaiTro } from '../../types'
 import { useAuth } from '../../lib/auth'
+import { GioiThieu } from './GioiThieu'
 
 interface MucNav { nhan: string; icon: LucideIcon; man: ManHinh }
 
@@ -20,6 +21,7 @@ const NAV: MucNav[] = [
   { nhan: 'Duyệt gợi ý', icon: ShieldCheck, man: 'D' },
   { nhan: 'Chấm', icon: ListChecks, man: 'E' },
   { nhan: 'Lớp học', icon: School, man: 'F' },
+  { nhan: 'Hướng dẫn', icon: HelpCircle, man: 'H' },
 ]
 
 const TEN_VAI_TRO: Record<VaiTro, string> = { HOC_SINH: 'Học sinh', GIAO_VIEN: 'Giáo viên', QUAN_TRI: 'Quản trị viên' }
@@ -119,7 +121,7 @@ function BangTaiKhoan({ dong }: { dong: () => void }) {
 }
 
 /* ── Đầu trang ──────────────────────────────────────────────────────────────── */
-function DauTrang({ moThanhBen }: { moThanhBen: () => void }) {
+function DauTrang({ moThanhBen, moHuongDan }: { moThanhBen: () => void; moHuongDan: () => void }) {
   const { s } = useApp()
   const { user, lop_dang_chon, doi_lop } = useAuth()
   const [moDemo, setMoDemo] = useState(false)
@@ -160,6 +162,7 @@ function DauTrang({ moThanhBen }: { moThanhBen: () => void }) {
               </select>
             </label>
           )}
+          <button type="button" onClick={moHuongDan} className="flex items-center gap-1 rounded-full px-3 py-2 text-[12.5px] font-semibold text-ink-soft hover:bg-slate-100"><HelpCircle size={18} aria-hidden />Hướng dẫn</button>
           <div ref={refChuong} className="relative">
             <button onClick={() => setMoChuong((v) => !v)} className="relative rounded-full p-2 text-ink-soft hover:bg-slate-100" aria-label="Thông báo (0)">
               <Bell size={20} />
@@ -192,6 +195,8 @@ function DauTrang({ moThanhBen }: { moThanhBen: () => void }) {
 export function Shell({ children }: { children: ReactNode }) {
   const [thuGon, setThuGon] = useState(false)
   const [moNgacNhien, setMoNgacNhien] = useState(false)
+  const [moHuongDan, setMoHuongDan] = useState(false)
+  const { user } = useAuth()
   return (
     <div className="flex min-h-full">
       <aside className={`sticky top-0 hidden h-screen shrink-0 transition-[width] duration-200 lg:block ${thuGon ? 'w-[72px]' : 'w-[210px]'}`}>
@@ -208,12 +213,13 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 border-b border-brand-100 bg-brand-50 px-4 py-1.5 text-[11.5px] text-brand-800 lg:px-6">
           <Chip tone="teal">MVP</Chip>
-          <span className="truncate">Các chức năng học tập đang được chuẩn bị. Chế độ nghiên cứu hiển thị mã màn hình.</span>
+          <span className="truncate">Bản thử nghiệm của đề tài. Cần hỗ trợ cách dùng, bấm “Hướng dẫn” ở góc trên.</span>
         </div>
-        <DauTrang moThanhBen={() => setMoNgacNhien(true)} />
+        <DauTrang moThanhBen={() => setMoNgacNhien(true)} moHuongDan={() => setMoHuongDan(true)} />
         <main className="px-4 pb-10 pt-4 lg:px-6">{children}</main>
       </div>
       <Toast />
+      {user && <GioiThieu userId={user.id} vaiTro={user.vai_tro} moLai={moHuongDan} onDong={() => setMoHuongDan(false)} />}
     </div>
   )
 }

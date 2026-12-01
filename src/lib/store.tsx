@@ -2,12 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { NopPhieuInput, Phieu, VaiTro } from '../types'
 import { request } from './auth'
 
-export type ManHinh = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'
+export type ManHinh = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'
 
 export const MAN_HINH_THEO_VAI_TRO: Record<VaiTro, readonly ManHinh[]> = {
-  HOC_SINH: ['A', 'B', 'G'],
-  GIAO_VIEN: ['C', 'D', 'E', 'F'],
-  QUAN_TRI: ['A', 'B', 'G', 'C', 'D', 'E', 'F'],
+  HOC_SINH: ['A', 'B', 'G', 'H'],
+  GIAO_VIEN: ['C', 'D', 'E', 'F', 'H'],
+  QUAN_TRI: ['A', 'B', 'G', 'C', 'D', 'E', 'F', 'H'],
 }
 export const MAN_HINH_MAC_DINH: Record<VaiTro, ManHinh> = { HOC_SINH: 'A', GIAO_VIEN: 'C', QUAN_TRI: 'C' }
 
