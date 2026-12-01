@@ -4,6 +4,7 @@ import { Pool } from 'pg'
 import { taoGoiYLuat } from './goi-y-luat.mjs'
 import { ghiQuanSat, lopCuaGiaoVien } from './quan-sat.mjs'
 import { duyet, ghiSuKienNopLai, hangCho, thongKeNhanh } from './duyet-goi-y.mjs'
+import { ghiQuyetDinh } from './quyet-dinh.mjs'
 import { guiTraoDoi, hoiThoaiCuaHocSinh, hoiThoaiCuaLop } from './trao-doi.mjs'
 import { cacLopCuaToi, chonLopDangDay, dinhTuyenLop } from './lop.mjs'
 
@@ -214,6 +215,15 @@ const server = createServer(async (request, response) => {
       if (!ID_RE.test(traoDoiMatch[1])) return json(response, 400, { message: 'Mã gợi ý không hợp lệ.' })
       const ketQua = await guiTraoDoi(pool, user, traoDoiMatch[1], await body(request))
       if (ketQua.code === 201) await audit(user, 'TRAO_DOI_GOI_Y', `GOI_Y:${traoDoiMatch[1]}`, { loai: ketQua.data.tin.loai })
+      return json(response, ketQua.code, ketQua.data)
+    }
+    const quyetDinhMatch = url.pathname.match(/^\/api\/goi-y\/([^/]+)\/quyet-dinh$/)
+    if (request.method === 'POST' && quyetDinhMatch) {
+      const user = await currentUser(request)
+      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
+      if (!ID_RE.test(quyetDinhMatch[1])) return json(response, 400, { message: 'Mã gợi ý không hợp lệ.' })
+      const ketQua = await ghiQuyetDinh(pool, user, quyetDinhMatch[1], await body(request))
+      if (ketQua.code === 201) await audit(user, 'QUYET_DINH_GOI_Y', `GOI_Y:${quyetDinhMatch[1]}`, { lua_chon: ketQua.data.quyet_dinh.lua_chon })
       return json(response, ketQua.code, ketQua.data)
     }
     if (url.pathname.startsWith('/api/gv/')) {

@@ -39,7 +39,18 @@ export interface GoiYChoEm {
   nguon?: 'LUAT' | 'AI'
   gv_da_sua?: boolean
   can_cu?: string[]
+  quyet_dinh?: QuyetDinhHs | null
 }
+
+export type LuaChon = 'DUNG' | 'DIEU_CHINH' | 'KHONG_DUNG' | 'CHUA'
+export interface QuyetDinhHs { lua_chon: LuaChon; ly_do_nhanh: string | null; ly_do: string | null; thoi_diem: string; so_lan_doi?: number }
+export const TEN_LUA_CHON: Record<LuaChon, string> = { DUNG: 'Dùng', DIEU_CHINH: 'Điều chỉnh', KHONG_DUNG: 'Không dùng', CHUA: 'Chưa quyết định' }
+export const LY_DO_NHANH: Record<string, string> = {
+  PHU_HOP_DU_LIEU: 'Phù hợp với dữ liệu thử nghiệm', PHU_HOP_YEU_CAU: 'Phù hợp với yêu cầu thiết kế', GIAI_QUYET_KHO_KHAN: 'Giúp giải quyết khó khăn hiện tại',
+  KHONG_HOP_VAT_LIEU: 'Không phù hợp với ràng buộc vật liệu', CHUA_DU_MINH_CHUNG: 'Chưa đủ minh chứng', CO_PHUONG_AN_KHAC: 'Em có phương án khác', KHAC: 'Lí do khác',
+}
+export const luuQuyetDinh = (goiYId: string, b: { lua_chon: LuaChon; ly_do_nhanh?: string; ly_do?: string; ma_gui: string }) =>
+  request(`/api/goi-y/${goiYId}/quyet-dinh`, { method: 'POST', body: JSON.stringify(b) })
 
 export interface MucTraoDoiGv extends GoiYChoEm { ma_hs: string; ho_ten: string; tin_cuoi_luc: string }
 

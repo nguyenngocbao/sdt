@@ -3,6 +3,7 @@ import { CircleCheck, CircleHelp, Clock, Lightbulb, MessageCircle, RotateCcw, Th
 import { Nut } from '../ui/Ui'
 import { HopSoanTin, KhungTin, TienTrinh } from './HoiThoai'
 import { NhanNguon, nguonCuaGoiY } from './NhanNguon'
+import { QuyetDinhGoiY } from './QuyetDinhGoiY'
 import { ViSaoNhanGoiY } from './ViSaoNhanGoiY'
 import { guiTraoDoi, taoMaGui, type GoiYChoEm, type LoaiTin } from './api'
 
@@ -68,6 +69,7 @@ export function TheGoiYChoEm({ g, onDoi, onLamLai }: { g: GoiYChoEm; onDoi: () =
 
       {!xong && (
         <div className="space-y-2.5 border-t border-line pt-3">
+          <QuyetDinhGoiY goiYId={g.id} hienHanh={g.quyet_dinh} onDoi={onDoi} />
           {soan ? (
             <HopSoanTin
               tuDong

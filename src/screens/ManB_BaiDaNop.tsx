@@ -7,7 +7,7 @@ import { XemTheoMau } from '../components/phieu/FormTheoMau'
 import { MAU, type LoaiTheoMau } from '../data/mauPhieu'
 import { chenhLech, layMoiPhieu, type PhieuDaNop, type TomTatLanThu } from '../data/phieu'
 import { HANH_TRINH } from '../data/hanhTrinh'
-import { layGoiYCuaToi, type GoiYChoEm } from '../components/goiy/api'
+import { layGoiYCuaToi, TEN_LUA_CHON, type GoiYChoEm } from '../components/goiy/api'
 import { NhanNguon, nguonCuaGoiY } from '../components/goiy/NhanNguon'
 import { thongTinNhanh } from '../data/nhanh'
 import { CircleCheck, Circle, CircleDot, Lock, GitBranch } from 'lucide-react'
@@ -96,6 +96,7 @@ function LoTrinh({ phieu, goiY }: { phieu: PhieuDaNop[]; goiY: GoiYChoEm[] }) {
                     <GitBranch size={15} className="shrink-0 text-brand-600" aria-hidden />
                     <span className="min-w-0 flex-1"><b>Nhánh riêng của em:</b> {thongTinNhanh(g.nhanh)?.ten ?? g.nhanh}</span>
                     <NhanNguon nguon={nguonCuaGoiY(g)} nho />
+                    <span className="basis-full text-[12.5px] text-ink-soft">{g.quyet_dinh ? `Em đã chọn: ${TEN_LUA_CHON[g.quyet_dinh.lua_chon]}` : 'Em chưa quyết định với gợi ý này.'}</span>
                   </div>
                 ))}
               </div>

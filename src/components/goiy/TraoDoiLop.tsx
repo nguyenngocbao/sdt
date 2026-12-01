@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Avatar, Chip, Trong } from '../ui/Ui'
 import { HopSoanTin, KhungTin, TienTrinh } from './HoiThoai'
-import { guiTraoDoi, type BuocTraoDoi, type MucTraoDoiGv } from './api'
+import { guiTraoDoi, TEN_LUA_CHON, LY_DO_NHANH, type BuocTraoDoi, type MucTraoDoiGv } from './api'
 
 /** Thứ tự, nhãn và màu của năm trạng thái, dùng chung cho thanh tổng quan, bộ lọc và chip trên thẻ. */
 export const BUOC: { id: BuocTraoDoi; nhan: string; ngan: string; tone: 'rose' | 'slate' | 'blue' | 'teal' | 'green'; nen: string }[] = [
@@ -81,6 +81,9 @@ function TheTraoDoi({ m, onDoi }: { m: MucTraoDoiGv; onDoi: () => void }) {
       </header>
       <TienTrinh buoc={m.buoc} nhan={['Đã gửi gợi ý', 'Em phản hồi', 'Em làm lại']} />
       {mo && <>
+        {m.quyet_dinh && (
+          <p className="rounded-xl bg-slate-50 px-3 py-2 text-[13px] text-ink"><b>Em chọn: {TEN_LUA_CHON[m.quyet_dinh.lua_chon]}.</b>{m.quyet_dinh.ly_do_nhanh && <> {LY_DO_NHANH[m.quyet_dinh.ly_do_nhanh]}.</>}{m.quyet_dinh.ly_do && <span className="block whitespace-pre-wrap text-ink-soft">“{m.quyet_dinh.ly_do}”</span>}</p>
+        )}
         <KhungTin goiY={m.noi_dung} goiYLuc={m.thoi_diem} tin={m.trao_doi} toi="GIAO_VIEN" tenKia={m.ho_ten} />
         {m.buoc === 'DA_LAM_LAI'
           ? m.nop_lai_luc && <p className="text-[13px] text-emerald-800">Em đã nộp lại phiếu {m.loai_phieu} lúc {new Date(m.nop_lai_luc).toLocaleString('vi-VN')}.</p>

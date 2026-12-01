@@ -1,6 +1,7 @@
 /* Hội thoại quanh gợi ý: học sinh phản hồi, giáo viên trả lời, hệ thống biết em đã làm lại chưa.
  * trao_doi là append-only. Trạng thái của mỗi gợi ý được tính lại từ dữ liệu, không lưu riêng. */
 import { GOI_Y_HIEU_LUC, cauGuiHocSinh } from './duyet-goi-y.mjs'
+import { quyetDinhHienHanh } from './quyet-dinh.mjs'
 
 const LOAI_HS = ['HIEU_ROI', 'CHUA_HIEU', 'HOI']
 const CAN_CAU = ['HOI', 'TRA_LOI']
@@ -57,8 +58,10 @@ function dinhDang(g, tin) {
 export async function hoiThoaiCuaHocSinh(pool, maHs) {
   const { rows } = await pool.query(`${DA_TOI_EM} AND x.ma_hs = $1 ORDER BY x.thoi_diem_quyet, x.id`, [maHs])
   const tin = await napTin(pool, rows.map((r) => r.id))
+  const qd = await quyetDinhHienHanh(pool, rows.map((r) => r.id))
   return rows.map((g) => ({
     ...dinhDang(g, tin.get(String(g.id))),
+    quyet_dinh: qd.get(String(g.id)) ?? null,
     nguon: g.nguon,
     gv_da_sua: g.tt_hieu_luc === 'SUA',
     can_cu: String(g.can_cu ?? '').split(/\n+/).map((x) => x.trim()).filter(Boolean),
@@ -72,9 +75,10 @@ export async function hoiThoaiCuaLop(pool, user) {
   if (user.vai_tro !== 'QUAN_TRI') { tham.push(user.lop_id); lop = ` AND x.lop_id = $1` }
   const { rows } = await pool.query(`${DA_TOI_EM}${lop} ORDER BY x.thoi_diem_quyet, x.id`, tham)
   const tin = await napTin(pool, rows.map((r) => r.id))
+  const qd = await quyetDinhHienHanh(pool, rows.map((r) => r.id))
   const muc = rows.map((g) => {
     const ds = tin.get(String(g.id))
-    return { ...dinhDang(g, ds), ho_ten: g.ho_ten, tin_cuoi_luc: ds[ds.length - 1]?.thoi_diem ?? g.thoi_diem_quyet }
+    return { ...dinhDang(g, ds), quyet_dinh: qd.get(String(g.id)) ?? null, ho_ten: g.ho_ten, tin_cuoi_luc: ds[ds.length - 1]?.thoi_diem ?? g.thoi_diem_quyet }
   })
   muc.sort((a, b) => THU_TU_BUOC.indexOf(a.buoc) - THU_TU_BUOC.indexOf(b.buoc) || new Date(a.tin_cuoi_luc) - new Date(b.tin_cuoi_luc))
   const dem = Object.fromEntries(THU_TU_BUOC.map((b) => [b, muc.filter((m) => m.buoc === b).length]))

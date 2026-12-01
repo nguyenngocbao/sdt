@@ -6,7 +6,7 @@ import { FormTheoMau } from '../components/phieu/FormTheoMau'
 import { MAU, type LoaiTheoMau } from '../data/mauPhieu'
 import { docNhap, layPhieuMoiNhat, type LoaiPhieu, type PhieuDaNop } from '../data/phieu'
 import { useAuth } from '../lib/auth'
-import { layGoiYCuaToi, type GoiYChoEm } from '../components/goiy/api'
+import { layGoiYCuaToi, TEN_LUA_CHON, type GoiYChoEm } from '../components/goiy/api'
 import { TheGoiYChoEm } from '../components/goiy/TheGoiYChoEm'
 import { BellRing, Home, School, Sparkles } from 'lucide-react'
 import { changCua } from '../data/hanhTrinh'
@@ -62,7 +62,7 @@ export function ManA_ViecCuaEm() {
           <aside aria-label="Gợi ý cần nhớ khi làm lại" className="mb-3 rounded-xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-200">
             <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-amber-800">Gợi ý em đã nhận</p>
             <ul className="list-disc space-y-1 pl-5 text-[14.5px] font-medium leading-snug text-ink">
-              {dangLam.filter((g) => g.loai_phieu === loai).map((g) => <li key={g.id}>{g.noi_dung}</li>)}
+              {dangLam.filter((g) => g.loai_phieu === loai).map((g) => <li key={g.id}>{g.noi_dung}{g.quyet_dinh && <span className="ml-1 text-[12.5px] font-semibold text-amber-900">({TEN_LUA_CHON[g.quyet_dinh.lua_chon]})</span>}</li>)}
             </ul>
           </aside>
         )}
