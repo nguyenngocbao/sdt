@@ -34,7 +34,7 @@ try {
   const dbUrl = new URL('postgresql://127.0.0.1/postgres'); dbUrl.port = String(dbPort); dbUrl.username = db.user; dbUrl.password = db.password
   const apiPort = await freePort()
   api = spawn(process.execPath, [fileURLToPath(new URL('../src/app.mjs', import.meta.url))], {
-    env: { ...process.env, PORT: String(apiPort), HOST: '127.0.0.1', DATABASE_URL: dbUrl.href, SESSION_SECRET: randomBytes(32).toString('hex'), COOKIE_SECURE: 'false' },
+    env: { ...process.env, PORT: String(apiPort), HOST: '127.0.0.1', DATABASE_URL: dbUrl.href, SESSION_SECRET: randomBytes(32).toString('hex'), COOKIE_SECURE: 'false', TAO_TAI_KHOAN_MAU: 'true' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   api.stdout.resume(); api.stderr.resume()

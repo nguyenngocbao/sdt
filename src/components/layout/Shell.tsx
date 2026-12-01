@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { useApp, MAN_HINH_THEO_VAI_TRO, type ManHinh } from '../../lib/store'
 import { LogoMark } from '../art/Art'
+import { TEN_DE_TAI, CHU_DE_TRIEN_KHAI, Y_COT_LOI } from '../../lib/dedai'
 import { Avatar, Chip, Toast } from '../ui/Ui'
 import type { VaiTro } from '../../types'
 import { useAuth } from '../../lib/auth'
@@ -137,9 +138,9 @@ function DauTrang({ moThanhBen }: { moThanhBen: () => void }) {
         <button onClick={moThanhBen} className="rounded-lg p-2 text-ink-soft hover:bg-slate-100 lg:hidden" aria-label="Mở menu"><Menu size={20} /></button>
 
         <div className="min-w-0 flex-1 md:flex-none md:shrink-0">
-          <div className="truncate text-[17px] font-extrabold leading-tight text-ink sm:text-[20px]">Hệ thống SDT – Dạy học STEM</div>
-          <div className="truncate text-[15px] font-light leading-tight text-ink sm:text-[18px]">Cầu giấy chịu lực</div>
-          <div className="mt-0.5 hidden truncate text-[11px] text-ink-soft xl:block">Dữ liệu thật – Đánh giá thật – Học tập thật – Phát triển thật</div>
+          <div className="truncate text-[17px] font-extrabold leading-tight text-ink sm:text-[20px]">{Y_COT_LOI.join(' · ')}</div>
+          <div className="truncate text-[15px] font-light leading-tight text-ink sm:text-[18px]">Chủ đề: {CHU_DE_TRIEN_KHAI}</div>
+          <div title={TEN_DE_TAI} className="mt-0.5 hidden max-w-[34rem] truncate text-[11px] text-ink-soft xl:block">{TEN_DE_TAI}</div>
         </div>
 
         <div className="relative mx-auto hidden w-full max-w-md md:block">

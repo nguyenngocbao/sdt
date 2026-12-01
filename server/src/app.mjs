@@ -100,7 +100,11 @@ async function canAccessHs(user, maHs) {
 async function audit(user, action, object, details = {}) {
   await pool.query('INSERT INTO nhat_ky_kiem_toan (nguoi_dung_id, hanh_dong, doi_tuong, chi_tiet) VALUES ($1,$2,$3,$4)', [user?.id ?? null, action, object, details])
 }
+// Tài khoản mẫu (mật khẩu Demo@123) chỉ được tạo khi TAO_TAI_KHOAN_MAU=true — dùng cho staging/dev, KHÔNG bật trên bản thật.
+const TAO_TAI_KHOAN_MAU = process.env.TAO_TAI_KHOAN_MAU === 'true'
 async function seed() {
+  if (!TAO_TAI_KHOAN_MAU) { console.log('Bỏ qua tạo tài khoản mẫu (TAO_TAI_KHOAN_MAU != true).'); return }
+  console.log('CẢNH BÁO: đang tạo tài khoản mẫu Demo@123 — chỉ dùng cho staging/dev.')
   await pool.query("INSERT INTO lop_hoc (id, ten, nam_hoc) VALUES ('10A1','Lớp 10A1','2025–2026') ON CONFLICT (id) DO NOTHING")
   for (const [id, email, password, name, role, studentId, classId] of taiKhoanMau) {
     const exists = await pool.query('SELECT id FROM nguoi_dung WHERE id = $1', [id])

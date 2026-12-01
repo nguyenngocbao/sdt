@@ -53,6 +53,7 @@ async function startApi(port, databaseUrl) {
       DATABASE_URL: databaseUrl,
       SESSION_SECRET: randomBytes(32).toString('hex'),
       COOKIE_SECURE: 'false',
+      TAO_TAI_KHOAN_MAU: 'true',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   })

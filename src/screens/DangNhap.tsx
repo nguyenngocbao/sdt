@@ -3,6 +3,7 @@ import { ArrowLeft, GraduationCap, LockKeyhole, Mail, ShieldCheck, Users } from 
 import type { VaiTro } from '../types'
 import { LogoMark } from '../components/art/Art'
 import { useAuth } from '../lib/auth'
+import { TEN_DE_TAI, CHU_DE_TRIEN_KHAI, Y_COT_LOI } from '../lib/dedai'
 
 const ROLE: Record<VaiTro, { title: string; description: string; icon: typeof GraduationCap; tone: string }> = {
   HOC_SINH: { title: 'Cổng học sinh', description: 'Nộp minh chứng, theo dõi tiến độ và nhận hỗ trợ học tập.', icon: GraduationCap, tone: 'bg-brand-600' },
@@ -35,10 +36,11 @@ export function DangNhap({ vaiTro }: { vaiTro: VaiTro }) {
           <a href="/" className="inline-flex items-center gap-2 self-start text-sm font-semibold text-white/75 hover:text-white"><ArrowLeft size={16} /> Quay lại trang chủ</a>
           <div className="py-12">
             <div className="flex items-center gap-3"><LogoMark size={52} /><div><div className="text-3xl font-extrabold tracking-tight">SDT</div><div className="text-xs font-semibold uppercase tracking-[.16em] text-white/60">Dạy học STEM</div></div></div>
-            <h1 className="mt-10 max-w-md text-3xl font-extrabold leading-tight sm:text-4xl">Dữ liệu thật. Đánh giá có căn cứ. Học tập có tiến trình.</h1>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/75">Hệ thống Bản sao số học sinh lưu chuỗi minh chứng, quyết định chuyên môn và bối cảnh hỗ trợ để mọi trạng thái đều giải thích được.</p>
+            <div className="mt-10 flex flex-wrap gap-2">{Y_COT_LOI.map((y) => <span key={y} className="rounded-full bg-white/15 px-3 py-1 text-[13px] font-bold tracking-wide text-white ring-1 ring-white/25">{y}</span>)}</div>
+            <h1 className="mt-5 max-w-md text-[26px] font-extrabold leading-snug sm:text-[30px]">{TEN_DE_TAI}</h1>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/75">Cùng mục tiêu, khác hành trình: mỗi em nhận gợi ý và nhiệm vụ riêng dựa trên bài làm của chính em. AI đồng hành, không thay em suy nghĩ.</p>
           </div>
-          <p className="text-xs text-white/55">Cầu giấy chịu lực · Năm học 2025–2026</p>
+          <p className="text-xs text-white/55">Chủ đề triển khai: {CHU_DE_TRIEN_KHAI} · Năm học 2025–2026</p>
         </section>
         <section className="flex items-center p-6 sm:p-12">
           <div className="mx-auto w-full max-w-sm">
