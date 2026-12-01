@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Bell, BookOpen, ChevronDown, FileText, ListChecks, LogOut, Menu, PanelLeftClose,
+  Bell, BookOpen, ChevronDown, ClipboardCheck, FileText, ListChecks, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, School, Search, ShieldCheck, Users, X, type LucideIcon,
 } from 'lucide-react'
 import { useApp, MAN_HINH_THEO_VAI_TRO, type ManHinh } from '../../lib/store'
@@ -15,6 +15,7 @@ interface MucNav { nhan: string; icon: LucideIcon; man: ManHinh }
 const NAV: MucNav[] = [
   { nhan: 'Hôm nay', icon: BookOpen, man: 'A' },
   { nhan: 'Hành trình', icon: FileText, man: 'B' },
+  { nhan: 'Hồ sơ của em', icon: ClipboardCheck, man: 'G' },
   { nhan: 'Lớp tôi', icon: Users, man: 'C' },
   { nhan: 'Duyệt gợi ý', icon: ShieldCheck, man: 'D' },
   { nhan: 'Chấm', icon: ListChecks, man: 'E' },

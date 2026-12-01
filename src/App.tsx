@@ -15,6 +15,7 @@ const MAN_HINH: Record<ManHinh, ComponentType> = {
   C: tai(() => import('./screens/ManC_LopToi'), 'ManC_LopToi'),
   D: tai(() => import('./screens/ManD_DuyetGoiY'), 'ManD_DuyetGoiY'),
   E: tai(() => import('./screens/ManE_Cham'), 'ManE_Cham'),
+  G: tai(() => import('./screens/ManG_HoSo'), 'ManG_HoSo'),
   F: tai(() => import('./screens/ManF_QuanLyLop'), 'ManF_QuanLyLop'),
 }
 
