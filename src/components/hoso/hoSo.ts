@@ -26,7 +26,7 @@ export interface OChiBao {
   chi_bao: string; hop_phan: string; loai_phieu: string; trang_thai: TrangThaiChiBao; phieu_id: string | null
   muc: 1 | 2 | 3 | 4 | null; boi_canh: BoiCanh | null; li_do: string | null; muc_ban_cu: 1 | 2 | 3 | 4 | null; lich_su: MucLichSu[]
 }
-export interface HoSo { hop_phan: Record<string, string>; chi_bao: OChiBao[] }
+export interface HoSo { hop_phan: Record<string, string>; chi_bao: OChiBao[]; bao_cao?: BaoCaoEm }
 export interface PhieuCham { id: string; loai: string; chang: number; noi_dung: Record<string, unknown>; thay_the_cho: string | null; nhap_ho: boolean; thoi_diem: string }
 export interface GoiYCham { id: string; phieu_id: string; loai_phieu: string; nhanh: string; nguon: 'LUAT' | 'AI'; noi_dung: string; gv_da_sua: boolean; thoi_diem: string; quyet_dinh: QuyetDinhHs | null }
 export interface DuLieuCham extends HoSo { phieu: PhieuCham[]; goi_y: GoiYCham[] }
@@ -36,3 +36,11 @@ export const layDuLieuCham = (maHs: string): Promise<DuLieuCham> => request(`/ap
 export const chamChiBao = (phieu_id: string, chi_bao: string, muc: number, li_do: string) =>
   request('/api/gv/danh-gia', { method: 'POST', body: JSON.stringify({ phieu_id, chi_bao, muc, li_do, rubric_ban: RUBRIC_PHIEN_BAN }) })
 export const tenChiBao = (ma: string) => CHI_BAO[ma]?.ten ?? ma
+
+export interface BaoCaoEm {
+  tong: number; da_nop: number; tu_lam: number; co_ho_tro: number
+  theo_nguon: { luat: number; ai: number; gv: number }
+  phieu: { loai: string; da_nop: boolean; boi_canh: BoiCanh | null }[]
+}
+export interface BaoCaoLop { hoc_sinh: (BaoCaoEm & { ma: string; ho_ten: string })[]; tong_lop: { so_em: number; phieu_da_nop: number; tu_lam: number; co_ho_tro: number } }
+export const layBaoCaoLop = (): Promise<BaoCaoLop> => request('/api/gv/bao-cao-lop')

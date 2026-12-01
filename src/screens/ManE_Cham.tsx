@@ -1,22 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
 import { PageHead } from '../components/layout/PageHead'
-import { Card, Chip, KhoiLuuY, MaMan, Nut, Trong } from '../components/ui/Ui'
+import { Card, Chip, KhoiLuuY, MaMan, Nut, Tabs, Trong } from '../components/ui/Ui'
 import { request } from '../lib/auth'
 import { CHI_BAO, RUBRIC_LA_BAN_TAM, RUBRIC_PHIEN_BAN } from '../data/rubric'
 import { MAU, type LoaiTheoMau } from '../data/mauPhieu'
 import { XemTheoMau } from '../components/phieu/FormTheoMau'
 import { NhanNguon, nguonCuaGoiY } from '../components/goiy/NhanNguon'
 import { TEN_LUA_CHON } from '../components/goiy/api'
+import { BaoCaoTuLam } from '../components/hoso/BaoCaoTuLam'
 import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from '../components/hoso/ChiBaoUi'
-import { chamChiBao, layDuLieuCham, tenChiBao, type DuLieuCham, type OChiBao, type PhieuCham } from '../components/hoso/hoSo'
+import { chamChiBao, layBaoCaoLop, layDuLieuCham, tenChiBao, type BaoCaoLop, type DuLieuCham, type OChiBao, type PhieuCham } from '../components/hoso/hoSo'
 
-interface EmTrongLop { ma: string; ho_ten: string; da_nop: number; co_goi_y: boolean }
+interface EmTrongLop { ma: string; ho_ten: string }
 const gio = (s: string) => new Date(s).toLocaleString('vi-VN')
 
 export function ManE_Cham() {
   const [ds, setDs] = useState<EmTrongLop[] | null>(null)
   const [ma, setMa] = useState('')
   const [loi, setLoi] = useState('')
+  const [tab, setTab] = useState<'cham' | 'lop'>('cham')
   useEffect(() => {
     request('/api/gv/lop').then((r: { hoc_sinh: EmTrongLop[] }) => { setDs(r.hoc_sinh); setMa((m) => m || r.hoc_sinh[0]?.ma || '') })
       .catch((e: Error) => { setLoi(e.message); setDs([]) })
@@ -28,13 +30,14 @@ export function ManE_Cham() {
       {RUBRIC_LA_BAN_TAM && (
         <div className="mb-4"><KhoiLuuY>Đang dùng bảng mô tả mức tạm ({RUBRIC_PHIEN_BAN}). Mỗi lần chấm ghi kèm tên bảng này, nên khi có bảng chính thức vẫn phân biệt được lần chấm cũ và mới.</KhoiLuuY></div>
       )}
-      {ds === null ? <Trong>Đang tải…</Trong> : !ds.length ? <Trong>Lớp chưa có học sinh.</Trong> : (
+      <div className="mb-4"><Tabs value={tab} onChange={setTab} tabs={[{ id: 'cham', nhan: 'Chấm theo từng em' }, { id: 'lop', nhan: 'Tự làm và có hỗ trợ của lớp' }]} /></div>
+      {tab === 'lop' ? <TongHopLop /> : ds === null ? <Trong>Đang tải…</Trong> : !ds.length ? <Trong>Lớp chưa có học sinh.</Trong> : (
         <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
           <nav aria-label="Học sinh" className="space-y-1">
             {ds.map((e) => (
               <button key={e.ma} type="button" onClick={() => setMa(e.ma)} aria-current={e.ma === ma}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm ring-1 ${e.ma === ma ? 'bg-brand-50 font-semibold ring-brand-300' : 'bg-white ring-slate-200 hover:bg-slate-50'}`}>
-                <span>{e.ho_ten}</span><span className="text-[11px] text-ink-soft">{e.da_nop} phiếu</span>
+                <span>{e.ho_ten}</span>
               </button>
             ))}
           </nav>
@@ -42,6 +45,22 @@ export function ManE_Cham() {
         </div>
       )}
     </>
+  )
+}
+
+function TongHopLop() {
+  const [d, setD] = useState<BaoCaoLop | null>(null)
+  const [loi, setLoi] = useState('')
+  useEffect(() => { layBaoCaoLop().then(setD).catch((e: Error) => setLoi(e.message)) }, [])
+  if (loi) return <p role="alert" className="text-sm text-amber-800">{loi}</p>
+  if (!d) return <Trong>Đang tải…</Trong>
+  const t = d.tong_lop
+  return (
+    <div className="space-y-4">
+      <Card title="Cả lớp"><p className="text-sm">{t.so_em} em · {t.phieu_da_nop} phiếu đã nộp: <b>{t.tu_lam} tự làm</b>, <b>{t.co_ho_tro} có hỗ trợ</b>.</p>
+        <p className="mt-1 text-[12px] text-ink-soft">Đếm theo phiếu mỗi em nộp (bản mới nhất của từng loại). Đây không phải tỉ lệ công việc do AI làm.</p></Card>
+      {d.hoc_sinh.map((e) => <Card key={e.ma} title={e.ho_ten}><BaoCaoTuLam b={e} /></Card>)}
+    </div>
   )
 }
 
@@ -56,6 +75,7 @@ function ChamMotEm({ ma }: { ma: string }) {
   const hopPhan = Object.keys(d.hop_phan)
   return (
     <div className="space-y-4">
+      {d.bao_cao && <Card title="Tự làm và có hỗ trợ"><BaoCaoTuLam b={d.bao_cao} /></Card>}
       {hopPhan.map((hp) => (
         <Card key={hp} title={`${hp}. ${d.hop_phan[hp]}`}>
           <ul className="divide-y divide-slate-100">
