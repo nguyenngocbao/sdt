@@ -59,5 +59,8 @@ export async function taoGoiYAi(pool, phieuId, env = process.env) {
   }
 }
 
-/** Lớp đối chứng không bao giờ gọi AI (G8 bổ sung cột che_do). */
-export async function lopChoPhepAi() { return true }
+/** Lớp đối chứng không bao giờ gọi AI. */
+export async function lopChoPhepAi(db, maHs) {
+  const { rows: [l] } = await db.query('SELECT l.che_do FROM hoc_sinh h JOIN lop_hoc l ON l.id = h.lop_id WHERE h.ma = $1', [maHs])
+  return l?.che_do !== 'DOI_CHUNG'
+}

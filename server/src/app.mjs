@@ -5,6 +5,7 @@ import { taoGoiYLuat } from './goi-y-luat.mjs'
 import { ghiQuanSat, lopCuaGiaoVien } from './quan-sat.mjs'
 import { duyet, ghiSuKienNopLai, hangCho, thongKeNhanh } from './duyet-goi-y.mjs'
 import { ghiQuyetDinh } from './quyet-dinh.mjs'
+import { xuatCsv } from './xuat.mjs'
 import { taoGoiYAi } from './goi-y-ai.mjs'
 import { loTrinhCuaEm, nopBaiLam, sinhNhap, xacNhan } from './lo-trinh.mjs'
 import { baoCaoLop, baoCaoMotEm } from './bao-cao.mjs'
@@ -260,6 +261,13 @@ const server = createServer(async (request, response) => {
         return json(response, ketQua.code, ketQua.data)
       }
       if (request.method === 'GET' && url.pathname === '/api/gv/bao-cao-lop') return json(response, 200, await baoCaoLop(pool, user))
+      if (request.method === 'GET' && url.pathname === '/api/gv/xuat') {
+        const k = await xuatCsv(pool, user, url.searchParams.get('bang') ?? '', url.searchParams.get('lop') ?? '')
+        if (k.code !== 200) return json(response, k.code, k.data)
+        await audit(user, 'XUAT_CSV', `LOP:${url.searchParams.get('lop')}`, { bang: url.searchParams.get('bang') })
+        response.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${k.tep}-${url.searchParams.get('lop')}.csv"`, 'cache-control': 'no-store' })
+        return response.end(k.van_ban)
+      }
       const ltMatch = url.pathname.match(/^\/api\/gv\/lo-trinh\/([^/]+)$/)
       if (request.method === 'GET' && ltMatch) {
         if (!(await canAccessHs(user, ltMatch[1]))) return json(response, 404, { message: 'Không tìm thấy học sinh.' })

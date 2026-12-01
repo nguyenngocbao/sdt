@@ -4,6 +4,8 @@ import { reNhanh } from './re-nhanh.mjs'
 export async function taoGoiYLuat(client, phieuId) {
   const { rows: [phieu] } = await client.query('SELECT * FROM phieu WHERE id = $1 FOR UPDATE', [phieuId])
   if (!phieu || !['E4', 'E5'].includes(phieu.loai)) return []
+  const { rows: [lop] } = await client.query('SELECT l.che_do FROM hoc_sinh h JOIN lop_hoc l ON l.id = h.lop_id WHERE h.ma = $1', [phieu.ma_hs])
+  if (lop?.che_do === 'DOI_CHUNG') return []   // lớp đối chứng chỉ thu phiếu, không gợi ý
   const daCo = await client.query("SELECT * FROM goi_y WHERE phieu_id = $1 AND nguon = 'LUAT' ORDER BY id", [phieuId])
   if (daCo.rowCount) return daCo.rows
   const { rows: lanThu } = await client.query('SELECT * FROM lan_thu WHERE phieu_id = $1 ORDER BY lan, id', [phieuId])

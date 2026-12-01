@@ -138,6 +138,23 @@ export function ManF_QuanLyLop() {
             </form>
           </Card>
 
+          <Card title="Chế độ lớp và xuất dữ liệu nghiên cứu" sub="Lớp đối chứng chỉ thu phiếu, không nhận gợi ý hệ thống hay AI. Đổi chế độ giữa chừng sẽ làm sai so sánh, chỉ đổi trước khi bắt đầu.">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="text-[13px] font-semibold" htmlFor="che-do-lop">Chế độ</label>
+              <select id="che-do-lop" className={O} value={lopChon.che_do ?? 'THUC_NGHIEM'} disabled={dangLam}
+                onChange={(e) => void lam(async () => { await request(`/api/lop/${encodeURIComponent(chon)}`, { method: 'PATCH', body: JSON.stringify({ che_do: e.target.value }) }); await Promise.all([taiLop(), lam_moi_lop()]) })}>
+                <option value="THUC_NGHIEM">Thực nghiệm (có gợi ý thích ứng)</option>
+                <option value="DOI_CHUNG">Đối chứng (chỉ thu phiếu)</option>
+              </select>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
+              {([['phieu', 'Phiếu'], ['lan-thu', 'Lần thử'], ['goi-y', 'Gợi ý và quyết định của em'], ['danh-gia', 'Đánh giá M1–M4'], ['tong-hop', 'Tổng hợp tự làm / có hỗ trợ']] as const).map(([b, nhan]) => (
+                <a key={b} className="rounded-lg px-3 py-1.5 font-semibold ring-1 ring-slate-300 hover:bg-slate-50" href={`/api/gv/xuat?bang=${b}&lop=${encodeURIComponent(chon)}`} download>Tải {nhan} (CSV)</a>
+              ))}
+            </div>
+            <p className="mt-2 text-[12px] text-ink-soft">Tệp chỉ có mã nghiên cứu của học sinh, không có họ tên hay email.</p>
+          </Card>
+
           <Card title={`Học sinh (${hs?.length ?? '…'})`} pad={false}>
             {hs === null ? <div className="px-4 py-5"><Trong>Đang tải…</Trong></div> : hs.length === 0 ? <div className="px-4 py-5"><Trong>Lớp chưa có học sinh. Thêm ở phần bên dưới.</Trong></div> : (
               <div className="overflow-x-auto">
