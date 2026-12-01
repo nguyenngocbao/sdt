@@ -5,6 +5,7 @@ import { taoGoiYLuat } from './goi-y-luat.mjs'
 import { ghiQuanSat, lopCuaGiaoVien } from './quan-sat.mjs'
 import { duyet, ghiSuKienNopLai, hangCho, thongKeNhanh } from './duyet-goi-y.mjs'
 import { ghiQuyetDinh } from './quyet-dinh.mjs'
+import { duLieuCham, ghiDanhGia, hoSoCuaHocSinh } from './danh-gia.mjs'
 import { guiTraoDoi, hoiThoaiCuaHocSinh, hoiThoaiCuaLop } from './trao-doi.mjs'
 import { cacLopCuaToi, chonLopDangDay, dinhTuyenLop } from './lop.mjs'
 
@@ -226,6 +227,12 @@ const server = createServer(async (request, response) => {
       if (ketQua.code === 201) await audit(user, 'QUYET_DINH_GOI_Y', `GOI_Y:${quyetDinhMatch[1]}`, { lua_chon: ketQua.data.quyet_dinh.lua_chon })
       return json(response, ketQua.code, ketQua.data)
     }
+    if (request.method === 'GET' && url.pathname === '/api/ho-so/cua-toi') {
+      const user = await currentUser(request)
+      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
+      if (user.vai_tro !== 'HOC_SINH' || !user.hoc_sinh_id) return json(response, 403, { message: 'Chỉ học sinh có hồ sơ của chính mình.' })
+      return json(response, 200, await hoSoCuaHocSinh(pool, user.hoc_sinh_id))
+    }
     if (url.pathname.startsWith('/api/gv/')) {
       const user = await currentUser(request)
       if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
@@ -239,6 +246,16 @@ const server = createServer(async (request, response) => {
       }
       if (request.method === 'GET' && url.pathname === '/api/gv/lop') {
         const ketQua = await lopCuaGiaoVien(pool, user, Number(url.searchParams.get('chang')))
+        return json(response, ketQua.code, ketQua.data)
+      }
+      const chamMatch = url.pathname.match(/^\/api\/gv\/cham\/([^/]+)$/)
+      if (request.method === 'GET' && chamMatch) {
+        if (!(await canAccessHs(user, chamMatch[1]))) return json(response, 404, { message: 'Không tìm thấy học sinh.' })
+        return json(response, 200, await duLieuCham(pool, chamMatch[1]))
+      }
+      if (request.method === 'POST' && url.pathname === '/api/gv/danh-gia') {
+        const ketQua = await ghiDanhGia(pool, user, await body(request), canAccessHs)
+        if (ketQua.code === 201) await audit(user, 'CHAM_CHI_BAO', `DANH_GIA:${ketQua.data.danh_gia.id}`, { chi_bao: ketQua.data.danh_gia.chi_bao, muc: ketQua.data.danh_gia.muc })
         return json(response, ketQua.code, ketQua.data)
       }
       const duyetMatch = url.pathname.match(/^\/api\/gv\/duyet\/([^/]+)$/)
