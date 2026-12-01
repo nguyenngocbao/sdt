@@ -6,6 +6,8 @@ export interface TheGoiY {
   id: string
   ma_hs: string
   nhanh: string
+  nguon?: 'LUAT' | 'AI'
+  do_chac_chan?: number | null
   thoi_diem: string
   he_thong_thay: string[]
   de_xuat: string

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Chip, Nut } from '../ui/Ui'
 import { duyetGoiY, type TheGoiY } from './api'
+import { NhanNguon } from './NhanNguon'
 
 type Che = 'xem' | 'sua' | 'bo'
 
@@ -23,6 +24,7 @@ export function TheDuyet({ the, onXong }: { the: TheGoiY; onXong: () => void }) 
       <header className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-soft">
         <strong className="text-[14px] text-ink">{the.ma_hs}</strong>
         <Chip tone="teal">Nhánh {the.nhanh}</Chip>
+        {the.nguon === 'AI' && <><NhanNguon nguon="AI" nho /><span className="text-[12px] text-violet-800">AI đề xuất, cần thầy cô đọc kỹ trước khi gửi{typeof the.do_chac_chan === 'number' ? ` (độ chắc ${Math.round(the.do_chac_chan * 100)}%)` : ''}</span></>}
         <time dateTime={the.thoi_diem}>{new Date(the.thoi_diem).toLocaleString('vi-VN')}</time>
       </header>
 

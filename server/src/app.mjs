@@ -5,6 +5,7 @@ import { taoGoiYLuat } from './goi-y-luat.mjs'
 import { ghiQuanSat, lopCuaGiaoVien } from './quan-sat.mjs'
 import { duyet, ghiSuKienNopLai, hangCho, thongKeNhanh } from './duyet-goi-y.mjs'
 import { ghiQuyetDinh } from './quyet-dinh.mjs'
+import { taoGoiYAi } from './goi-y-ai.mjs'
 import { loTrinhCuaEm, nopBaiLam, sinhNhap, xacNhan } from './lo-trinh.mjs'
 import { baoCaoLop, baoCaoMotEm } from './bao-cao.mjs'
 import { duLieuCham, ghiDanhGia, hoSoCuaHocSinh } from './danh-gia.mjs'
@@ -180,6 +181,7 @@ const server = createServer(async (request, response) => {
         if (thayThe && !nhapHo) await ghiSuKienNopLai(client, maHs, input.loai, rows[0].id)
         await client.query('COMMIT')
         await audit(user, 'NOP_PHIEU', `PHIEU:${rows[0].id}`, { ma_hs: maHs, loai: input.loai })
+        if (input.loai === 'E5' && !nhapHo) taoGoiYAi(pool, rows[0].id).catch(() => undefined)
         return json(response, 201, { id: rows[0].id, thoi_diem: rows[0].thoi_diem, goi_y: goiY.filter((g) => g.trang_thai === 'GUI') })
       } catch (error) {
         await client.query('ROLLBACK').catch(() => undefined)

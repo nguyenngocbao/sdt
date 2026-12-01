@@ -27,11 +27,11 @@ export async function hangCho(pool, user) {
   const tham = []
   const lop = phamViLop(user, tham)
   const { rows } = await pool.query(
-    `SELECT id, ma_hs, phieu_id, nhanh, can_cu, noi_dung, thoi_diem FROM (${GOI_Y_HIEU_LUC}) x
+    `SELECT id, ma_hs, phieu_id, nhanh, nguon, do_chac_chan, can_cu, noi_dung, thoi_diem FROM (${GOI_Y_HIEU_LUC}) x
      WHERE tt_hieu_luc = 'CHO'${lop} ORDER BY thoi_diem, id`, tham)
   return {
     so_cho: rows.length,
-    the: rows.map((r) => ({ id: r.id, ma_hs: r.ma_hs, phieu_id: r.phieu_id, nhanh: r.nhanh, thoi_diem: r.thoi_diem, he_thong_thay: dongSoLieu(r.can_cu), de_xuat: r.noi_dung })),
+    the: rows.map((r) => ({ id: r.id, ma_hs: r.ma_hs, phieu_id: r.phieu_id, nhanh: r.nhanh, nguon: r.nguon, do_chac_chan: r.do_chac_chan, thoi_diem: r.thoi_diem, he_thong_thay: dongSoLieu(r.can_cu), de_xuat: r.noi_dung })),
   }
 }
 
