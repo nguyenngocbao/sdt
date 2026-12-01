@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { CircleCheck, CircleHelp, Clock, Lightbulb, MessageCircle, RotateCcw, ThumbsUp } from 'lucide-react'
 import { Nut } from '../ui/Ui'
 import { HopSoanTin, KhungTin, TienTrinh } from './HoiThoai'
+import { NhanNguon, nguonCuaGoiY } from './NhanNguon'
+import { ViSaoNhanGoiY } from './ViSaoNhanGoiY'
 import { guiTraoDoi, taoMaGui, type GoiYChoEm, type LoaiTin } from './api'
 
 const TEN_PHIEU = { E4: 'phiếu E4', E5: 'phiếu E5' } as const
@@ -53,7 +55,7 @@ export function TheGoiYChoEm({ g, onDoi, onLamLai }: { g: GoiYChoEm; onDoi: () =
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"><Lightbulb size={19} /></span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[15px] font-bold leading-tight text-ink">Gợi ý cho {TEN_PHIEU[g.loai_phieu]} của em</h3>
+            <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-bold leading-tight text-ink">Gợi ý riêng cho {TEN_PHIEU[g.loai_phieu]} của em <NhanNguon nguon={nguonCuaGoiY(g)} nho /></h3>
             <p className={`mt-0.5 text-[12.5px] ${moiTraLoi ? 'font-semibold text-brand-700' : 'text-ink-soft'}`}>{LOI_NHAC[g.buoc]}</p>
           </div>
           {xong && <button type="button" onClick={() => setMoLai(false)} className="text-[12.5px] font-semibold text-ink-soft underline">Thu gọn</button>}
@@ -61,6 +63,7 @@ export function TheGoiYChoEm({ g, onDoi, onLamLai }: { g: GoiYChoEm; onDoi: () =
         <TienTrinh buoc={g.buoc} nhan={['Gợi ý', 'Phản hồi', 'Làm lại']} />
       </header>
 
+      <ViSaoNhanGoiY g={g} />
       <KhungTin goiY={g.noi_dung} goiYLuc={g.thoi_diem} tin={g.trao_doi} toi="HOC_SINH" tenKia="Thầy cô" />
 
       {!xong && (

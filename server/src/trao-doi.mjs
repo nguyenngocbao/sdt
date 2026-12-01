@@ -52,11 +52,17 @@ function dinhDang(g, tin) {
   }
 }
 
-/** Gợi ý của chính em kèm hội thoại. Không đưa căn cứ, câu gốc hay lý do của giáo viên. */
+/** Gợi ý của chính em kèm hội thoại. Có nguồn (LUAT/AI) và căn cứ là số liệu/câu chữ của chính em;
+ * không đưa câu gốc chưa sửa hay lý do của giáo viên. */
 export async function hoiThoaiCuaHocSinh(pool, maHs) {
   const { rows } = await pool.query(`${DA_TOI_EM} AND x.ma_hs = $1 ORDER BY x.thoi_diem_quyet, x.id`, [maHs])
   const tin = await napTin(pool, rows.map((r) => r.id))
-  return rows.map((g) => dinhDang(g, tin.get(String(g.id))))
+  return rows.map((g) => ({
+    ...dinhDang(g, tin.get(String(g.id))),
+    nguon: g.nguon,
+    gv_da_sua: g.tt_hieu_luc === 'SUA',
+    can_cu: String(g.can_cu ?? '').split(/\n+/).map((x) => x.trim()).filter(Boolean),
+  }))
 }
 
 /** Mọi gợi ý đã tới học sinh trong lớp của giáo viên, kèm hội thoại và đếm theo bước. */

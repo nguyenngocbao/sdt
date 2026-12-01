@@ -95,7 +95,7 @@ try {
   assert.equal(g.buoc, 'CHO_EM')
   assert.equal(g.loai_phieu, 'E4')
   assert.deepEqual(g.trao_doi, [])
-  assert.ok(!('can_cu' in g) && !('ly_do_bo' in g) && !('noi_dung_sua' in g))
+  assert.ok(Array.isArray(g.can_cu) && !('ly_do_bo' in g) && !('noi_dung_sua' in g) && ['LUAT', 'AI'].includes(g.nguon))
   console.log('PASS: gợi ý đã gửi tới em ở bước CHO_EM, không lộ căn cứ hay câu gốc.')
 
   assert.equal((await guiTin(hs, cho.id, { loai: 'HOI', noi_dung: '   ' })).response.status, 400)

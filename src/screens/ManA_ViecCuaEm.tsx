@@ -8,7 +8,9 @@ import { docNhap, layPhieuMoiNhat, type LoaiPhieu, type PhieuDaNop } from '../da
 import { useAuth } from '../lib/auth'
 import { layGoiYCuaToi, type GoiYChoEm } from '../components/goiy/api'
 import { TheGoiYChoEm } from '../components/goiy/TheGoiYChoEm'
-import { BellRing } from 'lucide-react'
+import { BellRing, Home, School, Sparkles } from 'lucide-react'
+import { changCua } from '../data/hanhTrinh'
+import { Y_COT_LOI } from '../lib/dedai'
 
 const TEN: Record<LoaiPhieu, string> = {
   P0: MAU.P0.ten, E1: MAU.E1.ten, E2: MAU.E2.ten, E3: MAU.E3.ten,
@@ -49,13 +51,16 @@ export function ManA_ViecCuaEm() {
   const daXong = goiY.filter((g) => g.buoc === 'DA_LAM_LAI')
   const moiTraLoi = goiY.filter((g) => g.buoc === 'GV_DA_TRA_LOI').length
 
+  // Việc tiếp theo: phiếu đầu tiên chưa nộp theo tiến trình; E5 chờ E4.
+  const viecTiepTheo = phieu === null ? null : THU_TU.find((l) => !cuaLoai(l) && !(l === 'E5' && !e4)) ?? null
   const the = (loai: LoaiPhieu, cu: PhieuDaNop | null, khoa: boolean) => {
     const nhap = docNhap(nguoi, loai) !== null
     return (
-      <div key={loai} id={`phieu-${loai}`} className="scroll-mt-20"><Card title={TEN[loai]} sub={HOAT_DONG[loai]} tone={cu ? 'mint' : undefined}>
+      <div key={loai} id={`phieu-${loai}`} className="scroll-mt-20"><Card title={TEN[loai]} sub={`${HOAT_DONG[loai]} · ${changCua(loai).noi_lam} · ${changCua(loai).hinh_thuc} · khoảng ${changCua(loai).thoi_luong}`} tone={cu ? 'mint' : undefined}>
+        <p className="mb-3 text-[13.5px] text-ink-soft"><b className="text-ink">Mục tiêu:</b> {changCua(loai).muc_tieu}</p>
         {mo === loai && dangLam.some((g) => g.loai_phieu === loai) && (
           <aside aria-label="Gợi ý cần nhớ khi làm lại" className="mb-3 rounded-xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-200">
-            <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-amber-800">Thầy cô gợi ý</p>
+            <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-amber-800">Gợi ý em đã nhận</p>
             <ul className="list-disc space-y-1 pl-5 text-[14.5px] font-medium leading-snug text-ink">
               {dangLam.filter((g) => g.loai_phieu === loai).map((g) => <li key={g.id}>{g.noi_dung}</li>)}
             </ul>
@@ -98,7 +103,18 @@ export function ManA_ViecCuaEm() {
 
   return (
     <>
-      <PageHead crumbs={['Học tập', 'Việc của em']} title={<><MaMan ma="A" />Việc của em</>} sub="Thiết kế cầu giấy chịu lực" />
+      <PageHead crumbs={['Học tập', 'Hôm nay']} title={<><MaMan ma="A" />Hôm nay</>} sub={`${Y_COT_LOI.join(' · ')} — mỗi em một hành trình riêng`} />
+      {viecTiepTheo && mo !== viecTiepTheo && (
+        <section aria-label="Việc tiếp theo" className="mb-5 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 p-4 text-white shadow-md">
+          <p className="text-[12px] font-bold uppercase tracking-wide text-white/75">Việc tiếp theo của em</p>
+          <h2 className="mt-1 text-[19px] font-extrabold leading-tight">{changCua(viecTiepTheo).ten}</h2>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-white/90">
+            {changCua(viecTiepTheo).noi_lam === 'Ở nhà' ? <Home size={15} aria-hidden /> : <School size={15} aria-hidden />}{changCua(viecTiepTheo).noi_lam} · {changCua(viecTiepTheo).hinh_thuc} · khoảng {changCua(viecTiepTheo).thoi_luong}
+          </p>
+          <p className="mt-1 text-[13.5px] text-white/90">{changCua(viecTiepTheo).muc_tieu}</p>
+          <button type="button" onClick={() => lamLai(viecTiepTheo)} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 text-[14.5px] font-bold text-brand-700"><Sparkles size={17} aria-hidden />{docNhap(nguoi, viecTiepTheo) ? 'Tiếp tục bản nháp' : 'Bắt đầu'}</button>
+        </section>
+      )}
       {loi && <p role="alert" className="mb-3 text-sm text-amber-800">{loi}</p>}
       {moiTraLoi > 0 && (
         <p role="status" className="mb-4 flex items-center gap-2.5 rounded-2xl bg-brand-600 px-4 py-3 text-[14.5px] font-semibold text-white shadow-sm">

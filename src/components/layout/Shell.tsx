@@ -13,8 +13,8 @@ import { useAuth } from '../../lib/auth'
 interface MucNav { nhan: string; icon: LucideIcon; man: ManHinh }
 
 const NAV: MucNav[] = [
-  { nhan: 'Việc của em', icon: BookOpen, man: 'A' },
-  { nhan: 'Bài đã nộp', icon: FileText, man: 'B' },
+  { nhan: 'Hôm nay', icon: BookOpen, man: 'A' },
+  { nhan: 'Hành trình', icon: FileText, man: 'B' },
   { nhan: 'Lớp tôi', icon: Users, man: 'C' },
   { nhan: 'Duyệt gợi ý', icon: ShieldCheck, man: 'D' },
   { nhan: 'Chấm', icon: ListChecks, man: 'E' },

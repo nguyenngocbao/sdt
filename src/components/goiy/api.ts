@@ -35,6 +35,10 @@ export interface GoiYChoEm {
   nop_lai_luc: string | null
   trao_doi: TinTraoDoi[]
   buoc: BuocTraoDoi
+  /** LUAT = hệ thống tự áp luật; AI = mô hình AI đề xuất. Cả hai đều có thể đã qua thầy cô duyệt. */
+  nguon?: 'LUAT' | 'AI'
+  gv_da_sua?: boolean
+  can_cu?: string[]
 }
 
 export interface MucTraoDoiGv extends GoiYChoEm { ma_hs: string; ho_ten: string; tin_cuoi_luc: string }
