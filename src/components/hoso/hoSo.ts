@@ -44,3 +44,13 @@ export interface BaoCaoEm {
 }
 export interface BaoCaoLop { hoc_sinh: (BaoCaoEm & { ma: string; ho_ten: string })[]; tong_lop: { so_em: number; phieu_da_nop: number; tu_lam: number; co_ho_tro: number } }
 export const layBaoCaoLop = (): Promise<BaoCaoLop> => request('/api/gv/bao-cao-lop')
+
+export interface NhiemVu { nhiem_vu_id: string; chi_bao: string; muc_hien_tai: number; thu_tu: number; tieu_de: string; huong_dan: string; noi_lam: 'TREN_LOP' | 'O_NHA'; phut: number; bai_lam?: { id: string; noi_dung: string; thoi_diem: string }[] }
+export interface LoTrinh { id: string; trang_thai: 'NHAP' | 'DA_XAC_NHAN'; thoi_diem: string; muc: NhiemVu[] }
+export const NOI_LAM_NV = { TREN_LOP: 'Trên lớp', O_NHA: 'Ở nhà' } as const
+export const layLoTrinhCuaToi = (): Promise<{ lo_trinh: LoTrinh | null }> => request('/api/lo-trinh/cua-toi')
+export const nopBaiLoTrinh = (nhiem_vu_id: string, noi_dung: string, ma_gui: string) =>
+  request('/api/lo-trinh/bai-lam', { method: 'POST', body: JSON.stringify({ nhiem_vu_id, noi_dung, ma_gui }) })
+export const layLoTrinhGv = (maHs: string): Promise<{ da_xac_nhan: LoTrinh | null; nhap: LoTrinh | null }> => request(`/api/gv/lo-trinh/${encodeURIComponent(maHs)}`)
+export const sinhLoTrinh = (maHs: string) => request(`/api/gv/lo-trinh/${encodeURIComponent(maHs)}`, { method: 'POST', body: '{}' })
+export const xacNhanLoTrinh = (nhapId: string, bo: string[]) => request(`/api/gv/lo-trinh/${nhapId}/xac-nhan`, { method: 'POST', body: JSON.stringify({ bo }) })

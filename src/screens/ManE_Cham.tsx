@@ -8,6 +8,7 @@ import { XemTheoMau } from '../components/phieu/FormTheoMau'
 import { NhanNguon, nguonCuaGoiY } from '../components/goiy/NhanNguon'
 import { TEN_LUA_CHON } from '../components/goiy/api'
 import { BaoCaoTuLam } from '../components/hoso/BaoCaoTuLam'
+import { LoTrinhGv } from '../components/hoso/LoTrinhGv'
 import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from '../components/hoso/ChiBaoUi'
 import { chamChiBao, layBaoCaoLop, layDuLieuCham, tenChiBao, type BaoCaoLop, type DuLieuCham, type OChiBao, type PhieuCham } from '../components/hoso/hoSo'
 
@@ -76,6 +77,7 @@ function ChamMotEm({ ma }: { ma: string }) {
   return (
     <div className="space-y-4">
       {d.bao_cao && <Card title="Tự làm và có hỗ trợ"><BaoCaoTuLam b={d.bao_cao} /></Card>}
+      <LoTrinhGv ma={ma} />
       {hopPhan.map((hp) => (
         <Card key={hp} title={`${hp}. ${d.hop_phan[hp]}`}>
           <ul className="divide-y divide-slate-100">

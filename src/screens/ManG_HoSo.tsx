@@ -3,6 +3,7 @@ import { PageHead } from '../components/layout/PageHead'
 import { Card, KhoiLuuY, MaMan, Trong } from '../components/ui/Ui'
 import { RUBRIC_LA_BAN_TAM } from '../data/rubric'
 import { BaoCaoTuLam } from '../components/hoso/BaoCaoTuLam'
+import { LoTrinhCuaEm } from '../components/hoso/LoTrinhCaNhan'
 import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from '../components/hoso/ChiBaoUi'
 import { layHoSoCuaToi, tenChiBao, type HoSo } from '../components/hoso/hoSo'
 
@@ -16,6 +17,7 @@ export function ManG_HoSo() {
       {loi && <p role="alert" className="mb-3 text-sm text-amber-800">{loi}</p>}
       <div className="mb-4"><KhoiLuuY>Mức em thấy ở đây là mức thầy cô chấm trên bài em đã nộp. “Tự làm” nghĩa là bài đó làm khi em chưa nhận gợi ý nào; “Có hỗ trợ” nghĩa là em đã nhận gợi ý trước khi làm bài đó. Cả hai đều là kết quả đáng giá, chỉ khác bối cảnh.{RUBRIC_LA_BAN_TAM ? ' Bảng mô tả mức hiện còn là bản tạm.' : ''}</KhoiLuuY></div>
       {d?.bao_cao && <div className="mb-4"><Card title="Em tự làm và em có hỗ trợ"><BaoCaoTuLam b={d.bao_cao} /></Card></div>}
+      <div className="mb-4"><LoTrinhCuaEm /></div>
       {!d ? <Trong>Đang tải…</Trong> : Object.keys(d.hop_phan).map((hp) => (
         <div key={hp} className="mb-4"><Card title={`${hp}. ${d.hop_phan[hp]}`}>
           <ul className="divide-y divide-slate-100">
