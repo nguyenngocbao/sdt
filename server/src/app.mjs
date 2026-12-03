@@ -1,18 +1,11 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { createServer } from 'node:http'
 import { Pool } from 'pg'
-import { taoGoiYLuat } from './goi-y-luat.mjs'
-import { ghiQuanSat, lopCuaGiaoVien } from './quan-sat.mjs'
-import { duyet, ghiSuKienNopLai, hangCho, thongKeNhanh } from './duyet-goi-y.mjs'
-import { ghiQuyetDinh } from './quyet-dinh.mjs'
 import { xuatCsv } from './xuat.mjs'
-import { taoGoiYAi } from './goi-y-ai.mjs'
 import { loTrinhCuaEm, nopBaiLam, sinhNhap, xacNhan } from './lo-trinh.mjs'
-import { baoCaoLop, baoCaoMotEm } from './bao-cao.mjs'
 import { duLieuCham, ghiDanhGia, hoSoCuaHocSinh } from './danh-gia.mjs'
-import { guiTraoDoi, hoiThoaiCuaHocSinh, hoiThoaiCuaLop } from './trao-doi.mjs'
 import { NV_DANH_MUC, HOP_PHAN_NV, TI_LE_NGUONG, HE_SO_MUC, batDauNv, chiTietEmChoGv, chiTietNv, datNhom, duyetNv, hangChoDuyet, nopNv, tienDoCuaEm, tienDoLop, xinGoiY } from './nv.mjs'
-import { KHAO_SAT_CAU, KHAO_SAT_PHIEN_BAN, THANG_CON, THANG_DIEM, nopKhaoSat } from './khao-sat.mjs'
+import { KHAO_SAT_CAU, KHAO_SAT_PHIEN_BAN, NGUON, THANG_CON, THANG_DIEM, nopKhaoSat } from './khao-sat.mjs'
 import { tongQuan } from './tong-quan.mjs'
 import { cacLopCuaToi, chonLopDangDay, dinhTuyenLop } from './lop.mjs'
 
@@ -95,8 +88,6 @@ async function currentUser(request) {
   }
   return user
 }
-const LOAI_PHIEU = ['P0', 'E1', 'E2', 'E3', 'E4', 'E5', 'P1']
-const ID_RE = /^\d{1,18}$/
 
 /** Học sinh: chỉ ma_hs = hoc_sinh_id. Giáo viên: chỉ lop_id của mình. Quản trị: tất cả. */
 async function canAccessHs(user, maHs) {
@@ -149,99 +140,13 @@ const server = createServer(async (request, response) => {
       const user = await currentUser(request)
       return user ? json(response, 200, { user: await publicUserDayDu(user) }) : json(response, 401, { message: 'Chưa đăng nhập.' })
     }
-    if (request.method === 'POST' && url.pathname === '/api/phieu') {
-      const user = await currentUser(request)
-      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
-      const input = await body(request)
-      const maHs = user.vai_tro === 'HOC_SINH' ? user.hoc_sinh_id : String(input.ma_hs ?? '')
-      if (!maHs || !(await canAccessHs(user, maHs))) return json(response, 403, { message: 'Bạn không có quyền nộp phiếu cho học sinh này.' })
-      const chang = Number(input.chang)
-      if (!Number.isInteger(chang) || chang < 0 || chang > 6) return json(response, 400, { message: 'Chặng phải là số nguyên từ 0 đến 6.' })
-      if (!LOAI_PHIEU.includes(input.loai)) return json(response, 400, { message: 'Loại phiếu không hợp lệ.' })
-      if (!input.noi_dung || typeof input.noi_dung !== 'object' || Array.isArray(input.noi_dung)) return json(response, 400, { message: 'Thiếu nội dung phiếu.' })
-      const lanThu = Array.isArray(input.lan_thu) ? input.lan_thu : []
-      const client = await pool.connect()
-      try {
-        await client.query('BEGIN')
-        let thayThe = null
-        if (input.thay_the_cho != null) {
-          if (!ID_RE.test(String(input.thay_the_cho))) { await client.query('ROLLBACK'); return json(response, 400, { message: 'thay_the_cho không hợp lệ.' }) }
-          const old = await client.query('SELECT id FROM phieu WHERE id = $1 AND ma_hs = $2 AND loai = $3', [input.thay_the_cho, maHs, input.loai])
-          if (!old.rowCount) { await client.query('ROLLBACK'); return json(response, 400, { message: 'Bản cũ không tồn tại hoặc không cùng học sinh và loại phiếu.' }) }
-          thayThe = old.rows[0].id
-        }
-        const nhapHo = user.vai_tro !== 'HOC_SINH'
-        const { rows } = await client.query(
-          'INSERT INTO phieu (ma_hs, chang, loai, noi_dung, thay_the_cho, nguoi_tao, nhap_ho) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id, thoi_diem',
-          [maHs, chang, input.loai, input.noi_dung, thayThe, user.id, nhapHo],
-        )
-        for (const [i, l] of lanThu.entries()) {
-          await client.query(
-            'INSERT INTO lan_thu (phieu_id, lan, tai_g, giu_giay, vi_tri, bien_dang, dang_hong, ghi_chu) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-            [rows[0].id, l.lan ?? i + 1, l.tai_g ?? null, l.giu_giay ?? null, l.vi_tri ?? null, l.bien_dang ?? null, l.dang_hong ?? null, l.ghi_chu ?? null],
-          )
-        }
-        const goiY = await taoGoiYLuat(client, rows[0].id)
-        if (thayThe && !nhapHo) await ghiSuKienNopLai(client, maHs, input.loai, rows[0].id)
-        await client.query('COMMIT')
-        await audit(user, 'NOP_PHIEU', `PHIEU:${rows[0].id}`, { ma_hs: maHs, loai: input.loai })
-        if (input.loai === 'E5' && !nhapHo) taoGoiYAi(pool, rows[0].id).catch(() => undefined)
-        return json(response, 201, { id: rows[0].id, thoi_diem: rows[0].thoi_diem, goi_y: goiY.filter((g) => g.trang_thai === 'GUI') })
-      } catch (error) {
-        await client.query('ROLLBACK').catch(() => undefined)
-        throw error
-      } finally { client.release() }
-    }
-    if (request.method === 'POST' && url.pathname === '/api/noi-bo/re-nhanh') {
-      const user = await currentUser(request)
-      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
-      if (!['GIAO_VIEN', 'QUAN_TRI'].includes(user.vai_tro)) return json(response, 403, { message: 'Chỉ giáo viên hoặc quản trị được gọi API nội bộ.' })
-      const input = await body(request)
-      if (!ID_RE.test(String(input.phieu_id ?? ''))) return json(response, 400, { message: 'Mã phiếu không hợp lệ.' })
-      const found = await pool.query('SELECT ma_hs FROM phieu WHERE id = $1', [input.phieu_id])
-      if (!found.rowCount || !(await canAccessHs(user, found.rows[0].ma_hs))) return json(response, 404, { message: 'Không tìm thấy phiếu.' })
-      const client = await pool.connect()
-      try {
-        await client.query('BEGIN')
-        const goiY = await taoGoiYLuat(client, input.phieu_id)
-        await client.query('COMMIT')
-        return json(response, 200, { goi_y: goiY })
-      } catch (error) {
-        await client.query('ROLLBACK').catch(() => undefined)
-        throw error
-      } finally { client.release() }
-    }
-    if (request.method === 'GET' && url.pathname === '/api/goi-y/cua-toi') {
-      const user = await currentUser(request)
-      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
-      if (user.vai_tro !== 'HOC_SINH' || !user.hoc_sinh_id) return json(response, 403, { message: 'Chỉ học sinh có gợi ý của chính mình.' })
-      return json(response, 200, { goi_y: await hoiThoaiCuaHocSinh(pool, user.hoc_sinh_id) })
-    }
-    const traoDoiMatch = url.pathname.match(/^\/api\/goi-y\/([^/]+)\/trao-doi$/)
-    if (request.method === 'POST' && traoDoiMatch) {
-      const user = await currentUser(request)
-      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
-      if (!ID_RE.test(traoDoiMatch[1])) return json(response, 400, { message: 'Mã gợi ý không hợp lệ.' })
-      const ketQua = await guiTraoDoi(pool, user, traoDoiMatch[1], await body(request))
-      if (ketQua.code === 201) await audit(user, 'TRAO_DOI_GOI_Y', `GOI_Y:${traoDoiMatch[1]}`, { loai: ketQua.data.tin.loai })
-      return json(response, ketQua.code, ketQua.data)
-    }
-    const quyetDinhMatch = url.pathname.match(/^\/api\/goi-y\/([^/]+)\/quyet-dinh$/)
-    if (request.method === 'POST' && quyetDinhMatch) {
-      const user = await currentUser(request)
-      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
-      if (!ID_RE.test(quyetDinhMatch[1])) return json(response, 400, { message: 'Mã gợi ý không hợp lệ.' })
-      const ketQua = await ghiQuyetDinh(pool, user, quyetDinhMatch[1], await body(request))
-      if (ketQua.code === 201) await audit(user, 'QUYET_DINH_GOI_Y', `GOI_Y:${quyetDinhMatch[1]}`, { lua_chon: ketQua.data.quyet_dinh.lua_chon })
-      return json(response, ketQua.code, ketQua.data)
-    }
     if (url.pathname === '/api/nv/danh-muc' || url.pathname === '/api/khao-sat' || url.pathname.startsWith('/api/nv/') || url.pathname === '/api/tong-quan/cua-toi') {
       const user = await currentUser(request)
       if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
       if (request.method === 'GET' && url.pathname === '/api/nv/danh-muc') return json(response, 200, { nv: NV_DANH_MUC, hop_phan: HOP_PHAN_NV, ti_le_nguong: TI_LE_NGUONG, he_so_muc: HE_SO_MUC })
-      if (request.method === 'GET' && url.pathname === '/api/khao-sat' && user.vai_tro !== 'HOC_SINH') return json(response, 200, { phien_ban: KHAO_SAT_PHIEN_BAN, cau: KHAO_SAT_CAU, thang_con: THANG_CON, thang_diem: THANG_DIEM })
+      if (request.method === 'GET' && url.pathname === '/api/khao-sat' && user.vai_tro !== 'HOC_SINH') return json(response, 200, { phien_ban: KHAO_SAT_PHIEN_BAN, nguon: NGUON, cau: KHAO_SAT_CAU, thang_con: THANG_CON, thang_diem: THANG_DIEM })
       if (user.vai_tro !== 'HOC_SINH' || !user.hoc_sinh_id) return json(response, 403, { message: 'Chức năng dành cho học sinh.' })
-      if (request.method === 'GET' && url.pathname === '/api/khao-sat') return json(response, 200, { phien_ban: KHAO_SAT_PHIEN_BAN, cau: KHAO_SAT_CAU, thang_con: THANG_CON, thang_diem: THANG_DIEM, da_lam: (await tienDoCuaEm(pool, user.hoc_sinh_id)).khao_sat })
+      if (request.method === 'GET' && url.pathname === '/api/khao-sat') return json(response, 200, { phien_ban: KHAO_SAT_PHIEN_BAN, nguon: NGUON, cau: KHAO_SAT_CAU, thang_con: THANG_CON, thang_diem: THANG_DIEM, da_lam: (await tienDoCuaEm(pool, user.hoc_sinh_id)).khao_sat })
       if (request.method === 'POST' && url.pathname === '/api/khao-sat') { const k = await nopKhaoSat(pool, user, await body(request)); return json(response, k.code, k.data) }
       if (request.method === 'GET' && url.pathname === '/api/tong-quan/cua-toi') return json(response, 200, await tongQuan(pool, user.hoc_sinh_id))
       if (request.method === 'GET' && url.pathname === '/api/nv/cua-toi') return json(response, 200, await tienDoCuaEm(pool, user.hoc_sinh_id))
@@ -259,7 +164,7 @@ const server = createServer(async (request, response) => {
       const user = await currentUser(request)
       if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
       if (user.vai_tro !== 'HOC_SINH' || !user.hoc_sinh_id) return json(response, 403, { message: 'Chỉ học sinh có hồ sơ của chính mình.' })
-      return json(response, 200, { ...(await hoSoCuaHocSinh(pool, user.hoc_sinh_id)), bao_cao: await baoCaoMotEm(pool, user.hoc_sinh_id) })
+      return json(response, 200, { ...(await hoSoCuaHocSinh(pool, user.hoc_sinh_id)) })
     }
     if (url.pathname === '/api/lo-trinh/cua-toi' || url.pathname === '/api/lo-trinh/bai-lam') {
       const user = await currentUser(request)
@@ -282,18 +187,6 @@ const server = createServer(async (request, response) => {
         if (!(await canAccessHs(user, decodeURIComponent(nvHs[1])))) return json(response, 404, { message: 'Không tìm thấy học sinh.' })
         return json(response, 200, { ...(await chiTietEmChoGv(pool, decodeURIComponent(nvHs[1]))), tong_quan: await tongQuan(pool, decodeURIComponent(nvHs[1])) })
       }
-      if (request.method === 'GET' && url.pathname === '/api/gv/hang-cho') return json(response, 200, await hangCho(pool, user))
-      if (request.method === 'GET' && url.pathname === '/api/gv/thong-ke-nhanh') return json(response, 200, await thongKeNhanh(pool, user))
-      if (request.method === 'GET' && url.pathname === '/api/gv/trao-doi') return json(response, 200, await hoiThoaiCuaLop(pool, user))
-      if (request.method === 'POST' && url.pathname === '/api/gv/quan-sat') {
-        const ketQua = await ghiQuanSat(pool, user, await body(request))
-        return json(response, ketQua.code, ketQua.data)
-      }
-      if (request.method === 'GET' && url.pathname === '/api/gv/lop') {
-        const ketQua = await lopCuaGiaoVien(pool, user, Number(url.searchParams.get('chang')))
-        return json(response, ketQua.code, ketQua.data)
-      }
-      if (request.method === 'GET' && url.pathname === '/api/gv/bao-cao-lop') return json(response, 200, await baoCaoLop(pool, user))
       if (request.method === 'GET' && url.pathname === '/api/gv/xuat') {
         const k = await xuatCsv(pool, user, url.searchParams.get('bang') ?? '', url.searchParams.get('lop') ?? '')
         if (k.code !== 200) return json(response, k.code, k.data)
@@ -321,49 +214,13 @@ const server = createServer(async (request, response) => {
       const chamMatch = url.pathname.match(/^\/api\/gv\/cham\/([^/]+)$/)
       if (request.method === 'GET' && chamMatch) {
         if (!(await canAccessHs(user, chamMatch[1]))) return json(response, 404, { message: 'Không tìm thấy học sinh.' })
-        return json(response, 200, { ...(await duLieuCham(pool, chamMatch[1])), bao_cao: await baoCaoMotEm(pool, chamMatch[1]) })
+        return json(response, 200, await duLieuCham(pool, chamMatch[1]))
       }
       if (request.method === 'POST' && url.pathname === '/api/gv/danh-gia') {
         const ketQua = await ghiDanhGia(pool, user, await body(request), canAccessHs)
         if (ketQua.code === 201) await audit(user, 'CHAM_CHI_BAO', `DANH_GIA:${ketQua.data.danh_gia.id}`, { chi_bao: ketQua.data.danh_gia.chi_bao, muc: ketQua.data.danh_gia.muc })
         return json(response, ketQua.code, ketQua.data)
       }
-      const duyetMatch = url.pathname.match(/^\/api\/gv\/duyet\/([^/]+)$/)
-      if (request.method === 'POST' && duyetMatch) {
-        if (!ID_RE.test(duyetMatch[1])) return json(response, 400, { message: 'Mã gợi ý không hợp lệ.' })
-        const ketQua = await duyet(pool, user, duyetMatch[1], await body(request))
-        if (ketQua.code === 200) await audit(user, 'DUYET_GOI_Y', `GOI_Y:${duyetMatch[1]}`, { quyet_dinh: ketQua.data.quyet_dinh })
-        return json(response, ketQua.code, ketQua.data)
-      }
-    }
-    if (request.method === 'GET' && url.pathname === '/api/phieu/cua-toi') {
-      const user = await currentUser(request)
-      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
-      if (user.vai_tro !== 'HOC_SINH' || !user.hoc_sinh_id) return json(response, 403, { message: 'Chỉ học sinh có phiếu của chính mình.' })
-      const source = url.searchParams.get('moi_nhat') === 'true' ? 'phieu_moi_nhat' : 'phieu'
-      const { rows } = await pool.query(`SELECT * FROM ${source} WHERE ma_hs = $1 ORDER BY thoi_diem, id`, [user.hoc_sinh_id])
-      return json(response, 200, { phieu: rows })
-    }
-    const historyMatch = url.pathname.match(/^\/api\/phieu\/([^/]+)\/lich-su$/)
-    if (request.method === 'GET' && historyMatch) {
-      const user = await currentUser(request)
-      if (!user) return json(response, 401, { message: 'Chưa đăng nhập.' })
-      if (!ID_RE.test(historyMatch[1])) return json(response, 400, { message: 'Mã phiếu không hợp lệ.' })
-      const found = await pool.query('SELECT ma_hs FROM phieu WHERE id = $1', [historyMatch[1]])
-      if (!found.rowCount || !(await canAccessHs(user, found.rows[0].ma_hs))) return json(response, 404, { message: 'Không tìm thấy phiếu.' })
-      // Chuỗi thay_the_cho: đi ngược về bản gốc và xuôi tới các bản nộp lại.
-      const { rows } = await pool.query(
-        `WITH RECURSIVE cu AS (
-           SELECT * FROM phieu WHERE id = $1
-           UNION SELECT p.* FROM phieu p JOIN cu ON p.id = cu.thay_the_cho
-         ), moi AS (
-           SELECT * FROM phieu WHERE id = $1
-           UNION SELECT p.* FROM phieu p JOIN moi ON p.thay_the_cho = moi.id
-         )
-         SELECT * FROM (SELECT * FROM cu UNION SELECT * FROM moi) t ORDER BY thoi_diem, id`,
-        [historyMatch[1]],
-      )
-      return json(response, 200, { lich_su: rows })
     }
     if (url.pathname === '/api/lop' || url.pathname.startsWith('/api/lop/') || url.pathname.startsWith('/api/hoc-sinh/') || url.pathname === '/api/giao-vien') {
       const user = await currentUser(request)

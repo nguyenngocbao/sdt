@@ -11,7 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import EmbeddedPostgres from 'embedded-postgres'
 
 /** Khung kiểm thử dùng chung: DB tạm riêng + API riêng, không đụng dịch vụ đang chạy.
- *  Dùng: await chayKiemThu('tên', async (c) => { ... }) với c = { request, login, db, nop, lan, apiPort }. */
+ *  Dùng: await chayKiemThu('tên', async (c) => { ... }) với c = { request, login, db, nop, khaoSat, apiPort }. */
 async function freePort() {
   const socket = createServer()
   socket.listen(0, '127.0.0.1')
@@ -76,13 +76,29 @@ export async function chayKiemThu(ten, thucThi, envThem = {}) {
       assert.equal(response.status, 200)
       return response.headers.get('set-cookie').split(';')[0]
     }
-    const lan = (doi = {}) => ({ lan: 1, tai_g: 600, giu_giay: 5, vi_tri: 'giữa nhịp', bien_dang: 'giữa nhịp', dang_hong: 'gãy gập', ...doi })
-    const nop = async (cookie, loai, noi_dung, opts = {}) => {
-      const r = await request('/api/phieu', cookie, { loai, chang: { P0: 0, E1: 1, E2: 2, E3: 3, E4: 4, E5: 5, P1: 6 }[loai], noi_dung, lan_thu: opts.lan_thu ?? (['E4', 'E5'].includes(loai) ? [lan(), lan({ lan: 2 })] : []), ...(opts.thay_the_cho ? { thay_the_cho: opts.thay_the_cho } : {}) })
+    const KS = Object.fromEntries(['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31'].map((k) => [k, 5]))
+    const khaoSat = async (cookie) => { const r = await request('/api/khao-sat', cookie, { tra_loi: KS }); assert.equal(r.response.status, 201, JSON.stringify(r.data)); return r.data }
+    let dem = 0
+    /** Nộp một nhiệm vụ NV với dữ liệu hợp lệ tối thiểu (lấy từ danh mục); trả bài nộp. */
+    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+    const nop = async (cookie, ma, du_lieu = {}, opts = {}) => {
+      const dm = (await request('/api/nv/danh-muc', cookie)).data.nv.find((n) => n.ma === ma)
+      const dl = {}, anh = {}
+      for (const t of dm.truong) {
+        if (t.loai === 'van_ban') dl[t.khoa] = 'Nội dung thử'
+        else if (t.loai === 'so') dl[t.khoa] = t.min
+        else if (t.loai === 'chon') dl[t.khoa] = t.lua_chon[0]
+        else if (t.loai === 'anh') anh[t.khoa] = [PNG]
+      }
+      if (opts.hoTro) { // cần opts.maHs: giả lập đã bắt đầu từ 2 giờ trước và xin một gợi ý
+        await db.query("INSERT INTO nv_su_kien (ma_hs, ma_nv, loai, thoi_diem) VALUES ($1,$2,'BAT_DAU', now() - interval '2 hours')", [opts.maHs, ma])
+        await db.query("INSERT INTO nv_su_kien (ma_hs, ma_nv, loai, chi_tiet) VALUES ($1,$2,'XIN_GOI_Y','{}')", [opts.maHs, ma])
+      }
+      const r = await request(`/api/nv/${ma}/nop`, cookie, { du_lieu: { ...dl, ...du_lieu }, anh, ma_gui: `test-${ma}-${++dem}-${Date.now()}` })
       assert.equal(r.response.status, 201, JSON.stringify(r.data))
       return r.data
     }
-    await thucThi({ request, login, db, nop, lan, apiPort })
+    await thucThi({ request, login, db, nop, khaoSat, apiPort })
   } catch (error) {
     console.error(`FAIL ${ten}: ${error.message}`)
     process.exitCode = 1

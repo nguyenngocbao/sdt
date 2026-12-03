@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { chayKiemThu } from './khung.mjs'
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
-const KS_THAP = Object.fromEntries(['h1','h2','h3','t1','t2','t3','g1','g2','g3'].map((k) => [k, k[0] === 't' ? 2 : 4]))
-const KS_CAO = Object.fromEntries(['h1','h2','h3','t1','t2','t3','g1','g2','g3'].map((k) => [k, 6]))
+const KS_IDS = ['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31']
+const KS_TU_HIEU_QUA = ['q5','q6','q12','q15','q20','q21','q29','q31']
+const KS_THAP = Object.fromEntries(KS_IDS.map((k) => [k, KS_TU_HIEU_QUA.includes(k) ? 2 : 4]))
+const KS_CAO = Object.fromEntries(KS_IDS.map((k) => [k, 6]))
 
 await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', async ({ request, login, db }) => {
   const hs = await login('duc.tran@sdt.local'), hsB = await login('anh.nguyen@sdt.local'), gv = await login('giaovien@sdt.local')
@@ -19,15 +21,15 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   // Khảo sát (bắt buộc trước khi làm nhiệm vụ)
   assert.equal((await request('/api/nv/NV01/nop', hsB, { du_lieu: { van_de: 'a', dieu_kien: 'b', gia_thuyet: 'c', tu_tin_truoc: 3 } })).response.status, 412)
   assert.equal((await request('/api/nv/NV01/bat-dau', hsB, {})).data.ma, 'CAN_KHAO_SAT')
-  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { h1: 5 } })).response.status, 400)
-  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { ...KS_THAP, h1: 9 } })).response.status, 400)
+  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { q1: 5 } })).response.status, 400)
+  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { ...KS_THAP, q1: 9 } })).response.status, 400)
   const ks1 = await request('/api/khao-sat', hs, { tra_loi: KS_THAP })
-  assert.equal(ks1.response.status, 201); assert.equal(ks1.data.muc_ho_tro_ban_dau, 'NHIEU'); assert.equal(ks1.data.diem.tu_tin, 2)
+  assert.equal(ks1.response.status, 201); assert.equal(ks1.data.muc_ho_tro_ban_dau, 'NHIEU'); assert.equal(ks1.data.diem.tu_hieu_qua, 2)
   assert.equal((await request('/api/nv/cua-toi', hs)).data.muc_ho_tro.muc, 'NHIEU')
   assert.equal((await request('/api/khao-sat', hs, { tra_loi: KS_CAO })).data.muc_ho_tro_ban_dau, 'IT', 'làm lại thì bản mới nhất được dùng')
   assert.equal((await request('/api/nv/cua-toi', hs)).data.muc_ho_tro.muc, 'IT')
   await request('/api/khao-sat', hs, { tra_loi: KS_THAP })
-  console.log('PASS: khảo sát 9 câu tính đúng thang con; tự tin thấp → mức hỗ trợ NHIEU; làm lại lấy bản mới nhất.')
+  console.log('PASS: khảo sát 18 câu tính đúng thang con; tự hiệu quả thấp → mức hỗ trợ NHIEU; làm lại lấy bản mới nhất.')
 
   // NV01: nộp tự làm
   const nv01 = { du_lieu: { van_de: 'Bắc cầu 30 cm', dieu_kien: 'Không trụ giữa, tối đa 8 tờ', gia_thuyet: 'Gấp nếp', tu_tin_truoc: 3 }, ma_gui: 'gui-nv01-0001' }

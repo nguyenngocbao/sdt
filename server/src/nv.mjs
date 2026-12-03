@@ -1,4 +1,4 @@
-/* G10 — 12 nhiệm vụ của KHBD "Cầu giấy chịu lực" (NV01–NV12) trên hệ thống phiếu cũ.
+/* G10 — 12 nhiệm vụ của KHBD "Cầu giấy chịu lực" (NV01–NV12).
  * Danh mục dưới đây là nguồn duy nhất: giao diện học sinh và giáo viên đều dựng biểu mẫu từ nó (GET /api/nv/danh-muc).
  * Thời lượng là dự kiến để tính ngưỡng gợi ý; chỉnh cho khớp KHBD trước khi chạy thực nghiệm. */
 
@@ -150,12 +150,12 @@ export async function tienDoCuaEm(db, maHs) {
   const ks = await khaoSatMoiNhat(db, maHs)
   const soCanSua = rows.filter((r) => r.quyet_dinh === 'CAN_SUA').length
   const muc = mucHoTro(ks, soCanSua)
-  const { rows: [h] } = await db.query('SELECT nhom, lop_id FROM hoc_sinh WHERE ma = $1', [maHs])
+  const { rows: [h] } = await db.query('SELECT h.nhom, h.lop_id, l.che_do FROM hoc_sinh h LEFT JOIN lop_hoc l ON l.id = h.lop_id WHERE h.ma = $1', [maHs])
   const nv = NV_DANH_MUC.map((n) => {
     const b = moiNhat(rows, n.ma)
     return { ma: n.ma, trang_thai: trangThaiNv(n, b), bai_id: b?.id ?? null, ho_tro: b ? (b.so_goi_y > 0 ? 'CO_HO_TRO' : 'TU_LAM') : null, so_lan_nop: rows.filter((r) => r.ma_nv === n.ma).length, nhan_xet: b?.nhan_xet ?? null, thoi_gian_giay: b?.thoi_gian_giay ?? null }
   })
-  return { nv, khao_sat: ks, muc_ho_tro: muc, nhom: h?.nhom ?? null, lop_id: h?.lop_id ?? null }
+  return { nv, khao_sat: ks, muc_ho_tro: muc, nhom: h?.nhom ?? null, lop_id: h?.lop_id ?? null, goi_y_bat: h?.che_do !== 'DOI_CHUNG' }
 }
 
 export async function chiTietNv(db, user, ma) {
@@ -177,7 +177,7 @@ export async function chiTietNv(db, user, ma) {
   }
   return { code: 200, data: {
     nv: n, trang_thai: trangThaiNv(n, b), bai_nop: b, nhom: td.nhom, nhom_chung: nhomChung,
-    goi_y: { muc: td.muc_ho_tro.muc, sau_phut: nguong, da_xin: sk.filter((x) => x.loai === 'XIN_GOI_Y').length, bat_dau: batDau, toi_da: n.goi_y.length },
+    goi_y: { bat: td.goi_y_bat, muc: td.muc_ho_tro.muc, sau_phut: nguong, da_xin: sk.filter((x) => x.loai === 'XIN_GOI_Y').length, bat_dau: batDau, toi_da: n.goi_y.length },
   } }
 }
 
@@ -202,6 +202,7 @@ export async function xinGoiY(db, user, ma, input) {
   const rows = await cacBaiNopCuaEm(db, user.hoc_sinh_id)
   const b = moiNhat(rows, ma)
   const td = await tienDoCuaEm(db, user.hoc_sinh_id)
+  if (!td.goi_y_bat) return { code: 403, data: { message: 'Lớp này không dùng gợi ý của hệ thống.', ma: 'LOP_DOI_CHUNG' } }
   const luot = await moLuotLam(db, user.hoc_sinh_id, ma, b)
   const sk = await suKienCuaNv(db, user.hoc_sinh_id, ma, luot)
   const batDau = sk.find((x) => x.loai === 'BAT_DAU')
