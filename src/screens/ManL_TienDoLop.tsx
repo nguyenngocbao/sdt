@@ -44,13 +44,13 @@ export function ManL_TienDoLop() {
       {ct && (
         <div className="mt-5 space-y-4">
           <Card title={`${ct.hoc_sinh.ho_ten} (${ct.hoc_sinh.ma})`} action={<div className="flex items-center gap-2"><input aria-label="Nhóm" value={nhom} onChange={(e) => setNhom(e.target.value)} maxLength={20} placeholder="Nhóm" className="w-24 rounded-lg border border-line px-2 py-1 text-[13px]" /><Nut nho onClick={luuNhom}>Lưu nhóm</Nut></div>}
-            sub={ct.tien_do.khao_sat ? `Khảo sát: tự tin ${ct.tien_do.khao_sat.diem.tu_tin}, hứng thú ${ct.tien_do.khao_sat.diem.hung_thu}, thấy có ích ${ct.tien_do.khao_sat.diem.gia_tri} (trên 7) · ${TEN_MUC_HO_TRO[ct.tien_do.muc_ho_tro.muc].toLowerCase()}` : 'Chưa làm khảo sát'}>
+            sub={ct.tien_do.khao_sat ? `Khảo sát (trên 7): tự tin học ${ct.tien_do.khao_sat.diem.tu_hieu_qua}, muốn hiểu sâu ${ct.tien_do.khao_sat.diem.muc_tieu_noi_tai}, thấy chủ đề có giá trị ${ct.tien_do.khao_sat.diem.gia_tri} · ${TEN_MUC_HO_TRO[ct.tien_do.muc_ho_tro.muc].toLowerCase()}` : 'Chưa làm khảo sát'}>
             <div className="grid gap-4 md:grid-cols-[280px_1fr]">
               <Radar truc={ct.tong_quan.truc} size={260} />
               <div className="space-y-2 text-[13px]">
                 <p>Đã nộp <b>{ct.tong_quan.tien_do.da_nop}/{ct.tong_quan.tien_do.tong}</b> · tự làm <b>{ct.tong_quan.ho_tro.tu_lam}</b> · có gợi ý <b>{ct.tong_quan.ho_tro.co_ho_tro}</b> ({ct.tong_quan.ho_tro.ti_le_ho_tro}%)</p>
                 {ct.tong_quan.canh_bao.map((c, i) => <p key={i} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-900">{c.noi_dung}</p>)}
-                <KhoiLuuY>Mức độ chấm theo chỉ báo vẫn làm ở mục "Chấm" trên phiếu minh chứng. Ở đây là bài nộp theo nhiệm vụ.</KhoiLuuY>
+                <KhoiLuuY>Mức độ chấm theo chỉ báo làm ở mục "Chấm". Ở đây là bài nộp theo nhiệm vụ.</KhoiLuuY>
               </div>
             </div>
           </Card>

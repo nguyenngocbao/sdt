@@ -78,7 +78,7 @@ export function FormNv({ ma, dong, xong }: { ma: string; dong: () => void; xong:
         </div>
       </Card>
 
-      {!khoa && (
+      {!khoa && ct.goi_y.bat && (
         <Card icon={<Lightbulb size={16} />} title="Gợi ý" sub={`${TEN_MUC_HO_TRO[ct.goi_y.muc]} · sau khoảng ${ct.goi_y.sau_phut} phút kể từ lúc em mở nhiệm vụ`}>
           <p className="mb-2 text-[12.5px] text-ink-soft">Gợi ý là câu hỏi để em nghĩ tiếp, không phải đáp án. Em hãy tự thử một lượt trước. Khi em nhận gợi ý, hệ thống ghi lại để em và cô thấy cách em học.</p>
           {goiY.map((g, i) => <p key={i} className="mb-2 rounded-xl bg-sky/70 px-3 py-2 text-[13px] text-ink"><b className="text-[11px] uppercase tracking-wide text-ink-soft">Từ hệ thống · gợi ý {i + 1}</b><br />{g}</p>)}

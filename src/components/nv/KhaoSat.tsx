@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Card, KhoiLuuY, Nut, Trong } from '../ui/Ui'
 import { layKhaoSat, nopKhaoSat, type KhaoSatDe } from '../../data/nv'
 
-/** Khảo sát đầu vào 9 câu (thang Likert 1–7). Làm một lần trước NV01; kết quả chỉ để chọn mức gợi ý ban đầu. */
+/** Khảo sát đầu vào 18 câu (thang động cơ MSLQ, Pintrich và cs., 1991) (thang Likert 1–7). Làm một lần trước NV01; kết quả chỉ để chọn mức gợi ý ban đầu. */
 export function KhaoSat({ xong }: { xong: () => void }) {
   const [de, setDe] = useState<KhaoSatDe | null>(null)
   const [tl, setTl] = useState<Record<string, number>>({})
@@ -13,7 +13,7 @@ export function KhaoSat({ xong }: { xong: () => void }) {
   const gui = async () => { setDang(true); try { await nopKhaoSat(tl); xong() } catch (e) { setLoi((e as Error).message) } finally { setDang(false) } }
   const bac = Array.from({ length: de.thang_diem.max - de.thang_diem.min + 1 }, (_, i) => i + de.thang_diem.min)
   return (
-    <Card title="Trước khi bắt đầu: 9 câu hỏi ngắn về em" sub="Khoảng 3 phút · không có đúng sai · không tính điểm">
+    <Card title="Trước khi bắt đầu: 18 câu hỏi ngắn về em" sub="Khoảng 5 phút · không có đúng sai · không tính điểm">
       <KhoiLuuY className="mb-4">Câu trả lời giúp hệ thống chọn lúc nào nên mở gợi ý cho em. Hệ thống không dùng nó để xếp loại em. Em chọn từ {de.thang_diem.min} ({de.thang_diem.nhan_min.toLowerCase()}) đến {de.thang_diem.max} ({de.thang_diem.nhan_max.toLowerCase()}).</KhoiLuuY>
       <ol className="space-y-4">
         {de.cau.map((c, i) => (

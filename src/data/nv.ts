@@ -15,7 +15,7 @@ export interface AnhNop { khoa: string; data_url: string }
 export interface BaiNop { id: string; ma_nv: string; du_lieu: Record<string, string | number>; anh: AnhNop[]; thoi_diem: string; so_goi_y: number; quyet_dinh: 'DA_DUYET' | 'CAN_SUA' | null; nhan_xet: string | null }
 export interface ChiTietNv {
   nv: NvDanhMuc; trang_thai: TrangThaiNv; bai_nop: BaiNop | null; nhom: string | null; nhom_chung: { du_lieu: Record<string, string | number>; anh: AnhNop[] } | null
-  goi_y: { muc: MucHoTro; sau_phut: number; da_xin: number; bat_dau: string | null; toi_da: number }
+  goi_y: { bat: boolean; muc: MucHoTro; sau_phut: number; da_xin: number; bat_dau: string | null; toi_da: number }
 }
 export interface KhaoSatDe { phien_ban: string; cau: { id: string; thang: string; nd: string }[]; thang_con: Record<string, string>; thang_diem: { min: number; max: number; nhan_min: string; nhan_max: string }; da_lam?: KhaoSatDaLam | null }
 export interface TongQuan {

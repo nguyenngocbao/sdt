@@ -138,17 +138,17 @@ export function ManF_QuanLyLop() {
             </form>
           </Card>
 
-          <Card title="Chế độ lớp và xuất dữ liệu nghiên cứu" sub="Lớp đối chứng chỉ thu phiếu, không nhận gợi ý hệ thống hay AI. Đổi chế độ giữa chừng sẽ làm sai so sánh, chỉ đổi trước khi bắt đầu.">
+          <Card title="Chế độ lớp và xuất dữ liệu nghiên cứu" sub="Lớp đối chứng chỉ thu bài, không mở gợi ý, không nhận gợi ý hệ thống hay AI. Đổi chế độ giữa chừng sẽ làm sai so sánh, chỉ đổi trước khi bắt đầu.">
             <div className="flex flex-wrap items-center gap-3">
               <label className="text-[13px] font-semibold" htmlFor="che-do-lop">Chế độ</label>
               <select id="che-do-lop" className={O} value={lopChon.che_do ?? 'THUC_NGHIEM'} disabled={dangLam}
                 onChange={(e) => void lam(async () => { await request(`/api/lop/${encodeURIComponent(chon)}`, { method: 'PATCH', body: JSON.stringify({ che_do: e.target.value }) }); await Promise.all([taiLop(), lam_moi_lop()]) })}>
                 <option value="THUC_NGHIEM">Thực nghiệm (có gợi ý thích ứng)</option>
-                <option value="DOI_CHUNG">Đối chứng (chỉ thu phiếu)</option>
+                <option value="DOI_CHUNG">Đối chứng (chỉ thu bài, không gợi ý)</option>
               </select>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
-              {([['phieu', 'Phiếu'], ['lan-thu', 'Lần thử'], ['goi-y', 'Gợi ý và quyết định của em'], ['danh-gia', 'Đánh giá M1–M4'], ['tong-hop', 'Tổng hợp tự làm / có hỗ trợ']] as const).map(([b, nhan]) => (
+              {([['bai-nop', 'Bài nộp NV'], ['su-kien', 'Sự kiện học (bắt đầu, gợi ý)'], ['duyet', 'Duyệt của thầy cô'], ['khao-sat', 'Khảo sát đầu vào'], ['danh-gia', 'Đánh giá M1–M4'], ['tong-hop', 'Tổng hợp tự làm / có hỗ trợ']] as const).map(([b, nhan]) => (
                 <a key={b} className="rounded-lg px-3 py-1.5 font-semibold ring-1 ring-slate-300 hover:bg-slate-50" href={`/api/gv/xuat?bang=${b}&lop=${encodeURIComponent(chon)}`} download>Tải {nhan} (CSV)</a>
               ))}
             </div>

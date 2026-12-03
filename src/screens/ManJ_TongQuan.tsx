@@ -4,11 +4,14 @@ import { PageHead } from '../components/layout/PageHead'
 import { Card, Donut, KhoiLuuY, Trong } from '../components/ui/Ui'
 import { Radar } from '../components/nv/Radar'
 import { layTongQuan, TEN_MUC_HO_TRO, type TongQuan } from '../data/nv'
-import { tenChiBao } from '../components/hoso/hoSo'
+import { layHoSoCuaToi, tenChiBao, type HoSo } from '../components/hoso/hoSo'
+import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from '../components/hoso/ChiBaoUi'
+import { LoTrinhCuaEm } from '../components/hoso/LoTrinhCaNhan'
 
 export function ManJ_TongQuan() {
   const [t, setT] = useState<TongQuan | null>(null); const [loi, setLoi] = useState('')
-  useEffect(() => { layTongQuan().then(setT).catch((e: Error) => setLoi(e.message)) }, [])
+  const [hs, setHs] = useState<HoSo | null>(null)
+  useEffect(() => { layTongQuan().then(setT).catch((e: Error) => setLoi(e.message)); layHoSoCuaToi().then(setHs).catch(() => undefined) }, [])
   if (!t) return <><PageHead crumbs={['Em', 'Tổng quan']} title="Em đang ở đâu?" />{loi ? <p role="alert" className="text-sm text-rose-700">{loi}</p> : <Trong>Đang tải…</Trong>}</>
   return (
     <>
@@ -34,6 +37,17 @@ export function ManJ_TongQuan() {
             <ul className="space-y-2">{t.can_cai_thien.map((c) => <li key={c.chi_bao} className="text-[13px]"><b>{c.chi_bao}</b> · {tenChiBao(c.chi_bao)} <span className="text-ink-mute">(mức {c.muc})</span>{c.li_do && <span className="block text-ink-soft">{c.li_do}</span>}</li>)}</ul>)}
         </Card>
       </div>
+      <div className="mt-4"><LoTrinhCuaEm /></div>
+      {hs && (
+        <div className="mt-4"><Card title="Mức thầy cô đã chấm" sub="12 chỉ báo của bài thiết kế; “có mở gợi ý” chỉ là cách em đã học ở lượt đó">
+          <ul className="divide-y divide-slate-100">{hs.chi_bao.map((o) => (
+            <li key={o.chi_bao} className="flex flex-wrap items-center justify-between gap-2 py-2 text-[13px]">
+              <span><b>{o.chi_bao}</b> · {tenChiBao(o.chi_bao)} <span className="text-ink-mute">({o.ma_nv})</span></span>
+              <span className="flex flex-wrap items-center gap-2"><TenMuc muc={o.muc ?? o.muc_ban_cu} /><ChipTrangThaiChiBao t={o.trang_thai} /><NhanBoiCanh b={o.boi_canh} /></span>
+              {o.li_do && <p className="basis-full text-[12.5px] text-ink-soft">Thầy cô ghi: {o.li_do}</p>}
+            </li>))}</ul>
+        </Card></div>
+      )}
       <div className="mt-4"><KhoiLuuY>Hình mạng nhện chỉ để em thấy mình đã đi tới đâu và còn chỗ nào chưa làm. Phần tím (mức thầy cô chấm) chỉ hiện khi thầy cô đã chấm. Đây không phải điểm số.</KhoiLuuY></div>
     </>
   )

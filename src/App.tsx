@@ -10,12 +10,7 @@ const tai = <K extends string>(nap: () => Promise<Record<K, ComponentType>>, ten
   lazy(async () => ({ default: (await nap())[ten] }))
 
 const MAN_HINH: Record<ManHinh, ComponentType> = {
-  A: tai(() => import('./screens/ManA_ViecCuaEm'), 'ManA_ViecCuaEm'),
-  B: tai(() => import('./screens/ManB_BaiDaNop'), 'ManB_BaiDaNop'),
-  C: tai(() => import('./screens/ManC_LopToi'), 'ManC_LopToi'),
-  D: tai(() => import('./screens/ManD_DuyetGoiY'), 'ManD_DuyetGoiY'),
   E: tai(() => import('./screens/ManE_Cham'), 'ManE_Cham'),
-  G: tai(() => import('./screens/ManG_HoSo'), 'ManG_HoSo'),
   H: tai(() => import('./screens/ManH_HuongDan'), 'ManH_HuongDan'),
   I: tai(() => import('./screens/ManI_NhiemVu'), 'ManI_NhiemVu'),
   J: tai(() => import('./screens/ManJ_TongQuan'), 'ManJ_TongQuan'),

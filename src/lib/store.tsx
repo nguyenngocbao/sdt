@@ -1,13 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type Dispatch } from 'react'
-import type { NopPhieuInput, Phieu, VaiTro } from '../types'
-import { request } from './auth'
+import { createContext, useCallback, useContext, useState, type ReactNode, type Dispatch } from 'react'
+import type { VaiTro } from '../types'
 
-export type ManHinh = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'L' | 'M'
+export type ManHinh = 'E' | 'F' | 'H' | 'I' | 'J' | 'L' | 'M'
 
 export const MAN_HINH_THEO_VAI_TRO: Record<VaiTro, readonly ManHinh[]> = {
-  HOC_SINH: ['I', 'J', 'A', 'B', 'G', 'H'],
-  GIAO_VIEN: ['L', 'M', 'C', 'D', 'E', 'F', 'H'],
-  QUAN_TRI: ['I', 'J', 'A', 'B', 'G', 'L', 'M', 'C', 'D', 'E', 'F', 'H'],
+  HOC_SINH: ['I', 'J', 'H'],
+  GIAO_VIEN: ['L', 'M', 'E', 'F', 'H'],
+  QUAN_TRI: ['I', 'J', 'L', 'M', 'E', 'F', 'H'],
 }
 export const MAN_HINH_MAC_DINH: Record<VaiTro, ManHinh> = { HOC_SINH: 'I', GIAO_VIEN: 'L', QUAN_TRI: 'L' }
 
@@ -52,31 +51,4 @@ export function useApp() {
   const v = useContext(Ctx)
   if (!v) throw new Error('useApp phải nằm trong AppProvider')
   return v
-}
-
-/** Nộp phiếu = INSERT một dòng mới; không đọc-sửa-ghi nên hai em nộp cùng lúc không đè nhau. */
-export function nopPhieu(input: NopPhieuInput): Promise<{ id: string; thoi_diem: string }> {
-  return request('/api/phieu', { method: 'POST', body: JSON.stringify(input) })
-}
-
-export async function layLichSuPhieu(id: string): Promise<Phieu[]> {
-  return (await request(`/api/phieu/${encodeURIComponent(id)}/lich-su`)).lich_su
-}
-
-/** Phiếu của chính học sinh đang đăng nhập; `moiNhat` chỉ lấy bản nộp mới nhất mỗi loại. */
-export function usePhieuCuaToi(moiNhat = false) {
-  const [phieu, setPhieu] = useState<Phieu[]>([])
-  const [dang_tai, setDangTai] = useState(true)
-  const [loi, setLoi] = useState<string | null>(null)
-  const tai_lai = useCallback(async () => {
-    setDangTai(true)
-    try {
-      setPhieu((await request(`/api/phieu/cua-toi${moiNhat ? '?moi_nhat=true' : ''}`)).phieu)
-      setLoi(null)
-    } catch (e) {
-      setLoi(e instanceof Error ? e.message : 'Không tải được phiếu.')
-    } finally { setDangTai(false) }
-  }, [moiNhat])
-  useEffect(() => { void tai_lai() }, [tai_lai])
-  return { phieu, dang_tai, loi, tai_lai }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Bell, BookOpen, CheckCheck, ChevronDown, ClipboardCheck, Radar, Route, Table2, FileText, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
-  PanelLeftOpen, School, Search, ShieldCheck, Users, X, type LucideIcon,
+  Bell, CheckCheck, ChevronDown, Radar, Route, Table2, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
+  PanelLeftOpen, School, Search, X, type LucideIcon,
 } from 'lucide-react'
 import { useApp, MAN_HINH_THEO_VAI_TRO, type ManHinh } from '../../lib/store'
 import { LogoMark } from '../art/Art'
@@ -16,13 +16,8 @@ interface MucNav { nhan: string; icon: LucideIcon; man: ManHinh }
 const NAV: MucNav[] = [
   { nhan: '12 nhiệm vụ', icon: Route, man: 'I' },
   { nhan: 'Tổng quan', icon: Radar, man: 'J' },
-  { nhan: 'Phiếu minh chứng', icon: BookOpen, man: 'A' },
-  { nhan: 'Đã nộp', icon: FileText, man: 'B' },
-  { nhan: 'Hồ sơ của em', icon: ClipboardCheck, man: 'G' },
   { nhan: 'Tiến độ lớp', icon: Table2, man: 'L' },
   { nhan: 'Duyệt bài', icon: CheckCheck, man: 'M' },
-  { nhan: 'Lớp tôi', icon: Users, man: 'C' },
-  { nhan: 'Duyệt gợi ý', icon: ShieldCheck, man: 'D' },
   { nhan: 'Chấm', icon: ListChecks, man: 'E' },
   { nhan: 'Lớp học', icon: School, man: 'F' },
   { nhan: 'Hướng dẫn', icon: HelpCircle, man: 'H' },
