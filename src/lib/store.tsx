@@ -2,14 +2,14 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { NopPhieuInput, Phieu, VaiTro } from '../types'
 import { request } from './auth'
 
-export type ManHinh = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'
+export type ManHinh = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'L' | 'M'
 
 export const MAN_HINH_THEO_VAI_TRO: Record<VaiTro, readonly ManHinh[]> = {
-  HOC_SINH: ['A', 'B', 'G', 'H'],
-  GIAO_VIEN: ['C', 'D', 'E', 'F', 'H'],
-  QUAN_TRI: ['A', 'B', 'G', 'C', 'D', 'E', 'F', 'H'],
+  HOC_SINH: ['I', 'J', 'A', 'B', 'G', 'H'],
+  GIAO_VIEN: ['L', 'M', 'C', 'D', 'E', 'F', 'H'],
+  QUAN_TRI: ['I', 'J', 'A', 'B', 'G', 'L', 'M', 'C', 'D', 'E', 'F', 'H'],
 }
-export const MAN_HINH_MAC_DINH: Record<VaiTro, ManHinh> = { HOC_SINH: 'A', GIAO_VIEN: 'C', QUAN_TRI: 'C' }
+export const MAN_HINH_MAC_DINH: Record<VaiTro, ManHinh> = { HOC_SINH: 'I', GIAO_VIEN: 'L', QUAN_TRI: 'L' }
 
 /** Store chỉ giữ trạng thái giao diện. Dữ liệu học tập fetch theo từng tài nguyên (xem phía dưới), không hydrate cả lớp. */
 export interface TrangThaiUng {
@@ -29,7 +29,7 @@ const Ctx = createContext<{ s: TrangThaiUng; d: Dispatch<HanhDong> } | null>(nul
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<TrangThaiUng>({
-    vai_tro: 'GIAO_VIEN', man_hinh: 'C', che_do_nghien_cuu: false, toast: null,
+    vai_tro: 'GIAO_VIEN', man_hinh: 'L', che_do_nghien_cuu: false, toast: null,
   })
   const d = useCallback((a: HanhDong) => {
     setS((s) => {

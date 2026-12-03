@@ -75,7 +75,8 @@ const THU_TU_MUC = ['IT', 'VUA', 'NHIEU']
 
 export function mucHoTro(khaoSat, soLanCanSua) {
   let m = khaoSat?.muc_ho_tro_ban_dau ?? 'VUA'
-  const ly = [khaoSat ? `Khảo sát đầu vào cho mức "${m}".` : 'Chưa làm khảo sát nên dùng mức vừa.']
+  const TEN = { NHIEU: 'sớm', VUA: 'vừa phải', IT: 'muộn' }
+  const ly = [khaoSat ? `Theo khảo sát đầu vào, gợi ý nên mở ${TEN[m]}.` : 'Chưa làm khảo sát nên gợi ý mở vừa phải.']
   if (soLanCanSua >= 1 && m !== 'NHIEU') { m = THU_TU_MUC[THU_TU_MUC.indexOf(m) + 1]; ly.push('Có nhiệm vụ cô cần em sửa lại nên tăng một mức hỗ trợ.') }
   return { muc: m, ly_do: ly }
 }
@@ -180,9 +181,12 @@ export async function chiTietNv(db, user, ma) {
   } }
 }
 
+const CAN_KHAO_SAT = { code: 412, data: { message: 'Em hãy làm khảo sát ngắn trước khi bắt đầu nhiệm vụ.', ma: 'CAN_KHAO_SAT' } }
+
 export async function batDauNv(db, user, ma) {
   const n = NV_THEO_MA.get(ma)
   if (!n) return { code: 404, data: { message: 'Không có nhiệm vụ này.' } }
+  if (!(await khaoSatMoiNhat(db, user.hoc_sinh_id))) return CAN_KHAO_SAT
   const rows = await cacBaiNopCuaEm(db, user.hoc_sinh_id)
   const luot = await moLuotLam(db, user.hoc_sinh_id, ma, moiNhat(rows, ma))
   const sk = await suKienCuaNv(db, user.hoc_sinh_id, ma, luot)
@@ -193,6 +197,7 @@ export async function batDauNv(db, user, ma) {
 export async function xinGoiY(db, user, ma, input) {
   const n = NV_THEO_MA.get(ma)
   if (!n) return { code: 404, data: { message: 'Không có nhiệm vụ này.' } }
+  if (!(await khaoSatMoiNhat(db, user.hoc_sinh_id))) return CAN_KHAO_SAT
   if (input?.da_thu !== true) return { code: 409, data: { message: 'Em hãy tự thử một lượt trước, rồi mới mở gợi ý.', ma: 'CHUA_THU' } }
   const rows = await cacBaiNopCuaEm(db, user.hoc_sinh_id)
   const b = moiNhat(rows, ma)
@@ -213,6 +218,7 @@ export async function xinGoiY(db, user, ma, input) {
 export async function nopNv(pool, user, ma, input) {
   const n = NV_THEO_MA.get(ma)
   if (!n) return { code: 404, data: { message: 'Không có nhiệm vụ này.' } }
+  if (!(await khaoSatMoiNhat(pool, user.hoc_sinh_id))) return CAN_KHAO_SAT
   const k = kiemBaiNop(n, input)
   if (k.loi) return { code: 400, data: { message: k.loi } }
   const maGui = typeof input.ma_gui === 'string' && /^[\w-]{6,60}$/.test(input.ma_gui) ? input.ma_gui : null

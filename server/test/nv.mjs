@@ -16,7 +16,9 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   assert.equal((await request('/api/nv/cua-toi', gv)).response.status, 403, 'giáo viên không có tiến độ học sinh')
   console.log('PASS: danh mục 13 mã NV; 3 nhiệm vụ cần giáo viên duyệt; GV không gọi được cổng học sinh.')
 
-  // Khảo sát
+  // Khảo sát (bắt buộc trước khi làm nhiệm vụ)
+  assert.equal((await request('/api/nv/NV01/nop', hsB, { du_lieu: { van_de: 'a', dieu_kien: 'b', gia_thuyet: 'c', tu_tin_truoc: 3 } })).response.status, 412)
+  assert.equal((await request('/api/nv/NV01/bat-dau', hsB, {})).data.ma, 'CAN_KHAO_SAT')
   assert.equal((await request('/api/khao-sat', hs, { tra_loi: { h1: 5 } })).response.status, 400)
   assert.equal((await request('/api/khao-sat', hs, { tra_loi: { ...KS_THAP, h1: 9 } })).response.status, 400)
   const ks1 = await request('/api/khao-sat', hs, { tra_loi: KS_THAP })
@@ -77,6 +79,7 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   console.log('PASS: luồng duyệt NV06 (chờ → cần sửa có nhận xét → nộp lại → duyệt → khoá); mỗi bài duyệt một lần.')
 
   // Nhóm
+  await request('/api/khao-sat', hsB, { tra_loi: KS_CAO })
   assert.equal((await request('/api/gv/nhom', gv, { ma_hs: ma, nhom: 'N1' })).response.status, 200)
   assert.equal((await request('/api/gv/nhom', gv, { ma_hs: maB, nhom: 'N1' })).response.status, 200)
   assert.equal((await request('/api/gv/nhom', gv, { ma_hs: 'KHONG-CO', nhom: 'N1' })).response.status, 404)
