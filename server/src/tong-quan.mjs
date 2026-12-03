@@ -1,0 +1,37 @@
+/* G10 — tổng quan của học sinh: radar 4 hợp phần, tỉ lệ nhiệm vụ có hỗ trợ, điểm cần chú ý, việc nên làm tiếp. */
+import { trangThaiChiBao } from './danh-gia.mjs'
+import { HOP_PHAN_NV, NV_DANH_MUC, tienDoCuaEm } from './nv.mjs'
+
+const XONG = new Set(['DA_NOP', 'DA_DUYET', 'CHO_DUYET'])   // đã nộp (kể cả đang chờ cô duyệt)
+
+export async function tongQuan(db, maHs) {
+  const td = await tienDoCuaEm(db, maHs)
+  const cb = await trangThaiChiBao(db, maHs)
+  const truc = Object.entries(HOP_PHAN_NV).map(([ma, ten]) => {
+    const nvs = NV_DANH_MUC.filter((n) => n.hop_phan === ma)
+    const nop = td.nv.filter((x) => nvs.some((n) => n.ma === x.ma) && XONG.has(x.trang_thai))
+    const cham = cb.filter((c) => c.hop_phan === ma && c.muc !== null)
+    return {
+      ma, ten, tien_do: nvs.length ? Math.round((nop.length / nvs.length) * 100) / 100 : 0,
+      muc_gv: cham.length ? Math.round((cham.reduce((s, c) => s + c.muc, 0) / cham.length) * 10) / 10 : null,
+      so_chi_bao_cham: cham.length,
+    }
+  })
+  const daNop = td.nv.filter((x) => XONG.has(x.trang_thai))
+  const coHoTro = daNop.filter((x) => x.ho_tro === 'CO_HO_TRO').length
+  const canhBao = []
+  if (!td.khao_sat) canhBao.push({ loai: 'KHAO_SAT', muc: 'nhac', noi_dung: 'Em chưa làm khảo sát đầu vào. Làm xong, hệ thống sẽ chọn mức gợi ý phù hợp hơn với em.' })
+  for (const x of td.nv) if (x.trang_thai === 'CAN_SUA') canhBao.push({ loai: 'CAN_SUA', muc: 'can_lam', ma_nv: x.ma, noi_dung: `${x.ma}: cô đề nghị em sửa lại. ${x.nhan_xet ?? ''}`.trim() })
+  const i = td.nv.map((x) => XONG.has(x.trang_thai))
+  const cuoi = i.lastIndexOf(true)
+  for (let k = 0; k < cuoi; k++) if (!i[k]) canhBao.push({ loai: 'BO_SOT', muc: 'nhac', ma_nv: td.nv[k].ma, noi_dung: `${td.nv[k].ma} chưa nộp trong khi em đã làm các nhiệm vụ sau nó.` })
+  if (daNop.length >= 4 && coHoTro / daNop.length >= 0.7) canhBao.push({ loai: 'NHIEU_GOI_Y', muc: 'nhac', noi_dung: 'Phần lớn nhiệm vụ gần đây em dùng gợi ý. Lần sau thử tự làm một lượt trước khi mở gợi ý, em sẽ thấy mình làm được nhiều hơn mình nghĩ.' })
+  const canCaiThien = cb.filter((c) => c.muc !== null && c.muc <= 2).sort((a, b) => a.muc - b.muc).slice(0, 3).map((c) => ({ chi_bao: c.chi_bao, muc: c.muc, li_do: c.li_do }))
+  const tiep = td.nv.find((x) => x.trang_thai === 'CAN_SUA') ?? td.nv.find((x) => x.trang_thai === 'CHUA_NOP') ?? null
+  return {
+    truc, khao_sat: td.khao_sat, muc_ho_tro: td.muc_ho_tro,
+    tien_do: { da_nop: daNop.length, tong: NV_DANH_MUC.length, cho_duyet: td.nv.filter((x) => x.trang_thai === 'CHO_DUYET').length },
+    ho_tro: { tu_lam: daNop.length - coHoTro, co_ho_tro: coHoTro, ti_le_ho_tro: daNop.length ? Math.round((coHoTro / daNop.length) * 100) : 0 },
+    canh_bao: canhBao, can_cai_thien: canCaiThien, viec_tiep: tiep?.ma ?? null,
+  }
+}
