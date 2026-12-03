@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Bell, CheckCheck, ChevronDown, Radar, Route, Table2, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
+  Bell, CheckCheck, ChevronDown, Table2, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, School, Search, X, type LucideIcon,
 } from 'lucide-react'
 import { useApp, MAN_HINH_THEO_VAI_TRO, type ManHinh } from '../../lib/store'
@@ -14,8 +14,6 @@ import { GioiThieu } from './GioiThieu'
 interface MucNav { nhan: string; icon: LucideIcon; man: ManHinh }
 
 const NAV: MucNav[] = [
-  { nhan: '12 nhiệm vụ', icon: Route, man: 'I' },
-  { nhan: 'Tổng quan', icon: Radar, man: 'J' },
   { nhan: 'Tiến độ lớp', icon: Table2, man: 'L' },
   { nhan: 'Duyệt bài', icon: CheckCheck, man: 'M' },
   { nhan: 'Chấm', icon: ListChecks, man: 'E' },
@@ -42,7 +40,7 @@ function ThanhBen({ thuGon, doiThuGon, dongNgacNhien }: { thuGon: boolean; doiTh
   const hoatDong = (m: MucNav) => m.man === s.man_hinh
 
   return (
-    <div className="flex h-full flex-col bg-[linear-gradient(180deg,#243e55_0%,#1f3b52_55%,#173549_100%)] text-white">
+    <div className="flex h-full flex-col bg-[linear-gradient(180deg,#1d4733_0%,#183c2b_55%,#123122_100%)] text-white">
       <div className={`flex items-center gap-2.5 px-4 pb-4 pt-5 ${thuGon ? 'justify-center px-2' : ''}`}>
         <LogoMark size={thuGon ? 34 : 42} />
         {!thuGon && (
@@ -78,7 +76,7 @@ function ThanhBen({ thuGon, doiThuGon, dongNgacNhien }: { thuGon: boolean; doiTh
       <div className="px-3 pb-4">
         {!thuGon && (
           <div className="mb-3 rounded-xl border border-white/10 bg-white/5 p-3">
-            <LogoMark size={54} color="#5cc4c7" />
+            <LogoMark size={54} color="#7ed3a0" />
             <div className="mt-1.5 text-[11px] font-semibold text-white/90">STEM Education Platform</div>
             <div className="text-[10.5px] text-white/50">Vì người học · Vì tương lai</div>
             <div className="mt-1 text-[10.5px] text-white/40">Phiên bản MVP 1.0.0</div>
@@ -107,7 +105,7 @@ function BangTaiKhoan({ dong }: { dong: () => void }) {
       <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">{user.ho_ten} · {TEN_VAI_TRO[user.vai_tro]} · {user.email}</p>
 
       <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 rounded-xl bg-slate-50 p-3">
-        <input type="checkbox" checked={s.che_do_nghien_cuu} onChange={(e) => d({ kieu: 'BAT_CHE_DO_NGHIEN_CUU', bat: e.target.checked })} className="mt-0.5 h-4 w-4 accent-[#0e8c93]" />
+        <input type="checkbox" checked={s.che_do_nghien_cuu} onChange={(e) => d({ kieu: 'BAT_CHE_DO_NGHIEN_CUU', bat: e.target.checked })} className="mt-0.5 h-4 w-4 accent-[#1f7a4d]" />
         <span className="text-[12.5px] leading-snug text-ink"><strong>Chế độ nghiên cứu</strong><br />
           <span className="text-ink-soft">Hiện mã chỉ báo, mã minh chứng, mã màn hình và phiên bản cấu hình — dùng khi bảo vệ trước hội đồng.</span></span>
       </label>
@@ -145,7 +143,7 @@ function DauTrang({ moThanhBen, moHuongDan }: { moThanhBen: () => void; moHuongD
           <div title={TEN_DE_TAI} className="mt-0.5 hidden max-w-[34rem] truncate text-[11px] text-ink-soft xl:block">{TEN_DE_TAI}</div>
         </div>
 
-        <div className="relative mx-auto hidden w-full max-w-md md:block">
+        <div className="relative mx-auto hidden w-full max-w-md 2xl:block">
           <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-mute" />
           <input disabled placeholder="Tìm kiếm sẽ được bổ sung sau" aria-label="Tìm kiếm"
             className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-4 text-[13px] text-ink outline-none transition placeholder:text-ink-mute focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100" />

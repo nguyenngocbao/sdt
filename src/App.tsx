@@ -12,12 +12,12 @@ const tai = <K extends string>(nap: () => Promise<Record<K, ComponentType>>, ten
 const MAN_HINH: Record<ManHinh, ComponentType> = {
   E: tai(() => import('./screens/ManE_Cham'), 'ManE_Cham'),
   H: tai(() => import('./screens/ManH_HuongDan'), 'ManH_HuongDan'),
-  I: tai(() => import('./screens/ManI_NhiemVu'), 'ManI_NhiemVu'),
-  J: tai(() => import('./screens/ManJ_TongQuan'), 'ManJ_TongQuan'),
   L: tai(() => import('./screens/ManL_TienDoLop'), 'ManL_TienDoLop'),
   M: tai(() => import('./screens/ManM_DuyetBai'), 'ManM_DuyetBai'),
   F: tai(() => import('./screens/ManF_QuanLyLop'), 'ManF_QuanLyLop'),
 }
+
+const CongHocSinh = tai(() => import('./screens/CongHocSinh'), 'CongHocSinh')
 
 const DUONG_DAN_DANG_NHAP: Record<VaiTro, string> = {
   HOC_SINH: '/dang-nhap/hoc-sinh',
@@ -43,6 +43,7 @@ function UngDungDaDangNhap({ user }: { user: NguoiDungDangNhap }) {
   }, [user.id, user.vai_tro, d])
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [s.man_hinh, s.vai_tro])
+  if (user.vai_tro === 'HOC_SINH') return <Suspense fallback={<div className="py-24 text-center text-sm text-ink-soft" role="status">Đang tải…</div>}><CongHocSinh /></Suspense>
   return (
     <Shell>
       <Suspense fallback={<div className="py-24 text-center text-sm text-ink-soft" role="status">Đang tải màn hình…</div>}>

@@ -1,14 +1,14 @@
 import { createContext, useCallback, useContext, useState, type ReactNode, type Dispatch } from 'react'
 import type { VaiTro } from '../types'
 
-export type ManHinh = 'E' | 'F' | 'H' | 'I' | 'J' | 'L' | 'M'
+export type ManHinh = 'E' | 'F' | 'H' | 'L' | 'M'
 
 export const MAN_HINH_THEO_VAI_TRO: Record<VaiTro, readonly ManHinh[]> = {
-  HOC_SINH: ['I', 'J', 'H'],
+  HOC_SINH: ['H'],   // cổng học sinh có bố cục riêng (screens/CongHocSinh)
   GIAO_VIEN: ['L', 'M', 'E', 'F', 'H'],
-  QUAN_TRI: ['I', 'J', 'L', 'M', 'E', 'F', 'H'],
+  QUAN_TRI: ['L', 'M', 'E', 'F', 'H'],
 }
-export const MAN_HINH_MAC_DINH: Record<VaiTro, ManHinh> = { HOC_SINH: 'I', GIAO_VIEN: 'L', QUAN_TRI: 'L' }
+export const MAN_HINH_MAC_DINH: Record<VaiTro, ManHinh> = { HOC_SINH: 'H', GIAO_VIEN: 'L', QUAN_TRI: 'L' }
 
 /** Store chỉ giữ trạng thái giao diện. Dữ liệu học tập fetch theo từng tài nguyên (xem phía dưới), không hydrate cả lớp. */
 export interface TrangThaiUng {

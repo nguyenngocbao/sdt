@@ -92,7 +92,8 @@ export async function mocCuaEm(db, maHs, ma) {
   const { rows } = await db.query('SELECT man, du_lieu, anh, thoi_diem FROM nv_moc WHERE ma_hs = $1 AND ma_nv = $2 ORDER BY man', [maHs, ma])
   return rows
 }
-export const khoaCuaMan = (n, i) => n.man[i].khoi.filter((b) => b.k === 'truong').map((b) => b.khoa)
+// NV04 khoá luôn 5 câu tự kiểm ở các màn trước, vì phản hồi chỉ mở sau lần gửi này.
+export const khoaCuaMan = (n, i) => [...n.man[i].khoi.filter((b) => b.k === 'truong'), ...(n.ma === 'NV04' ? n.truong.filter((t) => t.tu_kiem) : [])].map((b) => b.khoa)
 /** Giá trị ở mốc luôn thắng giá trị gửi sau: bản đầu không sửa được. */
 function apMoc(input, moc) {
   const du_lieu = { ...(input?.du_lieu ?? {}) }, anh = { ...(input?.anh ?? {}) }
@@ -233,6 +234,8 @@ export async function tienDoCuaEm(db, maHs) {
   return { nv, khao_sat: ks, muc_ho_tro: muc, nhom: h?.nhom ?? null, lop_id: h?.lop_id ?? null, goi_y_bat: h?.che_do !== 'DOI_CHUNG' }
 }
 
+const boGoiY = (tk, bat) => (tk && !bat ? { ...tk, cau: tk.cau.map((c) => ({ ...c, goi_y: null })) } : tk)
+
 export async function chiTietNv(db, user, ma) {
   const n = NV_THEO_MA.get(ma)
   if (!n) return { code: 404, data: { message: 'Không có nhiệm vụ này.' } }
@@ -269,7 +272,9 @@ export async function chiTietNv(db, user, ma) {
   return { code: 200, data: {
     ban_hoc: ban_hoc && { san_pham: ban_hoc.san_pham, da_gui: ban_hoc.da_gui }, gop_y: gop_y.map((x) => x.noi_dung), cong_bo: chot,
     nv: n, trang_thai: trangThaiNv(n, b), bai_nop: b, nhap: nhap && (!b || nhap.thoi_diem > b.thoi_diem) ? nhap : null, moc, lien_quan,
-    chua_mo: chan ? chan.data.message : null, tu_kiem: tuKiemCuaLuot(n, moc, nhap, b), goi_mo: gt ? goiMoGiaThuyet(gt) : null, de_xuat,
+    // Lớp đối chứng: vẫn thấy đúng/sai nhưng không nhận câu gợi mở hay đề xuất nào.
+    chua_mo: chan ? chan.data.message : null, tu_kiem: boGoiY(tuKiemCuaLuot(n, moc, nhap, b), td.goi_y_bat),
+    goi_mo: gt && td.goi_y_bat ? goiMoGiaThuyet(gt) : null, de_xuat: td.goi_y_bat ? de_xuat : null,
     goi_y: { bat: td.goi_y_bat, muc: td.muc_ho_tro.muc, sau_phut: nguong, da_xin: sk.filter((x) => x.loai === 'XIN_GOI_Y').length, bat_dau: batDau, toi_da: n.goi_y.length },
   } }
 }
@@ -318,7 +323,9 @@ export async function nopNv(pool, user, ma, input) {
   const chan = await chanMo(pool, user.hoc_sinh_id, n)
   if (chan) return chan
   const moc = await mocCuaEm(pool, user.hoc_sinh_id, ma)
-  const k = kiemBaiNop(n, apMoc(input, moc))
+  const truocDo = moiNhat(await cacBaiNopCuaEm(pool, user.hoc_sinh_id), ma)
+  // Cô yêu cầu sửa thì em được sửa mọi ô; bản đầu vẫn còn nguyên trong nv_moc.
+  const k = kiemBaiNop(n, truocDo?.quyet_dinh === 'CAN_SUA' ? input : apMoc(input, moc))
   if (k.loi) return { code: 400, data: { message: k.loi, khoa: k.khoa } }
   const maGui = typeof input.ma_gui === 'string' && /^[\w-]{6,60}$/.test(input.ma_gui) ? input.ma_gui : null
   const rows = await cacBaiNopCuaEm(pool, user.hoc_sinh_id)

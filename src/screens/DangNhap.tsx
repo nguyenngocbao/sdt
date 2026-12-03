@@ -7,7 +7,7 @@ import { TEN_DE_TAI, CHU_DE_TRIEN_KHAI, Y_COT_LOI } from '../lib/dedai'
 
 const ROLE: Record<VaiTro, { title: string; description: string; icon: typeof GraduationCap; tone: string }> = {
   HOC_SINH: { title: 'Cổng học sinh', description: 'Nộp minh chứng, theo dõi tiến độ và nhận hỗ trợ học tập.', icon: GraduationCap, tone: 'bg-brand-600' },
-  GIAO_VIEN: { title: 'Cổng giáo viên', description: 'Theo dõi lớp, đánh giá minh chứng và duyệt hỗ trợ.', icon: Users, tone: 'bg-[#263f55]' },
+  GIAO_VIEN: { title: 'Cổng giáo viên', description: 'Theo dõi lớp, đánh giá minh chứng và duyệt hỗ trợ.', icon: Users, tone: 'bg-nav-800' },
   QUAN_TRI: { title: 'Cổng quản trị', description: 'Cấu hình bài học, quản lý dữ liệu và xuất nghiên cứu.', icon: ShieldCheck, tone: 'bg-violet-700' },
 }
 
@@ -30,7 +30,7 @@ export function DangNhap({ vaiTro }: { vaiTro: VaiTro }) {
   }
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_15%_0%,#dff8f5_0,transparent_32%),linear-gradient(135deg,#f6fbfc_0%,#edf5f6_100%)] px-4 py-8 sm:px-6">
+    <main className="min-h-screen bg-[radial-gradient(circle_at_15%_0%,#dcf3e3_0,transparent_32%),linear-gradient(135deg,#f7fbf7_0%,#edf5ee_100%)] px-4 py-8 sm:px-6">
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-5xl overflow-hidden rounded-3xl border border-white bg-white shadow-2xl shadow-slate-900/10 lg:grid-cols-[1.03fr_.97fr]">
         <section className="flex flex-col justify-between bg-[linear-gradient(145deg,#183c52_0%,#265f73_68%,#12969b_130%)] p-8 text-white sm:p-12">
           <a href="/" className="inline-flex items-center gap-2 self-start text-sm font-semibold text-white/75 hover:text-white"><ArrowLeft size={16} /> Quay lại trang chủ</a>

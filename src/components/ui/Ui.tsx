@@ -106,7 +106,7 @@ export function Nut({ children, onClick, bien = 'phu', nho, className = '', ...r
     phu: 'bg-white text-ink ring-1 ring-slate-300 hover:bg-slate-50 disabled:text-slate-400 disabled:hover:bg-white',
     nhat: 'text-ink-soft hover:bg-slate-100',
     nguy: 'bg-white text-rose-700 ring-1 ring-rose-300 hover:bg-rose-50 disabled:text-slate-400 disabled:ring-slate-200 disabled:hover:bg-white',
-    duyet: 'bg-[#03a392] text-white hover:bg-[#028a7c] shadow-sm disabled:bg-slate-300 disabled:shadow-none',
+    duyet: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm disabled:bg-slate-300 disabled:shadow-none',
     vang: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100 disabled:opacity-50',
     xanh: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200 hover:bg-sky-100 disabled:opacity-50',
   }
@@ -135,7 +135,7 @@ export function ProgressBar({ pct, tone = 'teal', cao = 6 }: { pct: number; tone
 }
 
 /** Vòng tiến độ */
-export function Ring({ pct, size = 96, stroke = 10, mau = '#0e8c93', children }: { pct: number; size?: number; stroke?: number; mau?: string; children?: ReactNode }) {
+export function Ring({ pct, size = 96, stroke = 10, mau = '#1f7a4d', children }: { pct: number; size?: number; stroke?: number; mau?: string; children?: ReactNode }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   return (
