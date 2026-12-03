@@ -93,7 +93,7 @@ try {
   // 4. Học sinh mới làm khảo sát và nộp NV01 được (hoc_sinh có thật) và chỉ nằm trong lớp mới.
   const ks = Object.fromEntries(['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31'].map((k) => [k, 5]))
   assert.equal((await req('POST', '/api/khao-sat', hs2, { tra_loi: ks })).status, 201)
-  assert.equal((await req('POST', '/api/nv/NV01/nop', hs2, { du_lieu: { van_de: 'a', dieu_kien: 'b', gia_thuyet: 'c', tu_tin_truoc: 3 } })).status, 201)
+  assert.equal((await req('POST', '/api/nv/NV01/nop', hs2, { du_lieu: { du_doan_mau: 'A – Mẫu phẳng', du_doan_li_do: 'a', qs_a: 'a', qs_b: 'b', doi_chieu: 'c', van_de: 'a', rb_nhip: 'a', rb_tru: 'b', rb_vat_lieu: 'c', gia_thuyet: 'c', tu_tin_truoc: 3, giu_sua: 'Giữ cách giải thích ban đầu', li_do_giu_sua: 'x', tu_tin_sau: 3 } })).status, 201)
   assert.equal((await req('GET', '/api/lop/10A1/hoc-sinh', gv)).data.hoc_sinh.some((h) => h.ma === 'HS0849'), false)
   console.log('PASS: học sinh mới nộp NV01 được; không lẫn sang lớp cũ.')
 

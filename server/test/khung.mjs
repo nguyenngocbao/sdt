@@ -81,24 +81,30 @@ export async function chayKiemThu(ten, thucThi, envThem = {}) {
     let dem = 0
     /** Nộp một nhiệm vụ NV với dữ liệu hợp lệ tối thiểu (lấy từ danh mục); trả bài nộp. */
     const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
-    const nop = async (cookie, ma, du_lieu = {}, opts = {}) => {
+    /** Dữ liệu hợp lệ tối thiểu cho một nhiệm vụ, dựng từ danh mục. */
+    const mau = async (cookie, ma) => {
       const dm = (await request('/api/nv/danh-muc', cookie)).data.nv.find((n) => n.ma === ma)
       const dl = {}, anh = {}
       for (const t of dm.truong) {
         if (t.loai === 'van_ban') dl[t.khoa] = 'Nội dung thử'
         else if (t.loai === 'so') dl[t.khoa] = t.min
         else if (t.loai === 'chon') dl[t.khoa] = t.lua_chon[0]
+        else if (t.loai === 'bang') dl[t.khoa] = [Object.fromEntries(t.cot.map((c) => [c.khoa, c.loai === 'so' ? 100 : c.loai === 'chon' ? c.lua_chon[0] : 'ghi']))]
         else if (t.loai === 'anh') anh[t.khoa] = [PNG]
       }
+      return { du_lieu: dl, anh }
+    }
+    const nop = async (cookie, ma, du_lieu = {}, opts = {}) => {
+      const m = await mau(cookie, ma)
       if (opts.hoTro) { // cần opts.maHs: giả lập đã bắt đầu từ 2 giờ trước và xin một gợi ý
         await db.query("INSERT INTO nv_su_kien (ma_hs, ma_nv, loai, thoi_diem) VALUES ($1,$2,'BAT_DAU', now() - interval '2 hours')", [opts.maHs, ma])
         await db.query("INSERT INTO nv_su_kien (ma_hs, ma_nv, loai, chi_tiet) VALUES ($1,$2,'XIN_GOI_Y','{}')", [opts.maHs, ma])
       }
-      const r = await request(`/api/nv/${ma}/nop`, cookie, { du_lieu: { ...dl, ...du_lieu }, anh, ma_gui: `test-${ma}-${++dem}-${Date.now()}` })
+      const r = await request(`/api/nv/${ma}/nop`, cookie, { du_lieu: { ...m.du_lieu, ...du_lieu }, anh: m.anh, ma_gui: `test-${ma}-${++dem}-${Date.now()}` })
       assert.equal(r.response.status, 201, JSON.stringify(r.data))
       return r.data
     }
-    await thucThi({ request, login, db, nop, khaoSat, apiPort })
+    await thucThi({ request, login, db, nop, mau, khaoSat, apiPort })
   } catch (error) {
     console.error(`FAIL ${ten}: ${error.message}`)
     process.exitCode = 1

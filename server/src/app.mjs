@@ -4,7 +4,8 @@ import { Pool } from 'pg'
 import { xuatCsv } from './xuat.mjs'
 import { loTrinhCuaEm, nopBaiLam, sinhNhap, xacNhan } from './lo-trinh.mjs'
 import { duLieuCham, ghiDanhGia, hoSoCuaHocSinh } from './danh-gia.mjs'
-import { NV_DANH_MUC, HOP_PHAN_NV, TI_LE_NGUONG, HE_SO_MUC, batDauNv, chiTietEmChoGv, chiTietNv, datNhom, duyetNv, hangChoDuyet, nopNv, tienDoCuaEm, tienDoLop, xinGoiY } from './nv.mjs'
+import { NV_DANH_MUC, HOP_PHAN_NV, TI_LE_NGUONG, HE_SO_MUC, batDauNv, chiTietEmChoGv, chiTietNv, datNhom, duyetNv, hangChoDuyet, luuMoc, luuNhap, nopNv, tienDoCuaEm, tienDoLop, xinGoiY } from './nv.mjs'
+import { congBo, duDoanCuaLop, guiGopY, xemBanHoc } from './lop-nv.mjs'
 import { KHAO_SAT_CAU, KHAO_SAT_PHIEN_BAN, NGUON, THANG_CON, THANG_DIEM, nopKhaoSat } from './khao-sat.mjs'
 import { tongQuan } from './tong-quan.mjs'
 import { cacLopCuaToi, chonLopDangDay, dinhTuyenLop } from './lop.mjs'
@@ -68,7 +69,8 @@ async function publicUserDayDu(user) {
 }
 async function body(request) {
   const chunks = []
-  for await (const chunk of request) chunks.push(chunk)
+  let tong = 0
+  for await (const chunk of request) { tong += chunk.length; if (tong > 6_000_000) throw new Error('Dữ liệu gửi lên quá lớn.'); chunks.push(chunk) }
   if (!chunks.length) return {}
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { throw new Error('JSON không hợp lệ.') }
 }
@@ -150,13 +152,17 @@ const server = createServer(async (request, response) => {
       if (request.method === 'POST' && url.pathname === '/api/khao-sat') { const k = await nopKhaoSat(pool, user, await body(request)); return json(response, k.code, k.data) }
       if (request.method === 'GET' && url.pathname === '/api/tong-quan/cua-toi') return json(response, 200, await tongQuan(pool, user.hoc_sinh_id))
       if (request.method === 'GET' && url.pathname === '/api/nv/cua-toi') return json(response, 200, await tienDoCuaEm(pool, user.hoc_sinh_id))
-      const nvM = url.pathname.match(/^\/api\/nv\/(NV\d{2}[AB]?)(?:\/(bat-dau|goi-y|nop))?$/)
+      const nvM = url.pathname.match(/^\/api\/nv\/(NV\d{2}[AB]?)(?:\/(bat-dau|goi-y|nop|nhap|moc|gop-y))?$/)
       if (nvM) {
         let k
         if (request.method === 'GET' && !nvM[2]) k = await chiTietNv(pool, user, nvM[1])
         else if (request.method === 'POST' && nvM[2] === 'bat-dau') k = await batDauNv(pool, user, nvM[1])
         else if (request.method === 'POST' && nvM[2] === 'goi-y') k = await xinGoiY(pool, user, nvM[1], await body(request))
         else if (request.method === 'POST' && nvM[2] === 'nop') k = await nopNv(pool, user, nvM[1], await body(request))
+        else if (request.method === 'PUT' && nvM[2] === 'nhap') k = await luuNhap(pool, user, nvM[1], await body(request))
+        else if (request.method === 'POST' && nvM[2] === 'moc') k = await luuMoc(pool, user, nvM[1], await body(request))
+        else if (request.method === 'GET' && nvM[2] === 'gop-y') k = await xemBanHoc(pool, user, nvM[1])
+        else if (request.method === 'POST' && nvM[2] === 'gop-y') k = await guiGopY(pool, user, nvM[1], await body(request))
         if (k) return json(response, k.code, k.data)
       }
     }
@@ -179,6 +185,8 @@ const server = createServer(async (request, response) => {
       if (!['GIAO_VIEN', 'QUAN_TRI'].includes(user.vai_tro)) return json(response, 403, { message: 'Chỉ giáo viên hoặc quản trị được duyệt gợi ý.' })
       if (request.method === 'GET' && url.pathname === '/api/gv/nv/tien-do') return json(response, 200, await tienDoLop(pool, user))
       if (request.method === 'GET' && url.pathname === '/api/gv/nv/hang-cho') return json(response, 200, await hangChoDuyet(pool, user))
+      if (request.method === 'GET' && url.pathname === '/api/gv/cong-bo') return json(response, 200, await duDoanCuaLop(pool, user))
+      if (request.method === 'POST' && url.pathname === '/api/gv/cong-bo') { const k = await congBo(pool, user, await body(request)); if (k.code === 201) await audit(user, 'CONG_BO_NV03', `LOP:${user.lop_id}`); return json(response, k.code, k.data) }
       if (request.method === 'POST' && url.pathname === '/api/gv/nhom') { const k = await datNhom(pool, user, await body(request)); return json(response, k.code, k.data) }
       const nvDuyet = url.pathname.match(/^\/api\/gv\/nv\/(\d+)\/duyet$/)
       if (request.method === 'POST' && nvDuyet) { const k = await duyetNv(pool, user, nvDuyet[1], await body(request)); if (k.code === 201) await audit(user, 'DUYET_NV', `NV_NOP:${nvDuyet[1]}`); return json(response, k.code, k.data) }
