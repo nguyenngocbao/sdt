@@ -4,9 +4,12 @@ import { Card, Chip, KhoiLuuY, MaMan, Nut, Tabs, Trong } from '../components/ui/
 import { useApp } from '../lib/store'
 import { tenChiBao } from '../components/hoso/hoSo'
 import {
-  ganNhanGiaThuyet, ghiChot, layChot, MAU_NHANH, so, TEN_NHANH,
+  ganNhanGiaThuyet, ghiChot, layChot, MAU_NHANH, moChangChoLop, so, TEN_NHANH,
   type Chot, type DuLieuChot, type EmTrongChot, type LoaiGiaThuyet, type Nhanh,
 } from '../data/chot'
+
+/** Chốt nào mở chặng nào: C1 → chặng 2, C2 → chặng 3, C3 → chặng 4. */
+const CHANG_SAU: Partial<Record<Chot, number>> = { C1: 2, C2: 3, C3: 4 }
 
 const CAC_CHOT: { id: Chot; nhan: string }[] = [
   { id: 'NHANH', nhan: 'Chốt nhanh' }, { id: 'C1', nhan: 'Chốt 1' }, { id: 'C2', nhan: 'Chốt 2' }, { id: 'C3', nhan: 'Chốt 3' }, { id: 'CUOI', nhan: 'Chốt cuối' },
@@ -79,6 +82,15 @@ export function ManN_ChotChang() {
     } catch (e) { setLoi((e as Error).message) } finally { setDangLuu(false) }
   }
 
+  const moChang = async (n: number) => {
+    setLoi('')
+    try {
+      const r = await moChangChoLop(n)
+      d({ kieu: 'TOAST', noi_dung: r.da_mo ? `Chặng ${n} đã mở cho cả lớp từ trước.` : `Đã mở chặng ${n} cho cả lớp.` })
+      tai()
+    } catch (e) { setLoi((e as Error).message) }
+  }
+
   const ganNhan = async (ma: string, loai: LoaiGiaThuyet) => {
     try { await ganNhanGiaThuyet(ma, loai); tai() } catch (e) { setLoi((e as Error).message) }
   }
@@ -95,6 +107,13 @@ export function ManN_ChotChang() {
       {!dl ? <Trong>Đang tải…</Trong> : !dl.hoc_sinh.length ? <Trong>Lớp chưa có học sinh.</Trong> : (
         <>
           {!dl.ap_dung && <div className="mb-3"><KhoiLuuY>{dl.lop.ten} là lớp đối chứng: không chốt chặng, không chia nhánh. Bảng dưới chỉ để thầy cô theo dõi điểm.</KhoiLuuY></div>}
+          {CHANG_SAU[chot] && (
+            <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-3 py-2.5 text-[12.5px] text-ink-soft">
+              <span className="min-w-56 flex-1">Chặng {CHANG_SAU[chot]} mở cho từng em khi thầy cô chốt em đó. Đến tiết học, có thể mở cho cả lớp một lần (cũng là cách duy nhất ở lớp đối chứng).</span>
+              {dl.chang_da_mo.includes(CHANG_SAU[chot]!)
+                ? <Chip tone="green" dot>Chặng {CHANG_SAU[chot]} đã mở cho cả lớp</Chip>
+                : <Nut onClick={() => void moChang(CHANG_SAU[chot]!)}>Mở chặng {CHANG_SAU[chot]} cho cả lớp</Nut>}
+            </div>)}
           <div className="mb-3 flex flex-wrap items-center gap-2 text-[12.5px]">
             <span className="text-ink-soft">Gợi ý:</span>
             {NHANH.map((n) => <span key={n} className={`rounded-full px-2.5 py-1 font-semibold ring-1 ${MAU_NHANH[n]}`}>{TEN_NHANH[n]} {dem[n]}</span>)}

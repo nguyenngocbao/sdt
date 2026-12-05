@@ -9,7 +9,7 @@ import { congBo, duDoanCuaLop, guiGopY, xemBanHoc } from './lop-nv.mjs'
 import { KHAO_SAT_CAU, KHAO_SAT_PHIEN_BAN, NGUON, THANG_CON, THANG_DIEM, nopKhaoSat } from './khao-sat.mjs'
 import { tongQuan } from './tong-quan.mjs'
 import { cacLopCuaToi, chonLopDangDay, dinhTuyenLop } from './lop.mjs'
-import { diemCongBo, duLieuChot, ghiChot, ghiNhanGiaThuyet } from './chot.mjs'
+import { diemCongBo, duLieuChot, ghiChot, ghiNhanGiaThuyet, moChangChoLop } from './chot.mjs'
 import { tinhDiem } from './luat-chot.mjs'
 
 const PORT = Number(process.env.PORT ?? 4000)
@@ -202,6 +202,11 @@ const server = createServer(async (request, response) => {
         const input = await body(request)
         const k = await ghiChot(pool, user, input)
         if (k.code === 201) await audit(user, 'CHOT_CHANG', `LOP:${user.lop_id}`, { chot: input.chot, so_ghi: k.data.so_ghi })
+        return json(response, k.code, k.data)
+      }
+      if (request.method === 'POST' && url.pathname === '/api/gv/chot/mo-chang') {
+        const k = await moChangChoLop(pool, user, await body(request))
+        if (k.code === 201) await audit(user, 'MO_CHANG_CA_LOP', `LOP:${user.lop_id}`, { chang: k.data.chang })
         return json(response, k.code, k.data)
       }
       if (request.method === 'POST' && url.pathname === '/api/gv/chot/nhan-gia-thuyet') { const k = await ghiNhanGiaThuyet(pool, user, await body(request)); return json(response, k.code, k.data) }

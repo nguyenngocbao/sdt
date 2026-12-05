@@ -19,9 +19,10 @@ export type Anh = Record<string, string[]>
 export type TrangThaiNv = 'CHUA_NOP' | 'DA_NOP' | 'CHO_DUYET' | 'DA_DUYET' | 'CAN_SUA'
 export type MucHoTro = 'NHIEU' | 'VUA' | 'IT'
 
-export interface DongTienDo { dang_lam: boolean; chua_mo: boolean; so_goi_y: number; ma: string; trang_thai: TrangThaiNv; bai_id: string | null; ho_tro: 'TU_LAM' | 'CO_HO_TRO' | null; so_lan_nop: number; nhan_xet: string | null; thoi_gian_giay: number | null }
+export interface DongTienDo { chang: number; chua_mo_chang: boolean; dang_lam: boolean; chua_mo: boolean; so_goi_y: number; ma: string; trang_thai: TrangThaiNv; bai_id: string | null; ho_tro: 'TU_LAM' | 'CO_HO_TRO' | null; so_lan_nop: number; nhan_xet: string | null; thoi_gian_giay: number | null }
 export interface KhaoSatDaLam { phien_ban: string; diem: Record<string, number>; muc_ho_tro_ban_dau: MucHoTro; thoi_diem: string }
-export interface TienDo { nv: DongTienDo[]; khao_sat: KhaoSatDaLam | null; muc_ho_tro: { muc: MucHoTro; ly_do: string[] }; nhom: string | null; goi_y_bat: boolean }
+export interface ChangCuaEm { so: number; ten: string; nv: string[]; mo: boolean; nguon: 'MAC_DINH' | 'CHOT' | 'LOP' | null }
+export interface TienDo { nv: DongTienDo[]; chang: ChangCuaEm[]; khao_sat: KhaoSatDaLam | null; muc_ho_tro: { muc: MucHoTro; ly_do: string[] }; nhom: string | null; goi_y_bat: boolean }
 export interface AnhNop { khoa: string; data_url: string }
 export interface BaiNop { id: string; ma_nv: string; du_lieu: DuLieu; anh: AnhNop[]; thoi_diem: string; so_goi_y: number; quyet_dinh: 'DA_DUYET' | 'CAN_SUA' | null; nhan_xet: string | null }
 export interface Moc { man: number; du_lieu: DuLieu; anh: AnhNop[]; thoi_diem: string; ma_nv?: string }

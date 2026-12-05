@@ -55,6 +55,20 @@ async function cheDoLop(db, lopId) {
   return l ?? null
 }
 
+/** Mở một chặng (2–4) cho cả lớp. Mở rồi thì không đóng lại; bấm lại không tạo thêm. */
+export async function moChangChoLop(db, user, input) {
+  const chang = Number(input?.chang)
+  if (!Number.isInteger(chang) || chang < 2 || chang > 4) return { code: 400, data: { message: 'Chỉ mở được chặng 2, 3 hoặc 4 (chặng 1 luôn mở).' } }
+  if (!(await cheDoLop(db, user.lop_id))) return { code: 404, data: { message: 'Không tìm thấy lớp.' } }
+  try { await db.query('INSERT INTO mo_chang (lop_id, chang, gv) VALUES ($1,$2,$3)', [user.lop_id, chang, user.id]) }
+  catch (e) { if (e?.code === '23505') return { code: 200, data: { ok: true, da_mo: true, chang } }; throw e }
+  return { code: 201, data: { ok: true, da_mo: false, chang } }
+}
+export async function changDaMoCuaLop(db, lopId) {
+  const { rows } = await db.query('SELECT chang FROM mo_chang WHERE lop_id = $1 ORDER BY chang', [lopId])
+  return rows.map((r) => r.chang)
+}
+
 export const thongTinLuat = () => ({ phien_ban: LUAT_CHOT_PHIEN_BAN, nguong: NGUONG, nguong_nhanh: NGUONG_NHANH, chot: CHOT.map((c) => ({ ma: c, ten: TEN_CHOT[c] })),
   nhanh: NHANH.map((n) => ({ ma: n, ten: TEN_NHANH[n] })), loai_gia_thuyet: LOAI_GIA_THUYET, chang: CHANG })
 
@@ -73,7 +87,7 @@ export async function duLieuChot(db, user, chot) {
     hs.push({ ma: h.ma, ho_ten: h.ho_ten, nhom: h.nhom, goi_y: g.goi_y, quyet_dinh: qd,
       chang: ch ?? null, luy_ke: diem.luy_ke, diem_chu_de: diem.diem_chu_de, chot_nhanh: g.nhanh_data ?? null })
   }
-  return { code: 200, data: { chot, ten_chot: TEN_CHOT[chot], lop, ap_dung: lop.che_do !== 'DOI_CHUNG', luat: thongTinLuat(), hoc_sinh: hs } }
+  return { code: 200, data: { chot, ten_chot: TEN_CHOT[chot], lop, ap_dung: lop.che_do !== 'DOI_CHUNG', chang_da_mo: await changDaMoCuaLop(db, user.lop_id), luat: thongTinLuat(), hoc_sinh: hs } }
 }
 
 export async function ghiNhanGiaThuyet(db, user, input) {

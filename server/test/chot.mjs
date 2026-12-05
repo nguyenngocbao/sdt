@@ -5,7 +5,7 @@ import { chayKiemThu } from './khung.mjs'
 await chayKiemThu('chốt chặng, điểm và quyết định nhánh (G14)', async ({ request, login, db, nop, khaoSat }) => {
   const hs = await login('duc.tran@sdt.local'), hsKhac = await login('anh.nguyen@sdt.local'), gv = await login('giaovien@sdt.local')
   const ma = (await db.query("SELECT hoc_sinh_id AS ma FROM nguoi_dung WHERE email='duc.tran@sdt.local'")).rows[0].ma
-  await khaoSat(hs)
+  await khaoSat(hs); await khaoSat(hsKhac)
   const cuaEm = (d) => d.hoc_sinh.find((x) => x.ma === ma)
   const chot = (c) => request(`/api/gv/chot?chot=${c}`, gv)
   const ghi = (c, qd) => request('/api/gv/chot', gv, { chot: c, quyet_dinh: qd })
@@ -70,6 +70,34 @@ await chayKiemThu('chốt chặng, điểm và quyết định nhánh (G14)', as
   assert.equal(x2.response.status, 200); assert.match(x2.data, new RegExp(`${ma},THUC_NGHIEM,3,2.29`))
   assert.equal((await request('/api/gv/xuat?bang=nhan-gia-thuyet&lop=10A1', gv)).response.status, 200)
   console.log('PASS: xuất CSV quyết định nhánh, điểm chặng, nhãn giả thuyết.')
+
+  // Mở chặng: từng em khi giáo viên chốt em đó, hoặc cả lớp khi giáo viên bấm nút; máy chủ chặn chặng chưa mở
+  const td = (c) => request('/api/nv/cua-toi', c)
+  let t = (await td(hs)).data
+  assert.deepEqual(t.chang.map((c) => c.mo), [true, true, false, false]); assert.equal(t.chang[1].nguon, 'CHOT')
+  assert.equal(t.nv.find((x) => x.ma === 'NV05').chua_mo_chang, false); assert.equal(t.nv.find((x) => x.ma === 'NV07').chua_mo_chang, true)
+  const khoa = await request('/api/nv/NV05/bat-dau', hsKhac, {})
+  assert.equal(khoa.response.status, 423); assert.equal(khoa.data.ma, 'CHUA_MO_CHANG'); assert.equal(khoa.data.chang, 2)
+  assert.notEqual((await request('/api/nv/NV05/bat-dau', hs, {})).data.ma, 'CHUA_MO_CHANG', 'em đã được chốt thì chặng 2 mở cho riêng em')
+  assert.equal((await request('/api/nv/NV07/bat-dau', hs, {})).data.ma, 'CHUA_MO_CHANG', 'chặng 3 chưa mở dù chặng 2 mở')
+  assert.equal((await td(hsKhac)).data.chang[1].mo, false, 'em khác chưa được chốt thì chưa mở')
+  console.log('PASS: chốt em nào thì mở chặng sau cho riêng em đó; máy chủ chặn chặng chưa mở.')
+
+  await db.query("UPDATE lop_hoc SET che_do = 'DOI_CHUNG' WHERE id = '10A1'")
+  assert.equal((await td(hs)).data.chang[1].mo, false, 'lớp đối chứng không mở theo quyết định chốt')
+  assert.equal((await request('/api/gv/chot/mo-chang', hs, { chang: 2 })).response.status, 403)
+  assert.equal((await request('/api/gv/chot/mo-chang', gv, { chang: 1 })).response.status, 400, 'chặng 1 luôn mở')
+  assert.equal((await request('/api/gv/chot/mo-chang', gv, { chang: 5 })).response.status, 400)
+  const m2 = await request('/api/gv/chot/mo-chang', gv, { chang: 2 })
+  assert.equal(m2.response.status, 201); assert.equal(m2.data.da_mo, false)
+  assert.equal((await request('/api/gv/chot/mo-chang', gv, { chang: 2 })).data.da_mo, true, 'bấm lại không tạo thêm')
+  assert.equal((await td(hs)).data.chang[1].nguon, 'LOP'); assert.equal((await td(hsKhac)).data.chang[1].mo, true, 'cả lớp, kể cả lớp đối chứng')
+  assert.deepEqual((await chot('C1')).data.chang_da_mo, [2])
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM mo_chang')).rows[0].n, 1)
+  await db.query('UPDATE mo_chang SET chang = 3'); await db.query('DELETE FROM mo_chang')
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM mo_chang WHERE chang = 2")).rows[0].n, 1, 'mở chặng là chỉ-thêm')
+  await db.query("UPDATE lop_hoc SET che_do = 'THUC_NGHIEM' WHERE id = '10A1'")
+  console.log('PASS: nút mở chặng cho cả lớp (cả lớp đối chứng); chỉ giáo viên; bấm lại không trùng; chỉ-thêm.')
 
   // Lớp đối chứng: không có chốt
   await db.query("UPDATE lop_hoc SET che_do = 'DOI_CHUNG' WHERE id = '10A1'")

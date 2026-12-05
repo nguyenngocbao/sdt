@@ -35,3 +35,12 @@ Kế hoạch gốc: Project doc `claude/ke-hoach-ca-nhan-hoa-lo-trinh-2026-12-05
 
 ## Chưa làm (giai đoạn 3–6)
 Áp nhánh cho học sinh (ngưỡng gợi ý theo nhánh, biến thể nhiệm vụ, khoá theo bài bù, NV10 theo chặng 3), lộ trình sau bài mức M3–M4, sửa KHBD.
+
+## Giai đoạn 3a: mở chặng và Bài học theo chặng (05/12/2026)
+
+- **Mở chặng** (`server/src/chang.mjs`, bảng `mo_chang` ở V15): chặng 1 luôn mở. Chặng k (2–4) mở cho một em khi giáo viên đã chốt em đó ở chốt của chặng k−1 (C1 → chặng 2, C2 → 3, C3 → 4), hoặc cho cả lớp khi giáo viên bấm "Mở chặng k cho cả lớp" (`POST /api/gv/chot/mo-chang`). Lớp đối chứng chỉ có đường thứ hai. Mở rồi không đóng lại (bảng chỉ-thêm), bấm lại không tạo thêm.
+- **Máy chủ chặn**: `chanMo` trong `nv.mjs` kiểm chặng trước khi kiểm "cô đã duyệt NV trước"; nhiệm vụ của chặng chưa mở trả 423 `CHUA_MO_CHANG` cho mọi đường vào (xem, bắt đầu, lưu mốc, nộp, xin gợi ý).
+- **API**: `/api/nv/cua-toi` thêm `chang[]` (so, ten, nv, mo, nguon) và mỗi nhiệm vụ có `chang`, `chua_mo_chang`.
+- **Giao diện học sinh** (`CongHocSinh.tsx`): thanh 4 chặng, thẻ "Việc tiếp theo", chặng hiện tại mở sẵn, chặng đã xong thu gọn, chặng chưa mở chỉ là một dòng. Không hiện tên nhánh. Em xong sớm thấy "chờ cô xem bài để mở chặng N".
+- **Giao diện giáo viên** (`ManN_ChotChang.tsx`): nút "Mở chặng N cho cả lớp" ở Chốt 1, 2, 3.
+- **Chưa làm** (giai đoạn 3b): bài "Luyện thêm" cho học sinh làm, hệ số thời điểm gợi ý theo nhánh, bản nháp biến thể NV03–NV08, NV11, NV12.

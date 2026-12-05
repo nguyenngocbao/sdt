@@ -77,6 +77,11 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   assert.deepEqual(oMan.map((b) => b.lua_chon), ['tk1', 'tk2', 'tk3'].map((k) => t1[`NV02.${k}`]), 'màn và danh sách ô cùng thứ tự')
   console.log('PASS: lựa chọn tự kiểm được xáo, cố định theo từng em, chấm không đổi.')
 
+  // Chặng 2 chưa mở thì máy chủ chặn; cô mở cho cả lớp thì làm được (khoá chặng được kiểm kĩ ở test chot.mjs)
+  const khoaC2 = await request('/api/nv/NV05/bat-dau', hs, {})
+  assert.equal(khoaC2.response.status, 423); assert.equal(khoaC2.data.ma, 'CHUA_MO_CHANG')
+  assert.equal((await request('/api/gv/chot/mo-chang', hs, { chang: 2 })).response.status, 403, 'học sinh không mở chặng được')
+  assert.equal((await request('/api/gv/chot/mo-chang', gv, { chang: 2 })).response.status, 201)
   // Gợi ý theo thời gian + phải tự thử trước
   assert.equal((await request('/api/nv/NV05/goi-y', hs, { da_thu: true })).data.ma, 'CHUA_THU', 'chưa lưu gì thì cờ da_thu không có tác dụng')
   await request('/api/nv/NV05/nhap', hs, { man: 0, du_lieu: { giay_b: '' }, anh: { anh_b: [] } }, 'PUT')
@@ -124,6 +129,8 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   console.log('PASS: luồng duyệt NV06 (chờ → cần sửa có nhận xét → nộp lại → duyệt → khoá); mỗi bài duyệt một lần.')
 
   // Chế tạo → cô kiểm tra → mới được thử tải
+  assert.equal((await request('/api/nv/NV07/nop', hs, await mau(hs, 'NV07'))).data.ma, 'CHUA_MO_CHANG', 'chặng 3 chưa mở')
+  assert.equal((await request('/api/gv/chot/mo-chang', gv, { chang: 3 })).response.status, 201)
   assert.equal((await request('/api/nv/NV07/nop', hs, await mau(hs, 'NV07'))).response.status, 201)
   assert.equal((await request('/api/nv/NV08/bat-dau', hs, {})).response.status, 423)
   console.log('PASS: NV07 mở sau khi duyệt NV06; NV08 mở sau khi cô kiểm tra sản phẩm.')

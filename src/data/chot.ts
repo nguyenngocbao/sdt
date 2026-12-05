@@ -22,7 +22,7 @@ export interface QuyetDinh { id: string; chot: Chot; nhanh_goi_y: Nhanh | null; 
 export interface ChotNhanhEm { tu_kiem: { so_dung: number; tong: number } | null; gia_thuyet: string | null; gia_thuyet_sau: string | null; tu_tin: number | null; loai_gia_thuyet: LoaiGiaThuyet | null }
 export interface EmTrongChot { ma: string; ho_ten: string; nhom: string | null; goi_y: GoiY; quyet_dinh: QuyetDinh | null; chang: ChangDiem | null; luy_ke: number; diem_chu_de: number | null; chot_nhanh: ChotNhanhEm | null }
 export interface DuLieuChot {
-  chot: Chot; ten_chot: string; lop: { id: string; ten: string; che_do: 'THUC_NGHIEM' | 'DOI_CHUNG' }; ap_dung: boolean
+  chot: Chot; ten_chot: string; lop: { id: string; ten: string; che_do: 'THUC_NGHIEM' | 'DOI_CHUNG' }; ap_dung: boolean; chang_da_mo: number[]
   luat: { phien_ban: string; nguong: { cung_co_duoi: number; mo_rong_tu: number; mo_rong_muc_toi_thieu: number; mo_rong_so_tu_lam: number }; chot: { ma: Chot; ten: string }[]; loai_gia_thuyet: Record<LoaiGiaThuyet, string> }
   hoc_sinh: EmTrongChot[]
 }
@@ -30,6 +30,8 @@ export interface DuLieuChot {
 export const layChot = (chot: Chot): Promise<DuLieuChot> => request(`/api/gv/chot?chot=${chot}`)
 export const ghiChot = (chot: Chot, quyet_dinh: { ma_hs: string; nhanh: Nhanh; li_do?: string }[]): Promise<{ so_ghi: number; so_giu_nguyen: number }> =>
   request('/api/gv/chot', { method: 'POST', body: JSON.stringify({ chot, quyet_dinh }) })
+export const moChangChoLop = (chang: number): Promise<{ da_mo: boolean; chang: number }> =>
+  request('/api/gv/chot/mo-chang', { method: 'POST', body: JSON.stringify({ chang }) })
 export const ganNhanGiaThuyet = (ma_hs: string, loai: LoaiGiaThuyet): Promise<{ goi_y: GoiY }> =>
   request('/api/gv/chot/nhan-gia-thuyet', { method: 'POST', body: JSON.stringify({ ma_hs, loai }) })
 
