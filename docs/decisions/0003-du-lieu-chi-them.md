@@ -14,7 +14,7 @@ Dữ liệu của hệ thống là minh chứng cho nghiên cứu thực nghiệ
 - Thao tác cần ghi đè thật (nháp tự lưu `nv_nhap`) dùng bảng riêng không phải minh chứng.
 - Ràng buộc quan trọng đặt cả ở CSDL (ví dụ chọn nhánh khác gợi ý phải có lí do), không chỉ ở API.
 
-Danh sách bảng chỉ thêm: [dữ liệu](../reference/du-lieu.md).
+Danh sách bảng chỉ thêm: [bảng dữ liệu](../modules/csdl/du-lieu.md).
 
 ## Hệ quả
 

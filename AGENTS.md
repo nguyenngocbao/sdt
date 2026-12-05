@@ -13,19 +13,21 @@ Nguồn của lệnh là `scripts` trong [package.json](package.json); cách d�
 
 ## Đọc gì trước khi sửa
 
-| Khi sửa | Đọc trước |
-|---|---|
-| `src/cong/`, `src/lib/store.tsx`, `src/lib/cong.ts`, `vite.config.ts`, `nginx.conf`, khung giao diện | [Cổng và đăng nhập](docs/features/cong-dang-nhap/README.md) |
-| `server/src/khao-sat.mjs`, `src/components/nv/KhaoSat.tsx` | [Khảo sát đầu vào](docs/features/khao-sat/README.md) |
-| `server/src/nv*.mjs`, `lop-nv.mjs`, `src/components/hs/`, `src/screens/ManI_BaiHoc.tsx`, `ManM_DuyetBai.tsx` | [Nhiệm vụ](docs/features/nhiem-vu/README.md), [Gợi ý](docs/features/nhiem-vu/goi-y.md) |
-| `server/src/danh-gia.mjs`, `chi-bao.mjs`, `tong-quan.mjs`, `src/screens/ManE_Cham.tsx`, `ManJ_TongQuan.tsx` | [Đánh giá theo chỉ báo](docs/features/danh-gia/README.md) |
-| `server/src/lo-trinh.mjs`, `nhiem-vu.mjs`, `src/components/hoso/LoTrinh*` | [Lộ trình cá nhân](docs/features/lo-trinh/README.md) |
-| `server/src/luat-chot.mjs`, `chot.mjs`, `chang.mjs`, `src/screens/ManN_ChotChang.tsx` | [Chốt chặng](docs/features/chot-chang/README.md) |
-| `server/src/lop.mjs`, `src/screens/ManF_QuanLyLop.tsx` | [Quản lý lớp](docs/features/quan-ly-lop/README.md) |
-| `server/src/xuat.mjs` | [Xuất dữ liệu nghiên cứu](docs/features/xuat-nghien-cuu/README.md) |
-| Route trong `server/src/app.mjs` | [API](docs/reference/api.md) |
-| `server/db/migrations/` | [Dữ liệu](docs/reference/du-lieu.md), [ADR 0003](docs/decisions/0003-du-lieu-chi-them.md) |
-| `docker-compose.yml`, `.env.example`, `Dockerfile` | [Vận hành](docs/operations.md) |
+| Khi sửa | Đọc trước (chức năng) | Module |
+|---|---|---|
+| `src/cong/`, `src/lib/store.tsx`, `src/lib/cong.ts`, `vite.config.ts`, `nginx.conf`, khung giao diện | [Đăng nhập và hai cổng](docs/features/chung/dang-nhap/README.md) | [web](docs/modules/web/README.md) |
+| `server/src/khao-sat.mjs`, `src/components/nv/KhaoSat.tsx` | [Khảo sát](docs/features/hoc-sinh/khao-sat/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/nv*.mjs`, `lop-nv.mjs`, `src/components/hs/`, `src/screens/ManI_BaiHoc.tsx` | [Bài học](docs/features/hoc-sinh/bai-hoc/README.md), [Gợi ý](docs/features/hoc-sinh/bai-hoc/goi-y.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/tong-quan.mjs`, `src/screens/ManJ_TongQuan.tsx`, `src/components/hoso/LoTrinhCaNhan.tsx`, `Radar.tsx` | [Em ở đâu](docs/features/hoc-sinh/em-o-dau/README.md) | |
+| `src/screens/ManL_TienDoLop.tsx` | [Tiến độ lớp](docs/features/giao-vien/tien-do-lop/README.md) | |
+| `src/screens/ManM_DuyetBai.tsx`, `CongBoNv03.tsx` | [Duyệt bài](docs/features/giao-vien/duyet-bai/README.md) | |
+| `server/src/danh-gia.mjs`, `chi-bao.mjs`, `lo-trinh.mjs`, `nhiem-vu.mjs`, `src/screens/ManE_Cham.tsx`, `LoTrinhGv.tsx` | [Chấm](docs/features/giao-vien/cham/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/luat-chot.mjs`, `chot.mjs`, `chang.mjs`, `src/screens/ManN_ChotChang.tsx` | [Chốt chặng](docs/features/giao-vien/chot-chang/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/lop.mjs`, `xuat.mjs`, `src/screens/ManF_QuanLyLop.tsx` | [Lớp học](docs/features/giao-vien/lop-hoc/README.md), [Quản trị](docs/features/quan-tri/README.md) | |
+| `src/data/huongDan.ts`, `GioiThieu.tsx`, `ManH_HuongDan.tsx` | [Hướng dẫn](docs/features/chung/huong-dan/README.md) | |
+| Route trong `server/src/app.mjs` | | [API](docs/modules/api/README.md), [bảng route](docs/modules/api/api.md) |
+| `server/db/migrations/` | | [CSDL](docs/modules/csdl/README.md), [bảng dữ liệu](docs/modules/csdl/du-lieu.md) |
+| `docker-compose.yml`, `.env.example`, `Dockerfile` | [Vận hành](docs/operations.md) | |
 
 ## Quy ước
 
@@ -45,8 +47,11 @@ Nguồn của lệnh là `scripts` trong [package.json](package.json); cách d�
 
 ## Cập nhật tài liệu
 
-- Đổi hành vi của một feature: cập nhật `docs/features/<feature>/` trong cùng commit.
-- Thêm hoặc đổi route: cập nhật [docs/reference/api.md](docs/reference/api.md). Thêm bảng: cập nhật [docs/reference/du-lieu.md](docs/reference/du-lieu.md).
-- Thêm feature mới: tạo thư mục docs cho nó, thêm vào mục lục [docs/README.md](docs/README.md) và bảng "Đọc gì trước khi sửa" ở trên.
+**Đổi code thì đổi docs trong cùng commit.** Quy tắc đầy đủ và mẫu changelog: [docs/README.md](docs/README.md#cập-nhật-tài-liệu-cùng-code). Tóm tắt:
+
+- Đổi hành vi của một chức năng: sửa README của chức năng đó cho đúng trạng thái mới **và** thêm `docs/features/<vai-tro>/<chuc-nang>/changelog/yyyymmdd-<ticket>.md` (`<ticket>` theo tên nhánh, ví dụ `g14-lo-trinh-chot`).
+- Đổi cấu trúc code hay quy ước: sửa README của module trong `docs/modules/`.
+- Thêm hoặc đổi route: sửa [bảng route](docs/modules/api/api.md). Thêm bảng: sửa [bảng dữ liệu](docs/modules/csdl/du-lieu.md).
+- Thêm chức năng: tạo thư mục trong `docs/features/<vai-tro>/`, thêm vào README của vai trò, mục lục `docs/README.md` và bảng "Đọc gì trước khi sửa" ở trên.
 - Quyết định kiến trúc mới: thêm một file trong [docs/decisions/](docs/decisions/).
-- Lịch sử từng đợt (G1, G2…) nằm ở commit và PR, không ghi vào docs.
+- Trước khi báo xong, kiểm lại: mỗi chức năng bị đổi hành vi đã có changelog của ticket hiện tại chưa.

@@ -44,16 +44,9 @@ Không chạy `test:db` bằng root (PostgreSQL từ chối). Nếu môi trườ
 
 ## Cấu trúc mã nguồn
 
-```
-src/cong/          hai entry cổng (hocSinh, giaoVien) + UngDungCong dùng chung
-src/screens/       mỗi màn một file: ManI (bài học), ManJ (em ở đâu), ManH (hướng dẫn),
-                   ManL (tiến độ lớp), ManM (duyệt), ManE (chấm), ManN (chốt chặng), ManF (lớp), DangNhap
-src/components/    hs/ (làm nhiệm vụ), nv/ (khảo sát, radar, bài nộp), hoso/ (chỉ báo, lộ trình), layout/, ui/
-src/data/          kiểu và hàm gọi API theo feature, nội dung tĩnh (hướng dẫn, rubric, KHBD)
-src/lib/           auth (phiên, lớp đang chọn), store (màn ↔ URL), cong.ts, dedai.ts
-server/src/        app.mjs (điểm vào, định tuyến) và một file cho mỗi phần luật
-server/db/         migration Flyway và Dockerfile của migrate
-server/test/       test máy chủ
-```
+- Giao diện `src/`: [module web](modules/web/README.md).
+- Máy chủ `server/src/`: [module API](modules/api/README.md); file chứa luật: [module luật](modules/luat/README.md).
+- Migration `server/db/`: [module CSDL](modules/csdl/README.md).
+- Test `server/test/`: xem mục Kiểm tra ở trên.
 
-File nào thuộc feature nào: bảng "Đọc gì trước khi sửa" trong [AGENTS.md](../AGENTS.md).
+File nào thuộc chức năng nào: bảng "Đọc gì trước khi sửa" trong [AGENTS.md](../AGENTS.md).

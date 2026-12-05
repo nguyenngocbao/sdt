@@ -1,0 +1,86 @@
+# Bảng route API
+
+Mọi route nằm trong `server/src/app.mjs` (route lớp học trong `server/src/lop.mjs`, hàm `dinhTuyenLop`). Dữ liệu vào/ra là JSON; lỗi trả `{ message, ma? }`. Phiên và phân quyền: [module API](README.md#phiên-và-phân-quyền).
+
+Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** không cần đăng nhập.
+
+[ks]: ../../features/hoc-sinh/khao-sat/README.md
+[bh]: ../../features/hoc-sinh/bai-hoc/README.md
+[gy]: ../../features/hoc-sinh/bai-hoc/goi-y.md
+[eod]: ../../features/hoc-sinh/em-o-dau/README.md
+[tdl]: ../../features/giao-vien/tien-do-lop/README.md
+[db]: ../../features/giao-vien/duyet-bai/README.md
+[ch]: ../../features/giao-vien/cham/README.md
+[cc]: ../../features/giao-vien/chot-chang/README.md
+[lh]: ../../features/giao-vien/lop-hoc/README.md
+[qt]: ../../features/quan-tri/README.md
+[dn]: ../../features/chung/dang-nhap/README.md
+
+## Phiên
+
+| Phương thức | Đường dẫn | Ai | Việc | Chức năng |
+|---|---|---|---|---|
+| GET | `/health` | — | Kiểm tra sống | |
+| POST | `/api/auth/login` | — | `{ email, mat_khau, vai_tro }` → đặt cookie, trả `user` | [Đăng nhập][dn] |
+| POST | `/api/auth/logout` | — | Xoá cookie | [Đăng nhập][dn] |
+| GET | `/api/auth/me` | đã đăng nhập | Người dùng hiện tại và các lớp được gán | [Đăng nhập][dn] |
+
+## Học sinh
+
+| Phương thức | Đường dẫn | Ai | Việc | Chức năng |
+|---|---|---|---|---|
+| GET | `/api/khao-sat` | HS, GV, QT | Câu hỏi, thang; HS kèm bản đã làm | [Khảo sát][ks] |
+| POST | `/api/khao-sat` | HS | `{ tra_loi: { q1: 1–7, … } }` | [Khảo sát][ks] |
+| GET | `/api/nv/danh-muc` | HS, GV, QT | Danh mục 12 NV, hợp phần, ngưỡng gợi ý | [Bài học][bh] |
+| GET | `/api/nv/cua-toi` | HS | Tiến độ: trạng thái từng NV, chặng, khảo sát, mức hỗ trợ | [Bài học][bh] |
+| GET | `/api/nv/:ma` | HS | Chi tiết một NV cho em: màn, nháp, mốc, bài nộp, gợi ý, góp ý | [Bài học][bh] |
+| POST | `/api/nv/:ma/bat-dau` | HS | Ghi sự kiện bắt đầu | [Bài học][bh] |
+| PUT | `/api/nv/:ma/nhap` | HS | Lưu nháp `{ man, du_lieu, anh }` | [Bài học][bh] |
+| POST | `/api/nv/:ma/moc` | HS | Giữ bản đầu của màn khoá | [Bài học][bh] |
+| POST | `/api/nv/:ma/nop` | HS | Nộp bài `{ du_lieu, anh, ma_gui }`; bài cần duyệt đang chờ hoặc đã duyệt thì 409 | [Bài học][bh] |
+| POST | `/api/nv/:ma/goi-y` | HS | Xin gợi ý | [Gợi ý][gy] |
+| GET | `/api/nv/:ma/gop-y` | HS | Sản phẩm ẩn tên của một bạn để góp ý | [Bài học][bh] |
+| POST | `/api/nv/:ma/gop-y` | HS | Gửi góp ý cho bạn | [Bài học][bh] |
+| GET | `/api/tong-quan/cua-toi` | HS | Radar, hỗ trợ, nhắc, điểm chặng đã chốt | [Em ở đâu][eod] |
+| GET | `/api/ho-so/cua-toi` | HS | Trạng thái 12 chỉ báo | [Em ở đâu][eod] |
+| GET | `/api/lo-trinh/cua-toi` | HS | Lộ trình đã xác nhận | [Em ở đâu][eod] |
+| POST | `/api/lo-trinh/bai-lam` | HS | `{ nhiem_vu_id, noi_dung, ma_gui }` | [Em ở đâu][eod] |
+
+`:ma` là `NV01`–`NV12`, `NV11A`, `NV11B`. Mã lỗi riêng: `412 CAN_KHAO_SAT`, `423 CHUA_MO_CHANG`, `403 LOP_DOI_CHUNG`, `409 CHUA_THU`, `409 CHUA_DEN_LUC`.
+
+## Giáo viên (`/api/gv/*`: GV, QT)
+
+| Phương thức | Đường dẫn | Việc | Chức năng |
+|---|---|---|---|
+| GET | `/api/gv/nv/tien-do` | Tiến độ cả lớp theo NV | [Tiến độ lớp][tdl] |
+| GET | `/api/gv/nv/hoc-sinh/:ma` | Chi tiết một em kèm tổng quan | [Tiến độ lớp][tdl] |
+| GET | `/api/gv/nv/hang-cho` | Bài chờ duyệt | [Duyệt bài][db] |
+| POST | `/api/gv/nv/:id/duyet` | `{ quyet_dinh: DA_DUYET \| CAN_SUA, nhan_xet }` | [Duyệt bài][db] |
+| GET | `/api/gv/cong-bo` | Dự đoán NV03 của lớp để chọn chiếu | [Duyệt bài][db] |
+| POST | `/api/gv/cong-bo` | Công bố phần chốt NV03 | [Duyệt bài][db] |
+| GET | `/api/gv/cham/:ma` | Dữ liệu chấm một em, kèm điểm theo chặng | [Chấm][ch] |
+| POST | `/api/gv/danh-gia` | `{ bai_id, chi_bao, muc, li_do, rubric_ban }` | [Chấm][ch] |
+| GET | `/api/gv/lo-trinh/:ma` | Lộ trình đã xác nhận và bản nháp | [Chấm][ch] |
+| POST | `/api/gv/lo-trinh/:ma` | Sinh bản nháp | [Chấm][ch] |
+| POST | `/api/gv/lo-trinh/:id/xac-nhan` | `{ bo: [nhiem_vu_id] }` | [Chấm][ch] |
+| GET | `/api/gv/chot?chot=NHANH\|C1\|C2\|C3\|CUOI` | Cả lớp ở một chốt | [Chốt chặng][cc] |
+| POST | `/api/gv/chot` | `{ chot, quyet_dinh: [{ ma_hs, nhanh, li_do? }] }` | [Chốt chặng][cc] |
+| POST | `/api/gv/chot/mo-chang` | `{ chang: 2–4 }` mở cho cả lớp | [Chốt chặng][cc] |
+| POST | `/api/gv/chot/nhan-gia-thuyet` | `{ ma_hs, loai }` | [Chốt chặng][cc] |
+| POST | `/api/gv/nhom` | `{ ma_hs, nhom }` | [Lớp học][lh] |
+| GET | `/api/gv/xuat?bang=…&lop=…` | CSV | [Lớp học][lh] |
+
+## Lớp và tài khoản
+
+| Phương thức | Đường dẫn | Ai | Việc | Chức năng |
+|---|---|---|---|---|
+| GET | `/api/lop` | GV, QT | Các lớp của tôi (QT: mọi lớp) | [Lớp học][lh] |
+| POST | `/api/lop` | GV, QT | `{ ten, nam_hoc, id? }` | [Lớp học][lh] |
+| PATCH | `/api/lop/:id` | GV phụ trách, QT | `{ ten?, nam_hoc?, che_do? }` | [Lớp học][lh] |
+| GET | `/api/lop/:id/hoc-sinh` | GV phụ trách, QT | Danh sách học sinh | [Lớp học][lh] |
+| POST | `/api/lop/:id/hoc-sinh` | GV phụ trách, QT | `{ danh_sach: [{ ho_ten, email?, mat_khau? }] }`; mã `HS<số>` tự sinh | [Lớp học][lh] |
+| PATCH | `/api/hoc-sinh/:ma` | GV phụ trách, QT | `{ ho_ten?, lop_id?, dang_hoat_dong?, dat_lai_mat_khau?, mat_khau? }` | [Lớp học][lh] |
+| GET | `/api/giao-vien` | QT | Giáo viên và lớp được gán | [Quản trị][qt] |
+| PUT | `/api/lop/:id/giao-vien` | QT | `{ giao_vien_ids: [] }` | [Quản trị][qt] |
+| GET | `/api/admin/nguoi-dung` | QT | Mọi tài khoản | [Quản trị][qt] |
+| POST | `/api/admin/nguoi-dung` | QT | `{ id, email, ho_ten, vai_tro, mat_khau, lop_id?, hoc_sinh_id? }` | [Quản trị][qt] |
