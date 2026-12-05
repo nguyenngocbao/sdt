@@ -43,7 +43,7 @@ export function CongHocSinh() {
               <p className="mt-3 text-[13px] text-ink">Việc tiếp theo: <b>{nvTiep.ma} · {nvTiep.ten}</b> ({nvTiep.noi_lam.toLowerCase()}, khoảng {nvTiep.phut} phút)</p>
               <button onClick={() => setMo(nvTiep.ma)} className="mt-3 rounded-xl bg-brand-600 px-5 py-2.5 text-[14px] font-bold text-white shadow-sm hover:bg-brand-700">{tiep!.trang_thai === 'CAN_SUA' ? 'Sửa theo nhận xét' : tiep!.dang_lam ? 'Làm tiếp' : 'Bắt đầu làm bài'}</button>
             </> : <p className="mt-3 text-[13.5px] font-semibold text-brand-700">{xong === dm.length ? 'Em đã hoàn thành cả 12 nhiệm vụ.' : 'Em đang chờ cô duyệt để mở bước tiếp theo.'}</p>}
-            <div className="mt-4 max-w-sm"><div className="mb-1 flex justify-between text-[12px] font-semibold text-ink"><span>Tiến độ</span><span>{xong}/{dm.length}</span></div><ProgressBar pct={(xong / dm.length) * 100} /></div>
+            <div className="mt-4 max-w-sm"><div className="mb-1 flex justify-between text-[12px] font-semibold text-ink"><span>Tiến độ (12 nhiệm vụ, {dm.length} phần nộp)</span><span>{xong}/{dm.length}</span></div><ProgressBar pct={(xong / dm.length) * 100} /></div>
             <p className="mt-2 text-[11.5px] text-ink-mute">{td.goi_y_bat ? TEN_MUC_HO_TRO[td.muc_ho_tro.muc] : 'Lớp này làm bài không có gợi ý'}</p>
           </div>
           <HinhCau ten="gian" />
@@ -62,7 +62,7 @@ export function CongHocSinh() {
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[11.5px] text-ink-soft"><span>{n.ma}</span>
                         <span className="flex items-center gap-1">{n.noi_lam === 'Ở nhà' ? <Home size={12} /> : <School size={12} />}{n.noi_lam}</span><span>{n.phut} phút</span>
                         {n.can_gv_duyet && <span className="flex items-center gap-1"><ShieldCheck size={12} />Cô duyệt</span>}{x.chua_mo && <span>Mở sau khi cô duyệt {n.can_truoc}</span>}</span></span>
-                    {x.ho_tro && <Chip tone={x.ho_tro === 'TU_LAM' ? 'green' : 'violet'}>{x.ho_tro === 'TU_LAM' ? 'Tự làm' : 'AI hỗ trợ'}</Chip>}
+                    {x.ho_tro && <Chip tone={x.ho_tro === 'TU_LAM' ? 'green' : 'violet'}>{x.ho_tro === 'TU_LAM' ? 'Tự làm' : 'Có gợi ý'}</Chip>}
                     <Chip tone={x.dang_lam && x.trang_thai === 'CHUA_NOP' ? 'amber' : tt.tone} dot>{x.dang_lam && x.trang_thai === 'CHUA_NOP' ? 'Đang làm' : tt.nhan}</Chip>
                   </button></li>)
               })}

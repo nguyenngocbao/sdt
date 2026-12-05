@@ -38,7 +38,7 @@ export function DangNhap({ vaiTro }: { vaiTro: VaiTro }) {
             <div className="flex items-center gap-3"><LogoMark size={52} /><div><div className="text-3xl font-extrabold tracking-tight">SDT</div><div className="text-xs font-semibold uppercase tracking-[.16em] text-white/60">Dạy học STEM</div></div></div>
             <div className="mt-10 flex flex-wrap gap-2">{Y_COT_LOI.map((y) => <span key={y} className="rounded-full bg-white/15 px-3 py-1 text-[13px] font-bold tracking-wide text-white ring-1 ring-white/25">{y}</span>)}</div>
             <h1 className="mt-5 max-w-md text-[26px] font-extrabold leading-snug sm:text-[30px]">{TEN_DE_TAI}</h1>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/75">Cùng mục tiêu, khác hành trình: mỗi em nhận gợi ý và nhiệm vụ riêng dựa trên bài làm của chính em. AI đồng hành, không thay em suy nghĩ.</p>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/75">Cùng mục tiêu, khác hành trình: mỗi em nhận gợi ý và nhiệm vụ riêng dựa trên bài làm của chính em. Hệ thống gợi mở, không suy nghĩ thay em.</p>
           </div>
           <p className="text-xs text-white/55">Chủ đề triển khai: {CHU_DE_TRIEN_KHAI} · Năm học 2025–2026</p>
         </section>

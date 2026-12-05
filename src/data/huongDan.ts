@@ -11,10 +11,10 @@ export const GIOI_THIEU_Y_COT = {
 export const HUONG_DAN: Record<'HOC_SINH' | 'GIAO_VIEN', BuocHuongDan[]> = {
   HOC_SINH: [
     { so: 1, tieu_de: 'Làm khảo sát 18 câu', noi_dung: 'Trước nhiệm vụ đầu tiên, em trả lời 18 câu ngắn (khoảng 5 phút) về cảm nhận của em với chủ đề này. Không có đúng sai và không tính điểm. Hệ thống dùng nó để chọn lúc mở gợi ý cho em.' },
-    { so: 2, tieu_de: 'Làm lần lượt 12 nhiệm vụ', noi_dung: 'Ở "Bài học", mỗi dòng cho biết làm ở nhà hay trên lớp, mất bao lâu và AI hỗ trợ ở đâu. Mỗi nhiệm vụ đi từng màn, hệ thống tự lưu nháp; câu trả lời đầu ở vài màn được giữ lại để em so sánh.' },
-    { so: 3, tieu_de: 'Tự thử trước, rồi mới nhận gợi ý', noi_dung: 'Em điền một phần, sau một lúc nút gợi ý sẽ mở. Gợi ý có nhãn "Từ hệ thống". Nhiệm vụ có gợi ý được ghi là "có gợi ý", nhiệm vụ không dùng là "tự làm". Hai cách đều đáng giá.' },
+    { so: 2, tieu_de: 'Làm lần lượt 12 nhiệm vụ', noi_dung: 'Ở "Bài học", mỗi dòng cho biết làm ở nhà hay trên lớp, mất bao lâu và có gợi ý hệ thống ở đâu. Riêng NV11 nộp thành 2 phần (11A và 11B) nên thanh tiến độ đếm 13 phần. Mỗi nhiệm vụ đi từng màn, hệ thống tự lưu nháp; câu trả lời đầu ở vài màn được giữ lại để em so sánh.' },
+    { so: 3, tieu_de: 'Tự thử trước, rồi mới nhận gợi ý', noi_dung: 'Em điền một phần, sau một lúc nút gợi ý sẽ mở. Gợi ý được soạn sẵn và có nhãn "Gợi ý hệ thống". Nhiệm vụ có gợi ý được ghi là "có gợi ý", nhiệm vụ không dùng là "tự làm". Hai cách đều đáng giá.' },
     { so: 4, tieu_de: 'Nộp bài, cô duyệt ở bốn nhiệm vụ', noi_dung: 'NV06, NV07, NV10 và NV11A cần cô duyệt; nhiệm vụ sau chỉ mở khi cô đã duyệt. Nếu cô ghi "cần sửa", em đọc nhận xét, sửa rồi nộp lại; bản cũ vẫn được giữ.' },
-    { so: 5, tieu_de: 'Xem "Em đang ở đâu"', noi_dung: 'Ở "Em đang ở đâu", hình mạng nhện cho em thấy mình đã đi tới đâu ở 4 hợp phần, em tự làm bao nhiêu nhiệm vụ, bao nhiêu phần trăm có AI hỗ trợ, mức thầy cô đã chấm, chỗ nào cần để ý và việc tiếp theo thầy cô giao.' },
+    { so: 5, tieu_de: 'Xem "Em đang ở đâu"', noi_dung: 'Ở "Em đang ở đâu", hình mạng nhện cho em thấy mình đã đi tới đâu ở 4 hợp phần, em tự làm bao nhiêu nhiệm vụ, bao nhiêu phần trăm có gợi ý hệ thống, mức thầy cô đã chấm, chỗ nào cần để ý và việc tiếp theo thầy cô giao.' },
   ],
   GIAO_VIEN: [
     { so: 1, tieu_de: 'Theo dõi tiến độ lớp', noi_dung: 'Ở "Tiến độ lớp", mỗi ô là một nhiệm vụ của một em: đã nộp, chờ duyệt, cần sửa; viền tím là có dùng gợi ý. Bấm vào em để xem radar, bài nộp và bản đầu em đã khoá.' },

@@ -157,7 +157,7 @@ const server = createServer(async (request, response) => {
         let k
         if (request.method === 'GET' && !nvM[2]) k = await chiTietNv(pool, user, nvM[1])
         else if (request.method === 'POST' && nvM[2] === 'bat-dau') k = await batDauNv(pool, user, nvM[1])
-        else if (request.method === 'POST' && nvM[2] === 'goi-y') k = await xinGoiY(pool, user, nvM[1], await body(request))
+        else if (request.method === 'POST' && nvM[2] === 'goi-y') k = await xinGoiY(pool, user, nvM[1])
         else if (request.method === 'POST' && nvM[2] === 'nop') k = await nopNv(pool, user, nvM[1], await body(request))
         else if (request.method === 'PUT' && nvM[2] === 'nhap') k = await luuNhap(pool, user, nvM[1], await body(request))
         else if (request.method === 'POST' && nvM[2] === 'moc') k = await luuMoc(pool, user, nvM[1], await body(request))

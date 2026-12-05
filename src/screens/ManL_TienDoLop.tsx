@@ -29,7 +29,7 @@ export function ManL_TienDoLop() {
       <Card pad={false}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-[12.5px]">
-            <thead><tr className="border-b border-line text-left text-ink-soft"><th className="px-3 py-2 font-semibold">Học sinh</th><th className="px-2 py-2 font-semibold" title="Tỉ lệ nhiệm vụ đã nộp có AI hỗ trợ">AI</th><th className="px-2 py-2 font-semibold">Gợi ý</th>
+            <thead><tr className="border-b border-line text-left text-ink-soft"><th className="px-3 py-2 font-semibold">Học sinh</th><th className="px-2 py-2 font-semibold" title="Tỉ lệ phần đã nộp có xem gợi ý hệ thống">Có gợi ý</th><th className="px-2 py-2 font-semibold">Mức gợi ý</th>
               {lop.nv.map((n) => <th key={n.ma} title={n.ten} className="px-1 py-2 text-center font-semibold">{n.ma.replace('NV', '')}{n.can_gv_duyet && <span title="Cần cô duyệt"> *</span>}</th>)}</tr></thead>
             <tbody>
               {lop.hoc_sinh.map((h) => (
@@ -42,7 +42,7 @@ export function ManL_TienDoLop() {
           </table>
         </div>
       </Card>
-      <p className="mt-2 text-[11.5px] text-ink-soft">✓ đã nộp · ✓✓ cô đã duyệt · ⏳ chờ duyệt · ! cần sửa · viền tím: có AI hỗ trợ · * nhiệm vụ cần cô duyệt · "Gợi ý" là mức mở gợi ý ban đầu theo khảo sát.</p>
+      <p className="mt-2 text-[11.5px] text-ink-soft">✓ đã nộp · ✓✓ cô đã duyệt · ⏳ chờ duyệt · ! cần sửa · viền tím: có gợi ý hệ thống · * nhiệm vụ cần cô duyệt · "Mức gợi ý" là mức mở gợi ý ban đầu theo khảo sát.</p>
 
       {ct && (
         <div className="mt-5 space-y-4">

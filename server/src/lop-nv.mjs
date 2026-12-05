@@ -1,21 +1,22 @@
 /* G11 — phần có người khác trong bài học: góp ý một bạn cùng lớp (NV06, NV09, NV12), giáo viên công bố phần chốt (NV03). */
-import { NV_THEO_MA, cacBaiNopCuaEm, mocCuaEm } from './nv.mjs'
+import { NV_THEO_MA, cacBaiNopCuaEm, mocCuaEm, moiNhat } from './nv.mjs'
 
 const khoiBanHoc = (n) => n?.man.flatMap((m) => m.khoi).find((k) => k.k === 'ban_hoc')
 
-/** Sản phẩm của một em để bạn góp ý: bài đã nộp, nếu chưa thì mốc đã khoá (bản vẽ lần 1 của NV06). */
+/** Sản phẩm của một em để bạn góp ý: bài nộp mới nhất, chưa nộp thì mốc đã khoá. Riêng NV06 luôn dùng bản vẽ lần 1. */
 async function sanPham(db, maHs, ma) {
-  const b = (await cacBaiNopCuaEm(db, maHs)).find((x) => x.ma_nv === ma)
+  const rows = await cacBaiNopCuaEm(db, maHs)
+  const b = moiNhat(rows, ma)
   if (ma === 'NV06') {
     const moc = await mocCuaEm(db, maHs, ma)
     const x = moc[0]
     if (x) return { du_lieu: x.du_lieu, anh: x.anh }
   }
   if (ma === 'NV09') {   // bạn xem bằng chứng thử tải (NV08), không xem phần tự đánh giá
-    const t = (await cacBaiNopCuaEm(db, maHs)).find((x) => x.ma_nv === 'NV08')
+    const t = moiNhat(rows, 'NV08')
     return t ? { du_lieu: t.du_lieu, anh: t.anh } : null
   }
-  if (ma === 'NV12') {
+  if (ma === 'NV12' && !b) {   // chưa nộp báo cáo thì bạn xem phần đã khoá
     const moc = await mocCuaEm(db, maHs, ma)
     const gop = moc.reduce((a, x) => ({ ...a, ...x.du_lieu }), {})
     if (gop.thay_doi_gi) return { du_lieu: gop, anh: [] }

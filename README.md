@@ -4,23 +4,24 @@
 **Chủ đề triển khai đầu tiên:** Thiết kế cầu giấy chịu lực (5 hoạt động STEM, 7 phiếu P0, E1–E5, P1).
 **Triết lí:** cùng mục tiêu – khác hành trình – tiến bộ theo từng cá nhân; AI đồng hành, không thay thế tư duy người học.
 
-Kế hoạch nâng cấp SDT 2.0: `requirements/KE-HOACH-SDT-2.md`. Quy trình: nhánh `sdt2/g<n>-…` → PR vào `stg` → Phương duyệt → merge `main`.
+Quy trình: nhánh `sdt2/g<n>-…` → merge vào `stg` để thử → Phương duyệt → merge `main`.
 
 ## Hệ thống hiện làm được gì
 
 - Ba cổng đăng nhập (học sinh, giáo viên, quản trị), phân quyền theo lớp; giáo viên dạy nhiều lớp.
-- Học sinh nộp đủ 7 phiếu; E4/E5 có bảng lần thử. Nộp lại tạo bản mới, bản cũ giữ nguyên (append-only, chặn ở CSDL).
-- Luật rẽ nhánh N4.1–N4.5, N5.1, N5.3, N5.4 (hàm thuần, có test). N5.2 chờ AI.
-- Giáo viên duyệt gợi ý (Gửi / Sửa / Tôi tự nói / Bỏ); học sinh và giáo viên trao đổi quanh gợi ý.
-- Màn lớp, ghi quan sát nhanh (hàng đợi offline), quản lý lớp và học sinh hàng loạt.
+- Khảo sát đầu vào 18 câu, dùng để chọn thời điểm mở gợi ý.
+- 12 nhiệm vụ (13 phần nộp vì NV11 tách 11A, 11B), đi từng màn, tự lưu nháp, giữ bản đầu ở các mốc. NV06, NV07, NV10, NV11A cần giáo viên duyệt. Bài nộp chỉ thêm, không sửa đè (chặn ở CSDL).
+- Gợi ý hệ thống: câu soạn sẵn và chọn theo luật, chỉ mở sau khi học sinh đã tự thử và qua một phần thời lượng. **Không gọi mô hình AI nào.**
+- Góp ý bạn ẩn danh; giáo viên công bố phần chốt NV03.
+- Học sinh xem radar 4 hợp phần và lộ trình được giao; giáo viên xem tiến độ lớp, duyệt, chấm M1–M4 theo chỉ báo, giao lộ trình.
+- Chế độ lớp đối chứng (chỉ thu bài, không gợi ý) và xuất CSV ẩn danh cho nghiên cứu.
 
-**Chưa có:** AI, màn chấm M1–M4 (trang chờ), hồ sơ năng lực, lộ trình cá nhân, báo cáo tự làm/có hỗ trợ, giới thiệu lần đầu và trang Hướng dẫn. Bảng mô tả mức đang là bản tạm `BMM_v0.0-demo`.
+Câu hỏi, rubric, câu gợi ý và ánh xạ chỉ báo là bản tạm, chưa được thẩm định sư phạm.
 
-| Màn | Vai trò |
+| Cổng | Màn |
 |---|---|
-| A — Việc của em · B — Bài đã nộp | Học sinh |
-| C — Lớp tôi · D — Duyệt gợi ý · E — Chấm | Giáo viên |
-| F — Quản lý lớp | Giáo viên, quản trị |
+| Học sinh | Bài học · Em đang ở đâu · Hướng dẫn |
+| Giáo viên | Tiến độ lớp · Duyệt bài · Chấm · Lớp học · Hướng dẫn |
 
 ## Chạy bằng Docker (khuyến nghị)
 
@@ -56,11 +57,13 @@ docker compose exec -T postgres pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > bac
 
 Tài khoản mẫu **không** được tạo trừ khi đặt `TAO_TAI_KHOAN_MAU=true`. Bản thật phải để `false`.
 
-| Vai trò | Đường dẫn | Tài khoản | Mật khẩu |
-|---|---|---|---|
-| Học sinh | `/dang-nhap/hoc-sinh` | `duc.tran@sdt.local`, `anh.nguyen@sdt.local`, `baotran.lam@sdt.local` (chưa làm phiếu nào) | `Demo@123` |
-| Giáo viên | `/dang-nhap/giao-vien` | `giaovien@sdt.local` | `Demo@123` |
-| Quản trị | `/dang-nhap/quan-tri` | `quantri@sdt.local` | `Demo@123` |
+| Vai trò | Đường dẫn | Tài khoản |
+|---|---|---|
+| Học sinh | `/dang-nhap/hoc-sinh` | `duc.tran@sdt.local`, `anh.nguyen@sdt.local`, `baotran.lam@sdt.local` |
+| Giáo viên | `/dang-nhap/giao-vien` | `giaovien@sdt.local` |
+| Quản trị | `/dang-nhap/quan-tri` | `quantri@sdt.local` |
+
+Mật khẩu mẫu không ghi ở đây; người quản trị môi trường thử cung cấp. Không bật tài khoản mẫu trên máy chủ công khai có dữ liệu thật.
 
 Tắt tài khoản mẫu đã lỡ tạo trên bản thật (đặt cờ không hoạt động, không xoá dữ liệu):
 
@@ -80,12 +83,12 @@ Vite chuyển tiếp `/api` sang `localhost:4000`. Kiểm tra: `npm run build`; 
 ## Cấu trúc
 
 ```
-src/screens/      ManA…ManF, DangNhap
-src/components/   phieu/ (form phiếu), goiy/ (thẻ gợi ý, trao đổi), quansat/, layout/, ui/
-src/data/         mauPhieu.ts, phieu.ts, rubric.ts (tạm), khbd.ts, catalog.ts
-src/lib/          auth, store, dedai.ts (tên đề tài)
-server/src/       app.mjs, re-nhanh.mjs, goi-y-luat.mjs, duyet-goi-y.mjs, trao-doi.mjs, quan-sat.mjs, lop.mjs
-server/db/migrations/   V1…V4 (Flyway; chỉ thêm file mới, không sửa file đã chạy)
+src/screens/      CongHocSinh, ManE (chấm), ManF (lớp), ManH (hướng dẫn), ManJ (tổng quan), ManL (tiến độ), ManM (duyệt), DangNhap
+src/components/   hs/ (màn làm nhiệm vụ), nv/ (khảo sát, radar, bài nộp), hoso/ (chỉ báo, lộ trình), layout/, ui/
+src/data/         nv.ts (kiểu + API), huongDan.ts, rubric.ts (tạm), khbd.ts, catalog.ts
+server/src/       app.mjs, nv-man.mjs (nội dung từng màn), nv.mjs (luật nhiệm vụ, gợi ý), lop-nv.mjs, khao-sat.mjs,
+                  tong-quan.mjs, danh-gia.mjs, chi-bao.mjs, lo-trinh.mjs, lop.mjs, xuat.mjs
+server/db/migrations/   Flyway; chỉ thêm file mới, không sửa file đã chạy
 ```
 
-Tài liệu từng phần: `src/README.md` (giao diện), `server/src/README.md` (luật rẽ nhánh, API), `server/test/README.md`.
+Tài liệu: `docs/g11-hoc-theo-man.md`, `server/test/README.md`. `src/README.md` và `server/src/README.md` còn mô tả bản cũ.

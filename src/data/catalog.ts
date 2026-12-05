@@ -136,7 +136,7 @@ export const CATALOG: MauChanDoan[] = [
     ],
     muc_ho_tro: 'NHE',
     mau_cau_hoi: ['(Không hỗ trợ thêm — giao nhiệm vụ tương đương không hỗ trợ)'],
-    hau_kiem: 'P1 hoặc nhiệm vụ tương đương, tắt gợi ý AI',
+    hau_kiem: 'P1 hoặc nhiệm vụ tương đương, tắt gợi ý hệ thống',
   },
 ]
 

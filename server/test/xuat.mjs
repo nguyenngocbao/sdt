@@ -33,6 +33,7 @@ await chayKiemThu('xuất CSV và lớp đối chứng (G8)', async ({ request, 
   const dc = (await request('/api/nv/NV02', hs)).data
   assert.ok(dc.tu_kiem.cau.every((c) => c.goi_y === null), 'đối chứng không nhận gợi mở tự kiểm'); assert.equal(dc.goi_mo, null)
     assert.equal((await request(`/api/lop/${lopId}`, gv, { che_do: 'THUC_NGHIEM' }, 'PATCH')).response.status, 200)
-  assert.equal((await request('/api/nv/NV04/goi-y', hs, { da_thu: true })).response.status, 200, 'về thực nghiệm thì có gợi ý')
+  await request('/api/nv/NV04/nhap', hs, { man: 0, du_lieu: { tk1: 'Độ võng của mặt cầu' }, anh: {} }, 'PUT')
+  assert.equal((await request('/api/nv/NV04/goi-y', hs, {})).response.status, 200, 'về thực nghiệm thì có gợi ý')
   console.log('PASS: lớp đối chứng chỉ thu bài, không gợi ý; đổi lại thì có.')
 })

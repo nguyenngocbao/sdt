@@ -138,7 +138,7 @@ export function ManF_QuanLyLop() {
             </form>
           </Card>
 
-          <Card title="Chế độ lớp và xuất dữ liệu nghiên cứu" sub="Lớp đối chứng chỉ thu bài, không mở gợi ý, không nhận gợi ý hệ thống hay AI. Đổi chế độ giữa chừng sẽ làm sai so sánh, chỉ đổi trước khi bắt đầu.">
+          <Card title="Chế độ lớp và xuất dữ liệu nghiên cứu" sub="Lớp đối chứng chỉ thu bài, không mở gợi ý, không nhận câu gợi mở hay đề xuất của hệ thống. Đổi chế độ giữa chừng sẽ làm sai so sánh, chỉ đổi trước khi bắt đầu.">
             <div className="flex flex-wrap items-center gap-3">
               <label className="text-[13px] font-semibold" htmlFor="che-do-lop">Chế độ</label>
               <select id="che-do-lop" className={O} value={lopChon.che_do ?? 'THUC_NGHIEM'} disabled={dangLam}

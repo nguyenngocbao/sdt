@@ -51,7 +51,7 @@ export const layDanhMuc = (): Promise<{ nv: NvDanhMuc[]; hop_phan: Record<string
 export const layTienDo = (): Promise<TienDo> => request('/api/nv/cua-toi')
 export const layChiTietNv = (ma: string): Promise<ChiTietNv> => request(`/api/nv/${ma}`)
 export const batDauNv = (ma: string) => request(`/api/nv/${ma}/bat-dau`, { method: 'POST', body: '{}' })
-export const xinGoiY = (ma: string): Promise<{ noi_dung: string; thu_tu: number }> => request(`/api/nv/${ma}/goi-y`, { method: 'POST', body: JSON.stringify({ da_thu: true }) })
+export const xinGoiY = (ma: string): Promise<{ noi_dung: string; thu_tu: number }> => request(`/api/nv/${ma}/goi-y`, { method: 'POST', body: '{}' })
 export const nopNv = (ma: string, du_lieu: Record<string, unknown>, anh: Record<string, string[]>, ma_gui: string) =>
   request(`/api/nv/${ma}/nop`, { method: 'POST', body: JSON.stringify({ du_lieu, anh, ma_gui }) })
 export const luuNhap = (ma: string, man: number, du_lieu: DuLieu, anh: Anh) => request(`/api/nv/${ma}/nhap`, { method: 'PUT', body: JSON.stringify({ man, du_lieu, anh }) })

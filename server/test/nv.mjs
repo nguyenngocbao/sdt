@@ -50,6 +50,9 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   assert.equal((await request('/api/nv/NV01', hs)).data.nhap, null, 'nộp xong thì xoá nháp')
   assert.equal((await request('/api/nv/NV01/nop', hs, nv01)).data.trung, true, 'gửi trùng không tạo bản thứ hai')
   assert.equal((await db.query("SELECT count(*) FROM nv_nop WHERE ma_hs=$1 AND ma_nv='NV01'", [ma])).rows[0].count, '1')
+  await request('/api/nv/NV01', hs)
+  const xemGm = (await db.query("SELECT ma_nv FROM nv_su_kien WHERE ma_hs=$1 AND loai='XEM_GOI_MO'", [ma])).rows
+  assert.deepEqual(xemGm.map((x) => x.ma_nv), ['NV01'], 'gợi mở được ghi đúng một lần, không tính là xin gợi ý')
   console.log('PASS: nháp tự lưu; mốc giữ bản đầu; gợi mở theo đúng chỗ còn thiếu; nộp NV01 là "tự làm"; không nhân đôi.')
 
   // NV02 tự kiểm: phản hồi chỉ có sau khi lưu mốc, không lộ đáp án
@@ -61,15 +64,33 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   assert.equal(kq.so_dung, 2); assert.equal(kq.cau[0].dung, false); assert.ok(kq.cau[0].goi_y)
   console.log('PASS: tự kiểm chấm ở máy chủ sau khi lưu câu trả lời đầu.')
 
+  // Thứ tự lựa chọn: cố định theo em, đủ lựa chọn, đáp án đúng không luôn đứng đầu
+  const thuTu = async (c) => Object.fromEntries((await Promise.all(['NV02', 'NV04'].map(async (m) => (await request(`/api/nv/${m}`, c)).data.nv.truong.filter((t) => t.tu_kiem).map((t) => [`${m}.${t.khoa}`, t.lua_chon])))).flat())
+  const t1 = await thuTu(hs)
+  assert.equal(Object.keys(t1).length, 8)
+  assert.deepEqual(await thuTu(hs), t1, 'tải lại không đổi thứ tự')
+  const goc = Object.fromEntries(dm.data.nv.flatMap((n) => n.truong.filter((t) => t.tu_kiem).map((t) => [`${n.ma}.${t.khoa}`, t.lua_chon])))
+  for (const [k, v] of Object.entries(t1)) assert.deepEqual([...v].sort(), [...goc[k]].sort(), k)
+  assert.ok(Object.entries(t1).some(([k, v]) => v[0] !== goc[k][0]), 'đáp án không luôn đứng đầu')
+  const nv02 = (await request('/api/nv/NV02', hs)).data.nv
+  const oMan = nv02.man.flatMap((m) => m.khoi).filter((b) => b.tu_kiem)
+  assert.deepEqual(oMan.map((b) => b.lua_chon), ['tk1', 'tk2', 'tk3'].map((k) => t1[`NV02.${k}`]), 'màn và danh sách ô cùng thứ tự')
+  console.log('PASS: lựa chọn tự kiểm được xáo, cố định theo từng em, chấm không đổi.')
+
   // Gợi ý theo thời gian + phải tự thử trước
-  assert.equal((await request('/api/nv/NV02/goi-y', hs, {})).data.ma, 'CHUA_THU')
+  assert.equal((await request('/api/nv/NV05/goi-y', hs, { da_thu: true })).data.ma, 'CHUA_THU', 'chưa lưu gì thì cờ da_thu không có tác dụng')
+  await request('/api/nv/NV05/nhap', hs, { man: 0, du_lieu: { giay_b: '' }, anh: { anh_b: [] } }, 'PUT')
+  assert.equal((await request('/api/nv/NV05/goi-y', hs, {})).data.ma, 'CHUA_THU', 'nháp rỗng chưa phải là đã thử')
+  await request('/api/nv/NV05/nhap', hs, { man: 0, du_lieu: { giay_b: 4 }, anh: {} }, 'PUT')
+  assert.equal((await request('/api/nv/NV05/goi-y', hs, {})).data.ma, 'CHUA_DEN_LUC')
   await request('/api/nv/NV02/bat-dau', hs, {})
   const som = await request('/api/nv/NV02/goi-y', hs, { da_thu: true })
   assert.equal(som.response.status, 409); assert.equal(som.data.ma, 'CHUA_DEN_LUC')
   const ct = (await request('/api/nv/NV02', hs)).data
   assert.equal(ct.goi_y.muc, 'NHIEU'); assert.equal(ct.goi_y.sau_phut, Math.round(20 * 0.45 * 0.6 * 10) / 10)
   await db.query("INSERT INTO nv_su_kien (ma_hs, ma_nv, loai, thoi_diem) VALUES ($1,'NV03','BAT_DAU', now() - interval '2 hours')", [ma])
-  const gy = await request('/api/nv/NV03/goi-y', hs, { da_thu: true })
+  await request('/api/nv/NV03/nhap', hs, { man: 0, du_lieu: { y_kien_dau: 'Em thử giải thích' }, anh: {} }, 'PUT')
+  const gy = await request('/api/nv/NV03/goi-y', hs, {})
   assert.equal(gy.response.status, 200); assert.equal(gy.data.nguon, 'HE_THONG'); assert.equal(gy.data.thu_tu, 1)
   const m03 = await mau(hs, 'NV03')
   const nv03 = await request('/api/nv/NV03/nop', hs, m03)
@@ -141,6 +162,15 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   assert.equal(ctGv.bai.length, 4); assert.ok(ctGv.tong_quan.truc)
   assert.equal((await request(`/api/gv/nv/hoc-sinh/${ma}`, hs)).response.status, 403)
   console.log('PASS: GV xem được bảng tiến độ lớp và chi tiết từng em.')
+
+  // Góp ý bạn lấy bài nộp mới nhất (NV08 → khối góp ý của NV09)
+  const nopNv08 = async (ghi, gui) => {
+    const m = await mau(hs, 'NV08')
+    await db.query("INSERT INTO nv_nop (ma_hs, ma_nv, du_lieu, anh, ma_gui) VALUES ($1,'NV08',$2,'[]',$3)", [ma, { ...m.du_lieu, hien_tuong: ghi }, gui])
+  }
+  await nopNv08('bản cũ', 'gy-nv08-0001'); await nopNv08('bản mới', 'gy-nv08-0002')
+  assert.equal((await request('/api/nv/NV09/gop-y', hsB)).data.san_pham.du_lieu.hien_tuong, 'bản mới')
+  console.log('PASS: góp ý bạn lấy bài nộp mới nhất.')
 
   await db.query("UPDATE nv_nop SET ma_nv='NV12'"); await db.query('DELETE FROM nv_duyet'); await db.query('DELETE FROM khao_sat_dau_vao')
   assert.equal((await db.query("SELECT count(*) FROM nv_nop WHERE ma_nv='NV12'")).rows[0].count, '0')

@@ -76,7 +76,10 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
   const xin = async () => {
     setGoiYBao(''); setNhac(false)
     if (!Object.keys(dl).length && !Object.keys(anh).length) return setGoiYBao('Em hãy tự thử ghi một ý trước, rồi mới mở gợi ý.')
-    try { const g = await xinGoiY(ma); setGoiY((x) => (x.includes(g.noi_dung) ? x : [...x, g.noi_dung])) } catch (e) { setGoiYBao((e as Error).message) }
+    try {
+      if (daSua.current && che === 'lam') await luuNhap(ma, i, dl, anh)   // máy chủ xét "đã tự thử" trên bản đã lưu
+      const g = await xinGoiY(ma); setGoiY((x) => (x.includes(g.noi_dung) ? x : [...x, g.noi_dung]))
+    } catch (e) { setGoiYBao((e as Error).message) }
   }
 
   const tiep = async () => {
@@ -104,7 +107,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
     <div className="mb-3 flex flex-wrap items-center gap-2">
       <button onClick={dong} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-brand-700 hover:bg-brand-50"><ArrowLeft size={15} />Danh sách</button>
       <div className="min-w-0 flex-1"><h1 className="truncate text-[17px] font-extrabold text-ink">{nv.ma} · {nv.ten}</h1>
-        <p className="text-[11.5px] text-ink-soft">{nv.noi_lam} · khoảng {nv.phut} phút · {nv.can_gv_duyet ? 'cô duyệt' : 'tự làm'} · AI hỗ trợ: {ct.goi_y.bat ? nv.ai.toLowerCase() : 'không dùng ở lớp này'}</p></div>
+        <p className="text-[11.5px] text-ink-soft">{nv.noi_lam} · khoảng {nv.phut} phút · {nv.can_gv_duyet ? 'cô duyệt' : 'tự làm'} · Gợi ý hệ thống: {ct.goi_y.bat ? nv.ai.charAt(0).toLowerCase() + nv.ai.slice(1) : 'không dùng ở lớp này'}</p></div>
     </div>)
 
   if (ct.chua_mo) return <div className="mx-auto max-w-2xl">{dauTrang}<div className="card p-6 text-center"><Lock className="mx-auto text-ink-mute" /><p className="mt-2 text-sm text-ink">{ct.chua_mo}</p><Nut className="mt-4" onClick={dong}>Về danh sách</Nut></div></div>
@@ -116,7 +119,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       <div className="mx-auto max-w-2xl">{dauTrang}
         <div className="card rise p-5">
           {che === 'xong' && <div className="mb-4 text-center"><CheckCircle2 size={40} className="mx-auto text-brand-600" /><p className="mt-2 text-[17px] font-extrabold text-ink">Đã nộp bài!</p></div>}
-          <div className="mb-3 flex flex-wrap items-center gap-2"><Chip tone={tt.tone} dot>{tt.nhan}</Chip>{b && <Chip tone={b.so_goi_y > 0 ? 'violet' : 'green'}>{b.so_goi_y > 0 ? `${b.so_goi_y} lần AI hỗ trợ` : 'Tự làm'}</Chip>}</div>
+          <div className="mb-3 flex flex-wrap items-center gap-2"><Chip tone={tt.tone} dot>{tt.nhan}</Chip>{b && <Chip tone={b.so_goi_y > 0 ? 'violet' : 'green'}>{b.so_goi_y > 0 ? `${b.so_goi_y} lần xem gợi ý` : 'Tự làm'}</Chip>}</div>
           {ct.trang_thai === 'CHO_DUYET' && <p className="mb-3 text-[13px] text-ink-soft">Bài đang chờ cô xem. Cô duyệt xong thì bước tiếp theo mới mở.</p>}
           {b?.nhan_xet && <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><b>Cô nhận xét:</b> {b.nhan_xet}</p>}
           {ct.gop_y.length > 0 && <div className="mb-3 rounded-xl bg-violet-50 px-3 py-2 text-[13px] text-violet-900"><b>Bạn góp ý:</b> {ct.gop_y.flatMap((g) => Object.values(g)).join(' · ')}</div>}
@@ -144,10 +147,11 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       case 'goi_mo': return ct.goi_y.bat && ct.goi_mo ? <div key={j} className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-violet-900"><p className="flex items-center gap-1.5 text-[12px] font-bold"><Bot size={15} />Gợi mở theo bài của em</p><p className="mt-1 text-[14px]">{ct.goi_mo.cau}</p></div> : null
       case 'ai': return ct.goi_y.bat ? (
         <div key={j} className="rounded-xl border border-violet-200 bg-violet-50 p-3">
+          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-violet-700">Gợi ý hệ thống</p>
           <button type="button" onClick={xin} className="flex items-center gap-1.5 text-[13px] font-bold text-violet-800"><Bot size={16} />{b.nhan}</button>
           {goiY.map((g) => <p key={g} className="mt-2 rounded-lg bg-white px-3 py-2 text-[13.5px] text-violet-900">{g}</p>)}
           {goiYBao && <p role="status" className="mt-1.5 text-[12.5px] text-violet-800">{goiYBao}</p>}
-          <p className="mt-1.5 text-[11px] text-violet-700/80">AI chỉ hỏi gợi mở, không viết đáp án thay em.</p>
+          <p className="mt-1.5 text-[11px] text-violet-700/80">Gợi ý được soạn sẵn, chỉ hỏi gợi mở, không viết đáp án thay em.</p>
         </div>) : null
       case 'ket_qua_tu_kiem': return ct.tu_kiem ? (
         <div key={j} className="space-y-2"><p className="text-[14px] font-bold text-ink">Em đúng {ct.tu_kiem.so_dung}/{ct.tu_kiem.tong} câu</p>
@@ -195,11 +199,11 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       <section className="card rise p-5" key={i}>
         <header className="mb-4 flex items-start gap-3">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-600 text-[13px] font-extrabold text-white">{String(i + 1).padStart(2, '0')}</span>
-          <div className="flex-1"><h2 className="text-[17px] font-extrabold leading-snug text-ink">{man.tieu_de}</h2><p className="text-[11.5px] text-ink-mute">Màn {i + 1}/{nv.man.length}{man.phut ? ` · phút ${man.phut}` : ''}</p></div>
+          <div className="flex-1"><h2 className="text-[17px] font-extrabold leading-snug text-ink">{man.tieu_de}</h2><p className="text-[11.5px] text-ink-mute">Màn {i + 1}/{nv.man.length}{man.phut ? ` · ${man.phut.startsWith('phút') ? '' : 'phút '}${man.phut.replace(/ phút$/, '')}` : ''}</p></div>
         </header>
         <div className="space-y-4">
           {man.khoi.map(veKhoi)}
-          {man.ai && !man.khoi.some((b) => b.k === 'ai') && veKhoi({ k: 'ai', nhan: 'Hỏi AI một câu gợi mở' }, 999)}
+          {man.ai && !man.khoi.some((b) => b.k === 'ai') && veKhoi({ k: 'ai', nhan: 'Xin một câu gợi mở' }, 999)}
         </div>
         {man.chan && <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-soft"><Lock size={12} />{man.chan}</p>}
         {loi && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{loi}</p>}
@@ -215,7 +219,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
           <div className="mt-3 flex gap-2"><Nut nho bien="chinh" onClick={xin}>Cho em gợi ý</Nut><Nut nho onClick={() => { hoanDen.current = Date.now() + HOAN_MS; setNhac(false) }}>Em đang suy nghĩ</Nut></div>
           {!man.khoi.some((b) => b.k === 'ai') && !man.ai && <p className="mt-2 text-[11.5px] text-ink-soft">Gợi ý sẽ hiện ngay dưới đây.</p>}
         </div>)}
-      {goiY.length > 0 && !man.ai && !man.khoi.some((b) => b.k === 'ai') && <div className="mt-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-[13.5px] text-violet-900">{goiY.map((g) => <p key={g}>{g}</p>)}</div>}
+      {goiY.length > 0 && !man.ai && !man.khoi.some((b) => b.k === 'ai') && <div className="mt-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-[13.5px] text-violet-900"><p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-violet-700">Gợi ý hệ thống</p>{goiY.map((g) => <p key={g}>{g}</p>)}</div>}
     </div>
   )
 }

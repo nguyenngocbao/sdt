@@ -1,5 +1,6 @@
 /* G11 — 12 nhiệm vụ của KHBD "Cầu giấy chịu lực". Nội dung từng màn ở nv-man.mjs; tệp này lo luật: kiểm bài, nháp, mốc khoá, gợi ý, điều kiện mở, duyệt.
  * Thời lượng là dự kiến để tính ngưỡng gợi ý; chỉnh cho khớp KHBD trước khi chạy thực nghiệm. */
+import { createHash } from 'node:crypto'
 import { banDuocPhan, congBoCuaLop, gopYNhan } from './lop-nv.mjs'
 import { CAU_TU_KIEM, HOP_PHAN_NV, NV_MAN, THACH_THUC, truongCua } from './nv-man.mjs'
 
@@ -187,6 +188,16 @@ export function deXuatThachThuc(nv08, nv09) {
   return { chon: THACH_THUC[3], li_do: muc.length ? `Chưa thấy dấu hiệu hỏng rõ; có thể giữ tải ${caoNhat} g với ít vật liệu hơn.` : 'Hồ sơ chưa có số liệu thử tải.' }
 }
 
+/* ── Xáo lựa chọn tự kiểm ───────────────────────────────────────────────────
+ * Đáp án đúng đứng đầu trong danh mục nên phải xáo trước khi gửi cho học sinh. Thứ tự cố định theo từng em (không đổi khi
+ * tải lại trang). Bài lưu bằng chữ của lựa chọn nên cách chấm không đổi. */
+const bam = (...x) => createHash('sha256').update(x.join('|')).digest('hex')
+const xaoO = (maHs, ma, t) => (t.tu_kiem ? { ...t, lua_chon: [...t.lua_chon].sort((a, b) => bam(maHs, ma, t.khoa, a).localeCompare(bam(maHs, ma, t.khoa, b))) } : t)
+export function nvChoEm(n, maHs) {
+  if (!CAU_TU_KIEM[n.ma]) return n
+  return { ...n, truong: n.truong.map((t) => xaoO(maHs, n.ma, t)), man: n.man.map((m) => ({ ...m, khoi: m.khoi.map((b) => xaoO(maHs, n.ma, b)) })) }
+}
+
 /* ── Trạng thái một nhiệm vụ của một học sinh ───────────────────────────────── */
 export async function cacBaiNopCuaEm(db, maHs) {
   const { rows } = await db.query(
@@ -195,7 +206,7 @@ export async function cacBaiNopCuaEm(db, maHs) {
      FROM nv_nop n LEFT JOIN nv_duyet d ON d.nv_nop_id = n.id WHERE n.ma_hs = $1 ORDER BY n.id`, [maHs])
   return rows
 }
-const moiNhat = (rows, ma) => rows.filter((r) => r.ma_nv === ma).at(-1) ?? null
+export const moiNhat = (rows, ma) => rows.filter((r) => r.ma_nv === ma).at(-1) ?? null
 
 export function trangThaiNv(nv, bai) {
   if (!bai) return 'CHUA_NOP'
@@ -261,6 +272,8 @@ export async function chiTietNv(db, user, ma) {
   const de_xuat = n.man.some((x) => x.khoi.some((k) => k.k === 'de_xuat')) ? deXuatThachThuc(moiNhat(rows, 'NV08'), moiNhat(rows, 'NV09')) : null
   const chan = await chanMo(db, maHs, n)
   const gt = mocGop(moc).gia_thuyet
+  const goiMo = gt && td.goi_y_bat ? goiMoGiaThuyet(gt) : null
+  if (goiMo) await ghiDaGoiMo(db, maHs, ma, goiMo)
   const co = (loai) => n.man.some((x) => x.khoi.some((k) => k.k === loai))
   const ban_hoc = co('ban_hoc') ? await banDuocPhan(db, maHs, ma) : null
   const gop_y = co('gop_y_nhan') ? await gopYNhan(db, maHs, ma) : []
@@ -271,12 +284,28 @@ export async function chiTietNv(db, user, ma) {
   }
   return { code: 200, data: {
     ban_hoc: ban_hoc && { san_pham: ban_hoc.san_pham, da_gui: ban_hoc.da_gui }, gop_y: gop_y.map((x) => x.noi_dung), cong_bo: chot,
-    nv: n, trang_thai: trangThaiNv(n, b), bai_nop: b, nhap: nhap && (!b || nhap.thoi_diem > b.thoi_diem) ? nhap : null, moc, lien_quan,
+    nv: nvChoEm(n, maHs), trang_thai: trangThaiNv(n, b), bai_nop: b, nhap: nhap && (!b || nhap.thoi_diem > b.thoi_diem) ? nhap : null, moc, lien_quan,
     // Lớp đối chứng: vẫn thấy đúng/sai nhưng không nhận câu gợi mở hay đề xuất nào.
     chua_mo: chan ? chan.data.message : null, tu_kiem: boGoiY(tuKiemCuaLuot(n, moc, nhap, b), td.goi_y_bat),
-    goi_mo: gt && td.goi_y_bat ? goiMoGiaThuyet(gt) : null, de_xuat: td.goi_y_bat ? de_xuat : null,
+    goi_mo: goiMo, de_xuat: td.goi_y_bat ? de_xuat : null,
     goi_y: { bat: td.goi_y_bat, muc: td.muc_ho_tro.muc, sau_phut: nguong, da_xin: sk.filter((x) => x.loai === 'XIN_GOI_Y').length, bat_dau: batDau, toi_da: n.goi_y.length },
   } }
+}
+
+/** Ghi một lần cho mỗi em mỗi nhiệm vụ: gợi mở theo bài đã được gửi xuống màn hình. Loại riêng, KHÔNG tính là xin gợi ý. */
+async function ghiDaGoiMo(db, maHs, ma, goiMo) {
+  await db.query(
+    `INSERT INTO nv_su_kien (ma_hs, ma_nv, loai, chi_tiet)
+     SELECT $1::text, $2::text, 'XEM_GOI_MO', $3::jsonb
+     WHERE NOT EXISTS (SELECT 1 FROM nv_su_kien WHERE ma_hs = $1 AND ma_nv = $2 AND loai = 'XEM_GOI_MO')`,
+    [maHs, ma, { ...goiMo, nguon: 'HE_THONG' }])
+}
+
+/** "Đã tự thử" do máy chủ xét trên dữ liệu đã lưu: có mốc, đã từng nộp, hoặc bản nháp có ít nhất một ô có nội dung. */
+async function daTuThu(db, maHs, ma, bai) {
+  if (bai || (await mocCuaEm(db, maHs, ma)).length) return true
+  const nhap = await nhapCuaEm(db, maHs, ma)
+  return !!nhap && [...Object.values(nhap.du_lieu), ...Object.values(nhap.anh)].some((v) => !trongGiaTri(v))
 }
 
 const CAN_KHAO_SAT = { code: 412, data: { message: 'Em hãy làm khảo sát ngắn trước khi bắt đầu nhiệm vụ.', ma: 'CAN_KHAO_SAT' } }
@@ -294,15 +323,15 @@ export async function batDauNv(db, user, ma) {
   return { code: 200, data: { ok: true } }
 }
 
-export async function xinGoiY(db, user, ma, input) {
+export async function xinGoiY(db, user, ma) {
   const n = NV_THEO_MA.get(ma)
   if (!n) return { code: 404, data: { message: 'Không có nhiệm vụ này.' } }
   if (!(await khaoSatMoiNhat(db, user.hoc_sinh_id))) return CAN_KHAO_SAT
-  if (input?.da_thu !== true) return { code: 409, data: { message: 'Em hãy tự thử một lượt trước, rồi mới mở gợi ý.', ma: 'CHUA_THU' } }
   const rows = await cacBaiNopCuaEm(db, user.hoc_sinh_id)
   const b = moiNhat(rows, ma)
   const td = await tienDoCuaEm(db, user.hoc_sinh_id)
   if (!td.goi_y_bat) return { code: 403, data: { message: 'Lớp này không dùng gợi ý của hệ thống.', ma: 'LOP_DOI_CHUNG' } }
+  if (!(await daTuThu(db, user.hoc_sinh_id, ma, b))) return { code: 409, data: { message: 'Em hãy tự thử một lượt trước, rồi mới mở gợi ý.', ma: 'CHUA_THU' } }
   const luot = await moLuotLam(db, user.hoc_sinh_id, ma, b)
   const sk = await suKienCuaNv(db, user.hoc_sinh_id, ma, luot)
   const batDau = sk.find((x) => x.loai === 'BAT_DAU')
