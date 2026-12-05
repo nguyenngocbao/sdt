@@ -29,7 +29,7 @@ function ViecLoTrinh({ m, xong }: { m: NhiemVu; xong: () => void }) {
   }
   const baiCuoi = m.bai_lam?.at(-1)
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-3.5 ring-1 ring-slate-200 sm:p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="text-sm font-bold">{m.tieu_de}</h4>
         <span className="text-[12px] text-ink-soft">{NOI_LAM_NV[m.noi_lam]} · khoảng {m.phut} phút · liên quan {m.chi_bao}</span>
@@ -38,9 +38,9 @@ function ViecLoTrinh({ m, xong }: { m: NhiemVu; xong: () => void }) {
       <p className="mt-1 text-[12px] text-ink-soft">{tenChiBao(m.chi_bao)}</p>
       {baiCuoi && <p className="mt-2 rounded-lg bg-emerald-50 p-2 text-[13px] ring-1 ring-emerald-200">Em đã làm: {baiCuoi.noi_dung}</p>}
       <label className="mt-3 block text-[12.5px] font-semibold" htmlFor={`bl-${m.nhiem_vu_id}`}>{baiCuoi ? 'Làm thêm hoặc làm lại' : 'Bài làm của em'}</label>
-      <textarea id={`bl-${m.nhiem_vu_id}`} rows={3} maxLength={4000} value={chu} onChange={(e) => setChu(e.target.value)} className="mt-1 w-full rounded-lg p-2 text-sm ring-1 ring-slate-300" />
+      <textarea id={`bl-${m.nhiem_vu_id}`} rows={4} maxLength={4000} value={chu} onChange={(e) => setChu(e.target.value)} className="mt-1 w-full rounded-lg px-3 py-2.5 text-sm ring-1 ring-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400" />
       {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
-      <div className="mt-2"><Nut bien="chinh" onClick={nop} disabled={dang || !chu.trim()}>{dang ? 'Đang gửi…' : 'Gửi bài làm'}</Nut></div>
+      <div className="mt-2"><Nut bien="chinh" className="w-full sm:w-auto" onClick={nop} disabled={dang || !chu.trim()}>{dang ? 'Đang gửi…' : 'Gửi bài làm'}</Nut></div>
     </li>
   )
 }

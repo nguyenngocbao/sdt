@@ -6,7 +6,7 @@ export function PageHead({ crumbs, title, sub, right }: { crumbs: ReactNode[]; t
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <nav aria-label="Đường dẫn" className="flex flex-wrap items-center gap-1 text-[12px] text-ink-soft">
+        <nav aria-label="Đường dẫn" className="hidden flex-wrap sm:flex items-center gap-1 text-[12px] text-ink-soft">
           <House size={13} className="text-ink-mute" />
           {crumbs.map((c, i) => (
             <span key={i} className="flex items-center gap-1">
@@ -15,7 +15,7 @@ export function PageHead({ crumbs, title, sub, right }: { crumbs: ReactNode[]; t
             </span>
           ))}
         </nav>
-        <h1 className="mt-1.5 text-[26px] font-extrabold leading-tight tracking-tight text-ink">{title}</h1>
+        <h1 className="text-[22px] sm:mt-1.5 sm:text-[26px] font-extrabold leading-tight tracking-tight text-ink">{title}</h1>
         {sub && <p className="mt-0.5 text-[13.5px] text-ink-soft">{sub}</p>}
       </div>
       {right && <div className="flex flex-wrap items-center gap-2.5">{right}</div>}

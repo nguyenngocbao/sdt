@@ -18,10 +18,15 @@ Quy trình: nhánh `sdt2/g<n>-…` → merge vào `stg` để thử → Phương
 
 Câu hỏi, rubric, câu gợi ý và ánh xạ chỉ báo là bản tạm, chưa được thẩm định sư phạm.
 
-| Cổng | Màn |
-|---|---|
-| Học sinh | Bài học · Em đang ở đâu · Hướng dẫn |
-| Giáo viên | Tiến độ lớp · Duyệt bài · Chấm · Lớp học · Hướng dẫn |
+Học sinh và giáo viên dùng hai cổng độc lập: hai trang HTML, hai bản build JS riêng, đường dẫn riêng, không liên kết sang nhau. Học sinh là cổng mặc định ở gốc tên miền, không có trang chọn cổng. Cổng học sinh thiết kế cho điện thoại trước (thanh tab ở đáy, nút đi tiếp dính đáy); xem `src/README.md`.
+
+| Cổng | Đường dẫn | Màn | Entry |
+|---|---|---|---|
+| Học sinh | `/` → `/bai-hoc` · `/tong-quan` · `/huong-dan` | Bài học · Em ở đâu · Hướng dẫn | `index.html` → `src/cong/hocSinh.tsx` |
+| Giáo viên | `/giaovien` → `/giaovien/tien-do` · `duyet-bai` · `cham` · `chot-chang` · `lop-hoc` · `huong-dan` | Tiến độ lớp · Duyệt bài · Chấm · Chốt chặng · Lớp học · Hướng dẫn | `giaovien.html` → `src/cong/giaoVien.tsx` |
+| Quản trị | `/quantri/…` | như giáo viên | dùng chung `giaovien.html` |
+
+Đường dẫn cũ chuyển hướng 301: `/hoc-sinh…`, `/dang-nhap/hoc-sinh` → `/`; `/giao-vien…`, `/dang-nhap/giao-vien` → `/giaovien`; `/quan-tri…` → `/quantri`. Phiên đăng nhập là một cookie chung cho cả tên miền: mở cổng không đúng vai trò sẽ thấy thông báo kèm nút sang đúng cổng hoặc đăng xuất. Muốn đưa cổng giáo viên sang tên miền riêng, chép khối `location ~ ^/(giaovien|quantri)` trong `nginx.conf` sang server block mới.
 
 ## Chạy bằng Docker (khuyến nghị)
 
@@ -59,9 +64,9 @@ Tài khoản mẫu **không** được tạo trừ khi đặt `TAO_TAI_KHOAN_MAU
 
 | Vai trò | Đường dẫn | Tài khoản |
 |---|---|---|
-| Học sinh | `/dang-nhap/hoc-sinh` | `duc.tran@sdt.local`, `anh.nguyen@sdt.local`, `baotran.lam@sdt.local` |
-| Giáo viên | `/dang-nhap/giao-vien` | `giaovien@sdt.local` |
-| Quản trị | `/dang-nhap/quan-tri` | `quantri@sdt.local` |
+| Học sinh | `/` | `duc.tran@sdt.local`, `anh.nguyen@sdt.local`, `baotran.lam@sdt.local` |
+| Giáo viên | `/giaovien` | `giaovien@sdt.local` |
+| Quản trị | `/quantri` | `quantri@sdt.local` |
 
 Mật khẩu mẫu không ghi ở đây; người quản trị môi trường thử cung cấp. Không bật tài khoản mẫu trên máy chủ công khai có dữ liệu thật.
 
@@ -75,7 +80,7 @@ UPDATE nguoi_dung SET dang_hoat_dong = false WHERE email LIKE '%@sdt.local';
 
 ```bash
 docker compose up -d postgres migrate api   # API + CSDL (đặt TAO_TAI_KHOAN_MAU=true trong .env)
-npm install && npm run dev                  # http://localhost:3000
+npm install && npm run dev                  # http://localhost:3000 (học sinh), /giaovien
 ```
 
 Vite chuyển tiếp `/api` sang `localhost:4000`. Kiểm tra: `npm run build`; test máy chủ xem `server/test/README.md`.
@@ -83,12 +88,14 @@ Vite chuyển tiếp `/api` sang `localhost:4000`. Kiểm tra: `npm run build`; 
 ## Cấu trúc
 
 ```
-src/screens/      CongHocSinh, ManE (chấm), ManF (lớp), ManH (hướng dẫn), ManJ (tổng quan), ManL (tiến độ), ManM (duyệt), DangNhap
-src/components/   hs/ (màn làm nhiệm vụ), nv/ (khảo sát, radar, bài nộp), hoso/ (chỉ báo, lộ trình), layout/, ui/
-src/data/         nv.ts (kiểu + API), huongDan.ts, rubric.ts (tạm), khbd.ts, catalog.ts
+src/cong/         hai entry cổng (hocSinh, giaoVien) + UngDungCong dùng chung
+src/screens/      ManI (bài học), ManJ (em ở đâu), ManH (hướng dẫn); ManL (tiến độ), ManM (duyệt), ManE (chấm), ManN (chốt chặng), ManF (lớp); DangNhap
+src/components/   hs/ (màn làm nhiệm vụ), nv/ (khảo sát, radar, bài nộp), hoso/ (chỉ báo, lộ trình), layout/ (Shell giáo viên, ShellHocSinh), ui/
+src/data/         nv.ts (kiểu + API), chot.ts, huongDan.ts, rubric.ts (tạm), khbd.ts, catalog.ts
+src/lib/          auth, store (màn ↔ URL), cong.ts (đường dẫn từng cổng), dedai.ts
 server/src/       app.mjs, nv-man.mjs (nội dung từng màn), nv.mjs (luật nhiệm vụ, gợi ý), lop-nv.mjs, khao-sat.mjs,
-                  tong-quan.mjs, danh-gia.mjs, chi-bao.mjs, lo-trinh.mjs, lop.mjs, xuat.mjs
+                  tong-quan.mjs, danh-gia.mjs, chi-bao.mjs, lo-trinh.mjs, lop.mjs, xuat.mjs, luat-chot.mjs, chot.mjs, chang.mjs
 server/db/migrations/   Flyway; chỉ thêm file mới, không sửa file đã chạy
 ```
 
-Tài liệu: `docs/g11-hoc-theo-man.md`, `server/test/README.md`. `src/README.md` và `server/src/README.md` còn mô tả bản cũ.
+Tài liệu: `docs/g11-hoc-theo-man.md`, `docs/g14-chot-chang.md`, `server/test/README.md`. `src/README.md` mô tả hai cổng và cổng học sinh mobile first; `server/src/README.md` còn mô tả bản cũ.

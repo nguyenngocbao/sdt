@@ -1,25 +1,54 @@
-# Frontend sau M0
+# Frontend
 
-Bản demo cũ được lưu ở tag `demo-v0`. M0 thay các màn demo bằng năm màn
-chờ triển khai, dùng lại `Shell`, `PageHead`, bộ UI và phong cách hiện có.
+## Hai cổng độc lập
 
-| Màn | File trong `screens/` | Vai trò |
-|---|---|---|
-| A — Việc của em | `ManA_ViecCuaEm.tsx` | Học sinh |
-| B — Bài đã nộp | `ManB_BaiDaNop.tsx` | Học sinh |
-| C — Lớp tôi | `ManC_LopToi.tsx` | Giáo viên |
-| D — Duyệt gợi ý | `ManD_DuyetGoiY.tsx` | Giáo viên |
-| E — Chấm | `ManE_Cham.tsx` | Giáo viên |
+Giao diện là hai trang HTML (Vite multi-page), mỗi trang một entry, không liên kết sang nhau:
 
-Quản trị viên mở được cả năm màn. Màn mặc định là A cho học sinh, C cho
-giáo viên và quản trị viên. `App.tsx` nạp riêng từng màn; menu trong
-`components/layout/Shell.tsx` lọc theo `MAN_HINH_THEO_VAI_TRO` ở `lib/store.tsx`.
-Mã màn chỉ hiện khi bật chế độ nghiên cứu trong menu tài khoản.
+| Trang | Entry | Phục vụ ở | Vai trò |
+|---|---|---|---|
+| `index.html` | `cong/hocSinh.tsx` | `/` và mọi đường dẫn khác | Học sinh: màn I, J, H |
+| `giaovien.html` | `cong/giaoVien.tsx` | `/giaovien/*`, `/quantri/*` | Giáo viên, quản trị: màn L, M, E, N, F, H |
 
-`lib/store.tsx` chỉ giữ vai trò, màn đang mở, chế độ nghiên cứu và toast.
-Không còn dữ liệu lớp trong RAM, dữ liệu mẫu hay thao tác hydrate/lưu toàn lớp
-trong `App.tsx`. Xác thực và các cổng đăng nhập vẫn dùng `lib/auth.tsx` và
-`screens/DangNhap.tsx`. Hai hàm API trạng thái lớp cũ trong `auth.tsx` được giữ
+Hai entry chỉ khai báo cấu hình (vai trò được dùng, danh sách màn, màn nào nạp từ file nào)
+và gọi `chayCong` trong `cong/UngDungCong.tsx`. Phần dùng chung: kiểm tra phiên, form
+đăng nhập, thông báo "đăng nhập nhầm cổng", `Shell`. Màn nạp lười nên bản build của cổng
+học sinh không chứa mã màn giáo viên và ngược lại. Trang đăng nhập không có liên kết sang cổng khác.
+
+Mỗi màn có URL riêng: `<gốc cổng>/<đoạn>` theo `DUONG_DAN_MAN` trong `lib/store.tsx`
+(ví dụ `/tong-quan`, `/giaovien/cham`). Gốc cổng ở `lib/cong.ts`; gốc của học sinh là rỗng.
+Bấm menu đẩy URL mới; Back/Forward và mở thẳng URL đều chọn đúng màn; đoạn lạ quay về
+màn đầu của cổng.
+
+Định tuyến URL → trang HTML khai báo hai nơi, phải giữ khớp: plugin `sdt-cong-rieng` trong
+`vite.config.ts` (dev/preview) và các khối `location` trong `nginx.conf` (Docker). Quản trị
+không mở màn I/J của học sinh: API của hai màn đó chỉ trả dữ liệu cho học sinh.
+
+## Cổng học sinh: mobile-first
+
+Học sinh chủ yếu dùng điện thoại, nên cổng học sinh có khung riêng `components/layout/ShellHocSinh.tsx`
+(khai báo qua `khung` trong `cong/hocSinh.tsx`; cổng giáo viên vẫn dùng `Shell` có thanh bên).
+Class viết cho điện thoại trước, rồi mở rộng bằng `sm:`/`md:`.
+
+- Dưới `md` (768px): thanh đầu gọn (chủ đề, lớp, giới thiệu nhanh, tài khoản) và thanh tab cố
+  định ở đáy (Bài học · Em ở đâu · Hướng dẫn, cao 64px, chừa `safe-area-inset-bottom`).
+  Từ `md`: tab lên thanh đầu, nội dung một cột rộng tối đa 768px.
+- Biến CSS `--chan-duoi` là chiều cao thanh tab đáy (0 khi không có). Thanh dính đáy của khảo sát
+  và form nhiệm vụ, cùng toast, đặt `bottom` theo biến này nên không bị thanh tab che.
+- Vùng chạm tối thiểu 44px (`Nut` thường có `min-h-11` dưới `sm`). Ô nhập dùng chữ 16px trên
+  điện thoại (`index.css`) để iOS không tự phóng to.
+- Khảo sát: 7 mức chia đều một hàng, chú thích hai đầu thang dưới mỗi câu, thanh "x/18 câu" + nút gửi
+  dính đáy. Màn Bài học (`screens/ManI_BaiHoc.tsx`): thẻ "Việc tiếp theo" có nút rộng cả màn, 4 chặng
+  dạng thẻ gập, mỗi nhiệm vụ một dòng chạm được cả dòng. Làm nhiệm vụ (`components/hs/Wizard.tsx`):
+  nút Quay lại / đi tiếp dính đáy, hộp "Em cần một gợi ý không?" nằm ngang màn ngay trên thanh tab;
+  ô nhập (`components/hs/O.tsx`) có lựa chọn và nút xoá ≥ 44px. Chạm lại tab đang mở thì màn nạp lại
+  (store tăng `lan`), nên đang làm nhiệm vụ chạm "Bài học" là về danh sách. Hộp giới thiệu và bảng tài
+  khoản mở dạng bottom sheet. Biểu đồ mạng nhện chỉ ghi mã + % trên hình, tên hợp phần ở chú giải dưới.
+- Trang đăng nhập (dùng chung hai cổng): dưới `lg` là dải thương hiệu ngắn và form ngay trong màn hình
+  đầu; từ `lg` là bố cục hai cột.
+
+`lib/store.tsx` chỉ giữ màn đang mở (đồng bộ với URL), chế độ nghiên cứu và toast; gốc cổng và danh sách màn truyền vào `AppProvider`.
+Không còn dữ liệu lớp trong RAM hay thao tác hydrate/lưu toàn lớp. Xác thực dùng
+`lib/auth.tsx` và `screens/DangNhap.tsx`. Hai hàm API trạng thái lớp cũ trong `auth.tsx` được giữ
 nguyên nhưng ứng dụng M0 không gọi chúng. M1 triển khai fetch theo tài nguyên;
 M0 chưa nộp phiếu, duyệt gợi ý, chấm hoặc lưu dữ liệu. Tìm kiếm đang tắt.
 

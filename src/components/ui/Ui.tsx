@@ -112,7 +112,7 @@ export function Nut({ children, onClick, bien = 'phu', nho, className = '', ...r
   }
   return (
     <button onClick={onClick} {...rest}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[10px] font-semibold transition disabled:cursor-not-allowed ${mau[bien]} ${nho ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2 text-[13px]'} ${className}`}>
+      className={`inline-flex items-center justify-center gap-1.5 rounded-[10px] font-semibold transition disabled:cursor-not-allowed ${mau[bien]} ${nho ? 'px-2.5 py-1.5 text-xs' : 'min-h-11 px-4 py-2 text-[14px] sm:min-h-0 sm:text-[13px]'} ${className}`}>
       {children}
     </button>
   )
@@ -224,7 +224,7 @@ export function Toast() {
   }, [s.toast])
   if (!hien) return null
   return (
-    <div role="status" className="rise fixed bottom-5 left-1/2 z-[80] flex max-w-md -translate-x-1/2 items-start gap-3 rounded-xl bg-nav-900 px-4 py-3 text-[13px] leading-relaxed text-white shadow-2xl ring-1 ring-white/10">
+    <div role="status" style={{ bottom: 'calc(var(--chan-duoi, 0px) + 1rem)' }} className="rise fixed left-1/2 z-[80] flex w-[calc(100%-24px)] max-w-md -translate-x-1/2 items-start sm:w-auto gap-3 rounded-xl bg-nav-900 px-4 py-3 text-[13px] leading-relaxed text-white shadow-2xl ring-1 ring-white/10">
       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px]">✓</span>
       <span>{hien.noi_dung}</span>
       <button onClick={() => setHien(null)} aria-label="Đóng" className="ml-1 rounded p-0.5 text-white/60 hover:text-white"><X size={14} /></button>

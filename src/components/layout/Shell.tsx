@@ -3,11 +3,11 @@ import {
   Bell, CheckCheck, ChevronDown, Table2, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, Route, School, Search, X, type LucideIcon,
 } from 'lucide-react'
-import { useApp, MAN_HINH_THEO_VAI_TRO, type ManHinh } from '../../lib/store'
+import { useApp, type ManHinh } from '../../lib/store'
+import { TEN_VAI_TRO } from '../../lib/cong'
 import { LogoMark } from '../art/Art'
 import { TEN_DE_TAI, CHU_DE_TRIEN_KHAI, Y_COT_LOI } from '../../lib/dedai'
 import { Avatar, Chip, Toast } from '../ui/Ui'
-import type { VaiTro } from '../../types'
 import { useAuth } from '../../lib/auth'
 import { GioiThieu } from './GioiThieu'
 
@@ -22,8 +22,6 @@ const NAV: MucNav[] = [
   { nhan: 'Hướng dẫn', icon: HelpCircle, man: 'H' },
 ]
 
-const TEN_VAI_TRO: Record<VaiTro, string> = { HOC_SINH: 'Học sinh', GIAO_VIEN: 'Giáo viên', QUAN_TRI: 'Quản trị viên' }
-
 function useDong(ref: React.RefObject<HTMLElement | null>, mo: boolean, dong: () => void) {
   useEffect(() => {
     if (!mo) return
@@ -36,8 +34,8 @@ function useDong(ref: React.RefObject<HTMLElement | null>, mo: boolean, dong: ()
 
 /* ── Thanh bên ──────────────────────────────────────────────────────────────── */
 function ThanhBen({ thuGon, doiThuGon, dongNgacNhien }: { thuGon: boolean; doiThuGon: () => void; dongNgacNhien?: () => void }) {
-  const { s, d } = useApp()
-  const ds = NAV.filter((m) => MAN_HINH_THEO_VAI_TRO[s.vai_tro].includes(m.man))
+  const { s, d, ds_man } = useApp()
+  const ds = ds_man.map((man) => NAV.find((m) => m.man === man)!)
   const hoatDong = (m: MucNav) => m.man === s.man_hinh
 
   return (
@@ -92,13 +90,14 @@ function ThanhBen({ thuGon, doiThuGon, dongNgacNhien }: { thuGon: boolean; doiTh
 }
 
 /* ── Hồ sơ phiên làm việc ─────────────────────────────────────────────────── */
-function BangTaiKhoan({ dong }: { dong: () => void }) {
-  const { s, d } = useApp()
+/** Thông tin tài khoản, chế độ nghiên cứu, đăng xuất — dùng chung cho khung giáo viên và học sinh. */
+export function BangTaiKhoan({ dong }: { dong: () => void }) {
+  const { s, d, goc } = useApp()
   const { user, dang_xuat } = useAuth()
   if (!user) return null
-  const duongDan = user.vai_tro === 'HOC_SINH' ? '/dang-nhap/hoc-sinh' : user.vai_tro === 'QUAN_TRI' ? '/dang-nhap/quan-tri' : '/dang-nhap/giao-vien'
+  const duongDan = goc || '/'
   return (
-    <div className="w-[320px] rounded-2xl border border-line bg-white p-4 shadow-2xl">
+    <div className="w-[min(320px,calc(100vw-24px))] rounded-2xl border border-line bg-white p-4 shadow-2xl">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-ink">Tài khoản đăng nhập</h3>
         <button onClick={dong} aria-label="Đóng" className="rounded p-1 text-ink-mute hover:bg-slate-100"><X size={15} /></button>
@@ -120,7 +119,6 @@ function BangTaiKhoan({ dong }: { dong: () => void }) {
 
 /* ── Đầu trang ──────────────────────────────────────────────────────────────── */
 function DauTrang({ moThanhBen, moHuongDan }: { moThanhBen: () => void; moHuongDan: () => void }) {
-  const { s } = useApp()
   const { user, lop_dang_chon, doi_lop } = useAuth()
   const [moDemo, setMoDemo] = useState(false)
   const [moChuong, setMoChuong] = useState(false)
@@ -131,7 +129,7 @@ function DauTrang({ moThanhBen, moHuongDan }: { moThanhBen: () => void; moHuongD
 
   const laHS = user?.vai_tro === 'HOC_SINH'
   const ten = user?.ho_ten ?? ''
-  const phu = laHS ? `Học sinh – Lớp ${user?.lop_id ?? ''}` : TEN_VAI_TRO[user?.vai_tro ?? s.vai_tro]
+  const phu = laHS ? `Học sinh – Lớp ${user?.lop_id ?? ''}` : (user ? TEN_VAI_TRO[user.vai_tro] : '')
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">

@@ -18,13 +18,13 @@ export function ManJ_TongQuan() {
     <>
       <PageHead crumbs={['Em', 'Tổng quan']} title="Em đang ở đâu?" sub="Bức tranh học của em qua 12 nhiệm vụ (NV11 nộp thành 2 phần)" />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Bản đồ học tập" sub="4 hợp phần của bài thiết kế"><div className="grid place-items-center"><Radar truc={t.truc} /></div>
+        <Card title="Bản đồ học tập" sub="4 hợp phần của bài thiết kế"><Radar truc={t.truc} />
           <table className="mt-3 w-full text-[12.5px]"><thead><tr className="border-b border-line text-left text-ink-soft"><th className="py-1">Hợp phần</th><th>Đã nộp</th><th>Có gợi ý</th><th>Cô chấm</th></tr></thead>
             <tbody>{t.truc.map((x) => <tr key={x.ma} className="border-b border-line/60"><td className="py-1 pr-2">{x.ten}</td><td>{Math.round(x.tien_do * 100)}%</td><td>{x.ti_le_ai === null ? '—' : `${x.ti_le_ai}%`}</td><td>{x.muc_gv === null ? '—' : `${x.muc_gv}/4`}</td></tr>)}</tbody></table></Card>
         <Card title="Em đã học thế nào" sub="Tự làm và có gợi ý đều là cách học, không hơn kém nhau">
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-5">
             <Donut parts={[{ v: t.ho_tro.tu_lam, mau: '#1f7a4d' }, { v: t.ho_tro.co_ho_tro, mau: '#7a5bd0' }, { v: Math.max(0, t.tien_do.tong - t.tien_do.da_nop), mau: '#e2eaf0' }]} giua={`${t.tien_do.da_nop}/${t.tien_do.tong}`} phu="phần đã nộp" />
-            <ul className="space-y-2 text-[13px] text-ink">
+            <ul className="w-full space-y-2 text-[13.5px] text-ink sm:w-auto sm:flex-1 sm:text-[13px]">
               <li><i className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-brand-600" />Tự làm: <b>{t.ho_tro.tu_lam}</b> nhiệm vụ</li>
               <li><i className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[#7a5bd0]" />Có gợi ý: <b>{t.ho_tro.co_ho_tro}</b> nhiệm vụ ({t.ho_tro.ti_le_ho_tro}% trong số đã nộp)</li>
               <li className="text-ink-soft">Gợi ý với em: {TEN_MUC_HO_TRO[t.muc_ho_tro.muc].toLowerCase()}. {t.muc_ho_tro.ly_do.join(' ')}</li>

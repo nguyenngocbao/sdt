@@ -45,6 +45,11 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4 { letter-spacing: -0.01em; }
+  /* Điện thoại: chữ ô nhập ≥ 16px để iOS không tự phóng to khi chạm vào ô; bỏ nháy xám khi chạm. */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px !important; }
+  }
+  button, a, label { -webkit-tap-highlight-color: transparent; }
   ::selection { background: var(--color-brand-100); }
   input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
     outline: 2px solid var(--color-brand-500);
