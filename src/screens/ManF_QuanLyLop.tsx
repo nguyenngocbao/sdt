@@ -98,7 +98,7 @@ export function ManF_QuanLyLop() {
   const dsDan = docDanhSach(dan)
 
   return (
-    <>
+    <div className="sdt-classes-page">
       <PageHead crumbs={['Lớp học', 'Quản lý lớp']} title={<><MaMan ma="F" />Quản lý lớp và học sinh</>} sub="Tạo lớp, thêm học sinh, cấp lại mật khẩu"
         right={<Nut bien="chinh" onClick={() => setMoForm((v) => !v)}><Plus size={15} />Tạo lớp mới</Nut>} />
       {loi && <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">{loi}</p>}
@@ -147,9 +147,9 @@ export function ManF_QuanLyLop() {
                 <option value="DOI_CHUNG">Đối chứng (chỉ thu bài, không gợi ý)</option>
               </select>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
-              {([['bai-nop', 'Bài nộp NV'], ['su-kien', 'Sự kiện học (bắt đầu, gợi ý)'], ['duyet', 'Duyệt của thầy cô'], ['khao-sat', 'Khảo sát đầu vào'], ['danh-gia', 'Đánh giá M1–M4'], ['tong-hop', 'Tổng hợp tự làm / có hỗ trợ']] as const).map(([b, nhan]) => (
-                <a key={b} className="rounded-lg px-3 py-1.5 font-semibold ring-1 ring-slate-300 hover:bg-slate-50" href={`/api/gv/xuat?bang=${b}&lop=${encodeURIComponent(chon)}`} download>Tải {nhan} (CSV)</a>
+            <div className="sdt-download-grid">
+              {([['bai-nop', 'Bài nộp NV'], ['su-kien', 'Sự kiện học (bắt đầu, gợi ý)'], ['duyet', 'Duyệt của thầy cô'], ['khao-sat', 'Khảo sát đầu vào'], ['danh-gia', 'Đánh giá M1–M4'], ['tong-hop', 'Tổng hợp tự làm / có hỗ trợ'], ['diem-chang', 'Điểm theo chặng'], ['quyet-dinh-nhanh', 'Quyết định nhánh (gợi ý và của thầy cô)'], ['nhan-gia-thuyet', 'Nhãn giả thuyết NV01']] as const).map(([b, nhan]) => (
+                <a key={b} className="sdt-download" href={`/api/gv/xuat?bang=${b}&lop=${encodeURIComponent(chon)}`} download><Download size={18} aria-hidden="true" /><span>{nhan}<small>Tải dữ liệu CSV</small></span></a>
               ))}
             </div>
             <p className="mt-2 text-[12px] text-ink-soft">Tệp chỉ có mã nghiên cứu của học sinh, không có họ tên hay email.</p>
@@ -229,6 +229,6 @@ export function ManF_QuanLyLop() {
           <KhoiLuuY>Khoá tài khoản chỉ chặn đăng nhập; bài đã nộp của em vẫn được giữ nguyên.</KhoiLuuY>
         </div>
       )}
-    </>
+    </div>
   )
 }

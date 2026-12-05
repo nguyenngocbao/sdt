@@ -1,0 +1,186 @@
+/* Hệ giao diện dùng chung: nền giấy sáng, xanh lá chủ đạo, tím cho hỗ trợ. */
+:root {
+  --sdt-paper: #faf9f6;
+  --sdt-surface: #ffffff;
+  --sdt-green: #176c3e;
+  --sdt-green-dark: #0f4e2d;
+  --sdt-green-soft: #edf6e7;
+  --sdt-purple: #6732a5;
+  --sdt-purple-soft: #f3edfb;
+  --sdt-border: #e2e8dd;
+  --sdt-text: #153b2b;
+  --sdt-secondary: #57685d;
+  --sdt-shadow: 0 2px 5px #183b2210, 0 12px 34px #183b2206;
+}
+.sdt-app { background: radial-gradient(ellipse at 0 0, #ecf3e7, transparent 36rem), radial-gradient(ellipse at 100% 40rem, #f4eff7, transparent 40rem), var(--sdt-paper); color: var(--sdt-text); }
+.sdt-app :where(button,a,input,textarea,select,summary):focus-visible, .sdt-login :where(button,input):focus-visible { outline: 2px solid #3c9456; outline-offset: 3px; }
+.sdt-app button:not(:disabled), .sdt-app summary, .sdt-login button:not(:disabled) { cursor: pointer; }
+.sdt-app .card { background: var(--sdt-surface); border: 1px solid var(--sdt-border); border-radius: 20px; box-shadow: var(--sdt-shadow); }
+.sdt-card-heading > div:first-child { min-width: 0; flex: 1 1 240px; }
+.sdt-card-heading > div:first-child > div { min-width: 0; }
+.sdt-card-heading h2 { text-wrap: pretty; }
+.sdt-card-heading > div:first-child > span { background: var(--sdt-green-soft); border-radius: 12px; width: 40px; height: 40px; color: var(--sdt-green); }
+.sdt-card-heading p { line-height: 1.65; margin-top: 5px; }
+.sdt-app .sdt-card > .sdt-card-heading { padding: 20px 20px 10px; }
+.sdt-app .sdt-card > .sdt-card-heading h2 { font-size: 17px; }
+.sdt-app .sdt-card-body { padding: 12px 20px 22px; }
+.sdt-app .sdt-button { min-height: 44px; padding: 9px 17px; font-size: 13px; line-height: 1.45; box-shadow: none; }
+.sdt-app .sdt-button[data-variant='chinh'], .sdt-app .sdt-button[data-variant='duyet'] { background: linear-gradient(165deg,#2e9948,#105e34); box-shadow: inset 0 1px 0 #ffffff38, 0 3px 7px #176c3e18; }
+.sdt-app .sdt-button[data-variant='chinh']:hover, .sdt-app .sdt-button[data-variant='duyet']:hover { filter: brightness(1.06); }
+.sdt-app .sdt-button[data-variant='chinh']:disabled, .sdt-app .sdt-button[data-variant='duyet']:disabled { background: #e3e8e0; color: #677462; box-shadow: none; }
+.sdt-app .sdt-button[data-variant='phu'] { box-shadow: inset 0 0 0 1px #cfdaca, 0 1px 2px #173a2210; background: #fff; color: var(--sdt-text); }
+.sdt-app .sdt-button[data-variant='phu']:hover { background: #f1f7eb; }
+.sdt-app .sdt-button:disabled { cursor: not-allowed; }
+.sdt-app :where(.field, textarea, select, input[type='email'], input[type='text'], input[type='password'], input[type='number']) { border-radius: 11px; border-color: #cfd9c8; background-color: #fffefa; color: var(--sdt-text); font-size: 14px; line-height: 1.6; min-height: 44px; }
+.sdt-app :where(.field, textarea, select, input[type='email'], input[type='text'], input[type='password'], input[type='number']):disabled { background: #f3f5f0; color: #60715f; }
+.sdt-app :where(input[type='radio'],input[type='checkbox']) { accent-color: var(--sdt-green); }
+.sdt-app textarea { padding: 13px 15px; }
+.sdt-app .sdt-empty { background: linear-gradient(120deg,#fcfdf9,#f8f8f4); color: var(--sdt-secondary); }
+.sdt-app .sdt-page-heading { padding-bottom: 22px; border-bottom: 1px solid var(--sdt-border); }
+.sdt-page-heading h1 { letter-spacing: -.9px; line-height: 1.25; }
+.sdt-page-heading nav { color: #6c7e6a; }
+.sdt-eyebrow { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 1.2px; color: var(--sdt-green); }
+/* Cổng giáo viên: cùng màu và chất liệu, mật độ phù hợp bảng dữ liệu. */
+.sdt-sidebar { background: #fffefa; color: var(--sdt-text); border-right: 1px solid var(--sdt-border); }
+.sdt-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 27px 23px 30px; }
+.sdt-sidebar-brand > svg { color: var(--sdt-green); fill: #d9ecd1; flex-shrink: 0; }
+.sdt-sidebar-wordmark { font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; }
+.sdt-sidebar-wordmark > span { font-weight: 500; }
+.sdt-sidebar-brand p { margin-top: 7px; font-size: 10px; color: var(--sdt-secondary); }
+.sdt-sidebar-brand.is-collapsed { justify-content: center; padding: 29px 0; }
+.sdt-sidebar nav { padding-top: 5px; }
+.sdt-sidebar .sdt-nav-button { min-height: 48px; margin-bottom: 6px; padding-top: 13px; padding-bottom: 13px; font-size: 14px; }
+.sdt-nav-selected { background: linear-gradient(160deg,#2c9346,#146234); color: #fff; box-shadow: 0 4px 10px #1867321a, inset 0 1px 0 #ffffff30; }
+.sdt-nav-idle { color: #576b58; }
+.sdt-nav-idle:hover { background: #eff5e9; color: var(--sdt-green-dark); }
+.sdt-sidebar-note { background: linear-gradient(145deg,#edf6e5,#f8faf4); border-radius: 17px; padding: 18px 15px; margin-bottom: 20px; }
+.sdt-sidebar-note > svg { color: #4c8b4c; margin-bottom: 12px; }
+.sdt-sidebar-note strong { display: block; font-size: 12px; color: var(--sdt-green-dark); }
+.sdt-sidebar-note p { font-size: 11px; line-height: 1.7; margin-top: 7px; color: var(--sdt-secondary); }
+.sdt-teacher-header { box-shadow: 0 2px 12px #183b2206; }
+.sdt-teacher-header > div { min-height: 80px; }
+.sdt-teacher-main { min-width: 0; }
+.sdt-teacher-main :where(.sdt-progress-page,.sdt-review-page,.sdt-grading-page,.sdt-checkpoint-page,.sdt-classes-page) { min-width: 0; }
+.sdt-teacher-main .overflow-x-auto { border-radius: 18px; overscroll-behavior-x: contain; }
+.sdt-app table { border-collapse: separate; border-spacing: 0; }
+.sdt-app table thead { background: #f3f7ee; }
+.sdt-app table th { color: #526b4e; font-size: 11px; font-weight: 700; padding-top: 15px; padding-bottom: 15px; letter-spacing: .15px; border-bottom: 1px solid var(--sdt-border); }
+.sdt-app table tbody > tr > td { border-bottom: 1px solid #edf0e8; padding-top: 13px; padding-bottom: 13px; }
+.sdt-app table tbody > tr:last-child > td { border-bottom: 0; }
+.sdt-teacher-main table tbody > tr:hover { background: #f8fbf4; }
+.sdt-progress-page > .sdt-card table th:first-child, .sdt-progress-page > .sdt-card table td:first-child { position: sticky; left: 0; z-index: 1; background: #fffefa; min-width: 150px; box-shadow: 1px 0 0 var(--sdt-border); }
+.sdt-progress-page > .sdt-card table th:first-child { background: #f3f7ee; }
+.sdt-grading-page nav[aria-label='Học sinh'] { align-self: start; border: 1px solid var(--sdt-border); border-radius: 18px; background: #fff; padding: 10px; }
+.sdt-grading-page nav[aria-label='Học sinh'] button { min-height: 46px; border-radius: 12px; box-shadow: none; padding: 12px; }
+.sdt-grading-page nav[aria-label='Học sinh'] button[aria-current='true'] { background: var(--sdt-green-soft); color: var(--sdt-green-dark); box-shadow: inset 3px 0 var(--sdt-green); }
+.sdt-app [role='tablist'] { border-bottom: 0; gap: 7px; padding: 5px 0 9px; }
+.sdt-app [role='tablist'] > [role='tab'] { border: 1px solid var(--sdt-border); background: #fff; min-height: 44px; border-radius: 999px; margin: 0; color: #61715d; }
+.sdt-app [role='tablist'] > [aria-selected='true'] { background: var(--sdt-green); color: #fff; border-color: var(--sdt-green); }
+.sdt-checkpoint-page .sdt-card, .sdt-progress-page > .sdt-card { overflow: hidden; }
+/* Tổng quan, khảo sát và hướng dẫn. */
+.sdt-profile-intro { margin-bottom: 25px; }
+.sdt-profile-intro .sdt-page-heading { border-bottom: 0; margin-bottom: 15px; padding-bottom: 0; }
+.sdt-profile-stats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.sdt-profile-stats > div { display: flex; align-items: center; gap: 15px; padding: 18px 22px; border-radius: 17px; background: #edf5e7; border: 1px solid #e0e9d9; }
+.sdt-profile-stats > div > svg { color: var(--sdt-green); flex-shrink: 0; }
+.sdt-profile-stats > div:last-child { background: var(--sdt-purple-soft); border-color: #e7dbf3; }
+.sdt-profile-stats > div:last-child > svg { color: var(--sdt-purple); }
+.sdt-profile-stats span { font-size: 13px; color: var(--sdt-secondary); }
+.sdt-profile-stats strong { font-size: 25px; line-height: 1; font-weight: 800; color: var(--sdt-text); margin-right: 5px; }
+.sdt-feature-intro { background: linear-gradient(130deg,#eaf3e2,#f7faf2); border: 1px solid #dfe8d7; border-radius: 22px; padding: 25px; margin-bottom: 22px; }
+.sdt-feature-symbol { display: inline-flex; padding: 12px; border-radius: 14px; background: #fffefa; color: var(--sdt-green); margin-bottom: 18px; }
+.sdt-feature-intro h1 { font-size: 27px; font-weight: 800; letter-spacing: -.8px; line-height: 1.3; margin-top: 8px; }
+.sdt-feature-intro > p:last-child { margin-top: 10px; font-size: 13px; color: var(--sdt-secondary); }
+.sdt-survey-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; color: var(--sdt-green); font-size: 12px; font-weight: 650; }
+.sdt-survey-progress > div { height: 6px; flex: 1 1 120px; border-radius: 999px; background: #e4ebdd; overflow: hidden; }
+.sdt-survey-progress i { display: block; height: 100%; border-radius: inherit; background: #3f9250; transition: width .2s; }
+.sdt-survey-questions > li { padding: 22px 0; border-bottom: 1px solid var(--sdt-border); }
+.sdt-survey-questions > li:first-child { padding-top: 6px; }
+.sdt-survey-questions > li:last-child { border-bottom: 0; }
+.sdt-survey-questions legend { margin-bottom: 14px; font-size: 15px; line-height: 1.6; }
+.sdt-survey-questions label { border-radius: 10px; }
+.sdt-guide-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; align-items: start; }
+.sdt-step-list { display: grid; gap: 22px; }
+.sdt-step-list > li { display: flex; align-items: flex-start; gap: 14px; }
+.sdt-step-list > li > span { flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--sdt-green-soft); color: var(--sdt-green); font-size: 13px; font-weight: 750; }
+.sdt-step-list h3 { font-size: 14px; font-weight: 700; }
+.sdt-step-list p { font-size: 13px; margin-top: 4px; line-height: 1.8; color: var(--sdt-secondary); }
+.sdt-onboarding { border: 1px solid var(--sdt-border); color: var(--sdt-text); }
+.sdt-onboarding h2 { font-size: 22px; letter-spacing: -.5px; }
+.sdt-onboarding h3 { color: var(--sdt-green-dark); }
+.sdt-onboarding .sdt-button { min-height: 44px; border-radius: 999px; }
+/* Đăng nhập: cùng phong cách giữa các vai trò. */
+.sdt-login { min-height: 100dvh; padding: 18px; display: grid; place-items: center; background: radial-gradient(ellipse at 10% 0,#e8f2df,transparent 55%), radial-gradient(ellipse at 100% 100%,#eee5f6,transparent 40%),var(--sdt-paper); color: var(--sdt-text); }
+.sdt-login-layout { width: 100%; max-width: 1180px; background: #fffefa; border: 1px solid var(--sdt-border); border-radius: 26px; overflow: hidden; box-shadow: 0 16px 70px #21412a0e; }
+.sdt-login-story { padding: 25px 25px 0; background: linear-gradient(145deg,#f1f7e8,#e9f2e0); }
+.sdt-brand { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+.sdt-brand > svg { width: 32px; height: 36px; color: var(--sdt-green); fill: #dceccc; }
+.sdt-login-message { padding: 27px 0 22px; }
+.sdt-login-message h1 { margin-top: 10px; font-size: 29px; font-weight: 800; line-height: 1.25; letter-spacing: -.8px; }
+.sdt-login-message > p:last-child { font-size: 13px; line-height: 1.7; color: var(--sdt-secondary); max-width: 350px; margin-top: 13px; }
+.sdt-login-photo { display: none; position: relative; overflow: hidden; border-radius: 20px; }
+.sdt-login-photo img { width: 100%; height: 300px; object-fit: cover; }
+.sdt-login-photo > span { position: absolute; left: 20px; bottom: 18px; background: #fffef6ef; border-radius: 999px; padding: 8px 14px; color: var(--sdt-green-dark); font-size: 12px; font-weight: 650; }
+.sdt-login-caption { display: none; font-size: 11px; color: #65805b; padding: 22px 0; }
+.sdt-login-form { padding: 30px 25px; }
+.sdt-login-form-inner { width: 100%; max-width: 365px; margin: auto; }
+.sdt-role-icon { display: inline-grid; place-items: center; padding: 14px; color: var(--sdt-green); background: var(--sdt-green-soft); border-radius: 17px; margin-bottom: 22px; }
+.sdt-login-form h2 { font-size: 30px; font-weight: 800; letter-spacing: -.8px; margin-top: 7px; line-height: 1.3; }
+.sdt-login-description { font-size: 14px; color: var(--sdt-secondary); line-height: 1.8; margin-top: 12px; }
+.sdt-form-label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 9px; }
+.sdt-login .field { min-height: 52px; padding: 13px 15px; font-size: 15px; border-radius: 12px; border-color: #cfd9c8; color: var(--sdt-text); background: #fffefa; }
+.sdt-login-submit { display: flex; justify-content: center; align-items: center; gap: 14px; min-height: 52px; padding: 13px 20px; width: 100%; border-radius: 999px; color: #fff; background: linear-gradient(165deg,#2f9846,#105f33); box-shadow: inset 0 1px 0 #ffffff40,0 4px 9px #176c3e18; font-size: 15px; font-weight: 700; }
+.sdt-login-submit:disabled { opacity: .65; cursor: wait; }
+.sdt-login-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 24px; font-size: 11px; line-height: 1.8; color: var(--sdt-secondary); }
+.sdt-login-note svg { flex-shrink: 0; margin-top: 2px; color: #6b8d60; }
+@media (min-width: 640px) {
+  .sdt-profile-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .sdt-profile-stats > div { padding: 20px 17px; align-items: flex-start; }
+  .sdt-profile-stats span { display: flex; flex-direction: column; gap: 8px; }
+  .sdt-profile-stats strong { font-size: 30px; }
+  .sdt-feature-intro { padding: 30px 34px; }
+  .sdt-feature-intro h1 { font-size: 32px; }
+  .sdt-login { padding: 32px; }
+}
+@media (min-width: 900px) {
+  .sdt-guide-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .sdt-guide-steps { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (min-width: 1024px) {
+  .sdt-login-layout { display: grid; grid-template-columns: 1.08fr 1fr; }
+  .sdt-login-story { padding: 35px 38px 0; }
+  .sdt-login-message { padding: 45px 0 30px; }
+  .sdt-login-message h1 { font-size: 38px; }
+  .sdt-login-photo, .sdt-login-caption { display: block; }
+  .sdt-login-form { display: flex; align-items: center; padding: 52px; }
+}
+@media (max-width: 639px) {
+  .sdt-app .sdt-card-heading { padding: 18px 16px 8px; }
+  .sdt-app .sdt-card-body { padding: 10px 16px 20px; }
+  .sdt-teacher-header > div { gap: 7px; min-height: 68px; padding: 10px 12px; }
+  .sdt-teacher-header select { max-width: 95px; padding: 6px; }
+  .sdt-teacher-header .sdt-eyebrow { letter-spacing: .5px; }
+  .sdt-app .sdt-page-heading { padding-bottom: 18px; }
+  .sdt-app .sdt-page-heading > div:last-child:not(:first-child) { width: 100%; }
+  .sdt-app .sdt-card-heading > div:first-child { flex-basis: 100%; }
+  .sdt-app .sdt-card-heading h2 { font-size: 16px; }
+  .sdt-login .sdt-role-icon { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sdt-survey-progress i { transition: none; } }
+
+.sdt-download-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 20px; }
+.sdt-download { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--sdt-border); border-radius: 13px; background: #f8faf4; color: var(--sdt-green-dark); font-size: 13px; font-weight: 600; transition: background .15s; }
+.sdt-download:hover { background: #edf5e7; border-color: #bad2ad; }
+.sdt-download > svg { flex-shrink: 0; color: var(--sdt-green); }
+.sdt-download small { display: block; font-size: 11px; font-weight: 400; color: var(--sdt-secondary); margin-top: 4px; }
+.sdt-app .sdt-support-card { border-top: 4px solid #c8abe9; background: linear-gradient(130deg,#fff,#fcfaff); }
+.sdt-app .sdt-support-card > header h2 { color: var(--sdt-purple); }
+@media(min-width:640px) { .sdt-download-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(min-width:1280px) { .sdt-download-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+
+.sdt-app .sdt-card[data-tone='sand'] { background: var(--color-sand); }
+.sdt-app .sdt-card[data-tone='mint'] { background: var(--color-mint); }
+.sdt-app .sdt-card[data-tone='sky'] { background: var(--color-sky); }
+.sdt-app .sdt-card[data-tone='lavender'] { background: var(--color-lavender); }
+.sdt-app .sdt-card[data-tone='peach'] { background: var(--color-peach); }
+.sdt-app .sdt-card[data-tone='rose'] { background: var(--color-rose); }

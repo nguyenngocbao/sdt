@@ -1,0 +1,57 @@
+# AGENTS.md
+
+SDT là hệ thống học tập thích ứng cho dạy học STEM lớp 10 (React + Vite ở `src/`, API Node ở `server/src/`, PostgreSQL qua Flyway). Đọc [docs/README.md](docs/README.md) để có bức tranh chung và thuật ngữ.
+
+## Lệnh
+
+Nguồn của lệnh là `scripts` trong [package.json](package.json); cách dựng môi trường ở [docs/development.md](docs/development.md).
+
+- Chạy toàn bộ bằng Docker: `TAO_TAI_KHOAN_MAU=true docker compose up -d --build`
+- Giao diện dev: `npm run dev`
+- Cài phụ thuộc cho test có CSDL (một lần): `npm run setup:test`
+- Chạy trước khi báo xong: `npm run check` (typecheck, build, test luật thuần). Sửa `server/` thì chạy thêm `npm run test:db`.
+
+## Đọc gì trước khi sửa
+
+| Khi sửa | Đọc trước (chức năng) | Module |
+|---|---|---|
+| `src/cong/`, `src/lib/store.tsx`, `src/lib/cong.ts`, `vite.config.ts`, `nginx.conf`, khung giao diện | [Đăng nhập và hai cổng](docs/features/chung/dang-nhap/README.md) | [web](docs/modules/web/README.md) |
+| `server/src/khao-sat.mjs`, `src/components/nv/KhaoSat.tsx` | [Khảo sát](docs/features/hoc-sinh/khao-sat/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/nv*.mjs`, `lop-nv.mjs`, `src/components/hs/`, `src/screens/ManI_BaiHoc.tsx` | [Bài học](docs/features/hoc-sinh/bai-hoc/README.md), [Gợi ý](docs/features/hoc-sinh/bai-hoc/goi-y.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/tong-quan.mjs`, `src/screens/ManJ_TongQuan.tsx`, `src/components/hoso/LoTrinhCaNhan.tsx`, `Radar.tsx` | [Em ở đâu](docs/features/hoc-sinh/em-o-dau/README.md) | |
+| `server/src/mo-bai.mjs`, `src/screens/ManL_TienDoLop.tsx`, `src/components/nv/MoBai.tsx` | [Tiến độ lớp](docs/features/giao-vien/tien-do-lop/README.md), [Bài học](docs/features/hoc-sinh/bai-hoc/README.md#khái-niệm-chính) | [API](docs/modules/api/README.md) |
+| `src/screens/ManM_DuyetBai.tsx`, `CongBoNv03.tsx` | [Duyệt bài](docs/features/giao-vien/duyet-bai/README.md) | |
+| `server/src/danh-gia.mjs`, `chi-bao.mjs`, `lo-trinh.mjs`, `nhiem-vu.mjs`, `src/screens/ManE_Cham.tsx`, `LoTrinhGv.tsx` | [Chấm](docs/features/giao-vien/cham/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/luat-chot.mjs`, `chot.mjs`, `chang.mjs`, `src/screens/ManN_ChotChang.tsx` | [Chốt chặng](docs/features/giao-vien/chot-chang/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/lop.mjs`, `xuat.mjs`, `src/screens/ManF_QuanLyLop.tsx` | [Lớp học](docs/features/giao-vien/lop-hoc/README.md), [Quản trị](docs/features/quan-tri/README.md) | |
+| `src/data/huongDan.ts`, `GioiThieu.tsx`, `ManH_HuongDan.tsx` | [Hướng dẫn](docs/features/chung/huong-dan/README.md) | |
+| Route trong `server/src/app.mjs` | | [API](docs/modules/api/README.md), [bảng route](docs/modules/api/api.md) |
+| `server/db/migrations/` | | [CSDL](docs/modules/csdl/README.md), [bảng dữ liệu](docs/modules/csdl/du-lieu.md) |
+| `docker-compose.yml`, `.env.example`, `Dockerfile` | [Vận hành](docs/operations.md) | |
+
+## Quy ước
+
+- Tên biến, hàm, file, mã trạng thái viết tiếng Việt không dấu (`nopNv`, `chot-chang`, `DA_DUYET`). Chữ hiển thị cho người dùng viết tiếng Việt có dấu, xưng "em" với học sinh, "cô" khi nói về giáo viên.
+- Luật, ngưỡng, hệ số chỉ đặt ở file luật của feature (xem từng feature). Đổi số thì tăng hằng số phiên bản của file đó.
+- Máy chủ tự tính gợi ý, trạng thái, bối cảnh; không nhận các giá trị này từ trình duyệt.
+- Giao diện học sinh viết cho điện thoại trước (class gốc cho màn hẹp, mở rộng bằng `sm:`/`md:`), vùng chạm tối thiểu 44px.
+- Migration: chỉ thêm file `V<n+1>__<mo_ta>.sql`, không sửa file đã có.
+- Nhánh `sdt2/g<n>-<mo-ta>`, PR vào `stg`.
+
+## Không được làm
+
+- Không commit `.env`, mật khẩu, khoá API; không ghi mật khẩu mẫu vào tài liệu.
+- Không sửa hoặc xoá migration đã có; không bỏ các rule chặn UPDATE/DELETE trên bảng chỉ thêm.
+- Không bật `TAO_TAI_KHOAN_MAU=true` trên máy chủ có dữ liệu thật.
+- Không tự gọi mô hình AI cho học sinh: gợi ý hiện chỉ theo luật ([ADR 0002](docs/decisions/0002-goi-y-theo-luat-khong-goi-ai.md)).
+
+## Cập nhật tài liệu
+
+**Đổi code thì đổi docs trong cùng commit.** Quy tắc đầy đủ và mẫu changelog: [docs/README.md](docs/README.md#cập-nhật-tài-liệu-cùng-code). Tóm tắt:
+
+- Đổi hành vi của một chức năng: sửa README của chức năng đó cho đúng trạng thái mới **và** thêm `docs/features/<vai-tro>/<chuc-nang>/changelog/yyyymmdd-<ticket>.md` (`<ticket>` theo tên nhánh, ví dụ `g14-lo-trinh-chot`).
+- Đổi cấu trúc code hay quy ước: sửa README của module trong `docs/modules/`.
+- Thêm hoặc đổi route: sửa [bảng route](docs/modules/api/api.md). Thêm bảng: sửa [bảng dữ liệu](docs/modules/csdl/du-lieu.md).
+- Thêm chức năng: tạo thư mục trong `docs/features/<vai-tro>/`, thêm vào README của vai trò, mục lục `docs/README.md` và bảng "Đọc gì trước khi sửa" ở trên.
+- Quyết định kiến trúc mới: thêm một file trong [docs/decisions/](docs/decisions/).
+- Trước khi báo xong, kiểm lại: mỗi chức năng bị đổi hành vi đã có changelog của ticket hiện tại chưa.

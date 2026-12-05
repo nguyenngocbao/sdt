@@ -2,6 +2,8 @@
  * Thời lượng là dự kiến để tính ngưỡng gợi ý; chỉnh cho khớp KHBD trước khi chạy thực nghiệm. */
 import { createHash } from 'node:crypto'
 import { banDuocPhan, congBoCuaLop, gopYNhan } from './lop-nv.mjs'
+import { baiMoCuaLop, changBiKhoa, changCuaNv, changMoCuaEm } from './chang.mjs'
+import { CHANG } from './luat-chot.mjs'
 import { CAU_TU_KIEM, HOP_PHAN_NV, NV_MAN, THACH_THUC, truongCua } from './nv-man.mjs'
 
 
@@ -144,6 +146,8 @@ async function nhapCuaEm(db, maHs, ma) {
 
 /* ── Điều kiện mở: nhiệm vụ sau chỉ mở khi giáo viên đã duyệt nhiệm vụ trước ── */
 async function chanMo(db, maHs, n) {
+  const khoaChang = await changBiKhoa(db, maHs, n.ma)
+  if (khoaChang) return khoaChang
   if (!n.can_truoc) return null
   const truoc = NV_THEO_MA.get(n.can_truoc)
   const b = moiNhat(await cacBaiNopCuaEm(db, maHs), truoc.ma)
@@ -237,12 +241,36 @@ export async function tienDoCuaEm(db, maHs) {
   const muc = mucHoTro(ks, soCanSua)
   const { rows: [h] } = await db.query('SELECT h.nhom, h.lop_id, l.che_do FROM hoc_sinh h LEFT JOIN lop_hoc l ON l.id = h.lop_id WHERE h.ma = $1', [maHs])
   const { rows: nhap } = await db.query('SELECT ma_nv FROM nv_nhap WHERE ma_hs = $1', [maHs])
+  const { rows: batDau } = await db.query("SELECT DISTINCT ma_nv FROM nv_su_kien WHERE ma_hs = $1 AND loai = 'BAT_DAU'", [maHs])
+  const cm = await changMoCuaEm(db, maHs)
+  const moLop = await baiMoCuaLop(db, h?.lop_id)
   const nv = NV_DANH_MUC.map((n) => {
     const b = moiNhat(rows, n.ma)
     const truoc = n.can_truoc ? NV_THEO_MA.get(n.can_truoc) : null
-    return { ma: n.ma, dang_lam: nhap.some((x) => x.ma_nv === n.ma), chua_mo: !!truoc && trangThaiNv(truoc, moiNhat(rows, truoc.ma)) !== 'DA_DUYET', so_goi_y: b?.so_goi_y ?? 0, trang_thai: trangThaiNv(n, b), bai_id: b?.id ?? null, ho_tro: b ? (b.so_goi_y > 0 ? 'CO_HO_TRO' : 'TU_LAM') : null, so_lan_nop: rows.filter((r) => r.ma_nv === n.ma).length, nhan_xet: b?.nhan_xet ?? null, thoi_gian_giay: b?.thoi_gian_giay ?? null }
+    const chang = changCuaNv(n.ma)
+    const choDuyetTruoc = !!truoc && trangThaiNv(truoc, moiNhat(rows, truoc.ma)) !== 'DA_DUYET'
+    const lopMo = !!moLop.get(n.ma)?.mo
+    // G17: em thấy nhiệm vụ khi đã từng làm nó, hoặc cô đã mở cho lớp + chặng đã mở cho em + bài trước cần duyệt đã duyệt.
+    const daLam = !!b || nhap.some((x) => x.ma_nv === n.ma) || batDau.some((x) => x.ma_nv === n.ma)
+    const hien = daLam || (lopMo && cm.mo[chang] && !choDuyetTruoc)
+    return { ma: n.ma, chang, hien, lop_mo: lopMo, chua_mo_chang: !cm.mo[chang], dang_lam: nhap.some((x) => x.ma_nv === n.ma), chua_mo: !lopMo || !cm.mo[chang] || choDuyetTruoc, so_goi_y: b?.so_goi_y ?? 0, trang_thai: trangThaiNv(n, b), bai_id: b?.id ?? null, ho_tro: b ? (b.so_goi_y > 0 ? 'CO_HO_TRO' : 'TU_LAM') : null, so_lan_nop: rows.filter((r) => r.ma_nv === n.ma).length, nhan_xet: b?.nhan_xet ?? null, thoi_gian_giay: b?.thoi_gian_giay ?? null }
   })
-  return { nv, khao_sat: ks, muc_ho_tro: muc, nhom: h?.nhom ?? null, lop_id: h?.lop_id ?? null, goi_y_bat: h?.che_do !== 'DOI_CHUNG' }
+  const chang = CHANG.map((c) => ({ so: c.so, ten: c.ten, nv: c.nv, mo: cm.mo[c.so], nguon: cm.nguon[c.so] }))
+  return { nv, chang, khao_sat: ks, muc_ho_tro: muc, nhom: h?.nhom ?? null, lop_id: h?.lop_id ?? null, goi_y_bat: h?.che_do !== 'DOI_CHUNG' }
+}
+
+/** G17 — Tiến độ học sinh được xem: chỉ nhiệm vụ em thấy được, không lộ tên chặng hay nhiệm vụ chưa mở. */
+export async function tienDoChoEm(db, maHs) {
+  const { chang: _chang, ...td } = await tienDoCuaEm(db, maHs)
+  return { ...td, nv: td.nv.filter((x) => x.hien) }
+}
+export async function nvHienChoEm(db, maHs, ma) {
+  return !!(await tienDoCuaEm(db, maHs)).nv.find((x) => x.ma === ma)?.hien
+}
+/** Danh mục nhiệm vụ học sinh được tải: chỉ những nhiệm vụ em thấy. */
+export async function danhMucChoEm(db, maHs) {
+  const thay = new Set((await tienDoCuaEm(db, maHs)).nv.filter((x) => x.hien).map((x) => x.ma))
+  return NV_DANH_MUC.filter((n) => thay.has(n.ma))
 }
 
 const boGoiY = (tk, bat) => (tk && !bat ? { ...tk, cau: tk.cau.map((c) => ({ ...c, goi_y: null })) } : tk)
@@ -388,7 +416,8 @@ export async function tienDoLop(db, user) {
   const ds = await hocSinhCuaLop(db, user.lop_id)
   const hs = []
   for (const h of ds) { const t = await tienDoCuaEm(db, h.ma); hs.push({ ma: h.ma, ho_ten: h.ho_ten, nhom: h.nhom, nv: t.nv, khao_sat: t.khao_sat ? { muc: t.khao_sat.muc_ho_tro_ban_dau } : null }) }
-  return { nv: NV_DANH_MUC.map((n) => ({ ma: n.ma, ten: n.ten, can_gv_duyet: n.can_gv_duyet })), hoc_sinh: hs }
+  const moLop = await baiMoCuaLop(db, user.lop_id)
+  return { nv: NV_DANH_MUC.map((n) => ({ ma: n.ma, ten: n.ten, can_gv_duyet: n.can_gv_duyet, mo: !!moLop.get(n.ma)?.mo })), hoc_sinh: hs }
 }
 
 export async function hangChoDuyet(db, user) {

@@ -3,6 +3,7 @@ import { PageHead } from '../components/layout/PageHead'
 import { Card, Chip, KhoiLuuY, Trong } from '../components/ui/Ui'
 import { Radar } from '../components/nv/Radar'
 import { BaiNopXem } from '../components/nv/BaiNopXem'
+import { MoBai } from '../components/nv/MoBai'
 import { layChiTietEm, layDanhMuc, layTienDoLop, TEN_MUC_HO_TRO, TEN_TRANG_THAI_NV, type NvDanhMuc, type TrangThaiNv } from '../data/nv'
 
 const KY: Record<TrangThaiNv, string> = { CHUA_NOP: '·', DA_NOP: '✓', CHO_DUYET: '⏳', DA_DUYET: '✓✓', CAN_SUA: '!' }
@@ -24,13 +25,14 @@ export function ManL_TienDoLop() {
   const tenHs = (ma: string) => lop.hoc_sinh.find((h) => h.ma === ma)?.ho_ten ?? ma
 
   return (
-    <>
+    <div className="sdt-progress-page">
       <PageHead crumbs={['Lớp', 'Tiến độ nhiệm vụ']} title="Tiến độ nhiệm vụ" sub="Mỗi hàng là một học sinh, mỗi cột là một nhiệm vụ" />
+      <div className="mb-4"><MoBai sauKhiDoi={tai} /></div>
       <Card pad={false}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-[12.5px]">
             <thead><tr className="border-b border-line text-left text-ink-soft"><th className="px-3 py-2 font-semibold">Học sinh</th><th className="px-2 py-2 font-semibold" title="Tỉ lệ phần đã nộp có xem gợi ý hệ thống">Có gợi ý</th><th className="px-2 py-2 font-semibold">Mức gợi ý</th>
-              {lop.nv.map((n) => <th key={n.ma} title={n.ten} className="px-1 py-2 text-center font-semibold">{n.ma.replace('NV', '')}{n.can_gv_duyet && <span title="Cần cô duyệt"> *</span>}</th>)}</tr></thead>
+              {lop.nv.map((n) => <th key={n.ma} title={`${n.ten}${n.mo ? '' : ' (chưa mở cho lớp)'}`} className={`px-1 py-2 text-center font-semibold ${n.mo ? '' : 'text-ink-mute/60'}`}>{n.ma.replace('NV', '')}{n.can_gv_duyet && <span title="Cần cô duyệt"> *</span>}</th>)}</tr></thead>
             <tbody>
               {lop.hoc_sinh.map((h) => (
                 <tr key={h.ma} onClick={() => setChon(h.ma)} className={`cursor-pointer border-b border-line/70 hover:bg-slate-50 ${chon === h.ma ? 'bg-brand-50/60' : ''}`}>
@@ -42,7 +44,7 @@ export function ManL_TienDoLop() {
           </table>
         </div>
       </Card>
-      <p className="mt-2 text-[11.5px] text-ink-soft">✓ đã nộp · ✓✓ cô đã duyệt · ⏳ chờ duyệt · ! cần sửa · viền tím: có gợi ý hệ thống · * nhiệm vụ cần cô duyệt · "Mức gợi ý" là mức mở gợi ý ban đầu theo khảo sát.</p>
+      <p className="mt-2 text-[11.5px] text-ink-soft">số mờ: bài chưa mở cho lớp · ✓ đã nộp · ✓✓ cô đã duyệt · ⏳ chờ duyệt · ! cần sửa · viền tím: có gợi ý hệ thống · * nhiệm vụ cần cô duyệt · "Mức gợi ý" là mức mở gợi ý ban đầu theo khảo sát.</p>
 
       {ct && (
         <div className="mt-5 space-y-4">
@@ -65,6 +67,6 @@ export function ManL_TienDoLop() {
               {ct.gop_y.filter((g) => g.ma_nv === ma).map((g, i) => <p key={i} className="mt-2 text-[12.5px] text-ink-soft"><b>{g.ma_hs_gui === ct.hoc_sinh.ma ? `Em góp ý cho ${tenHs(g.ma_hs_nhan)}` : `${tenHs(g.ma_hs_gui)} góp ý cho em`}:</b> {Object.values(g.noi_dung).join(' · ')}</p>)}
             </Card>) })}
         </div>)}
-    </>
+    </div>
   )
 }

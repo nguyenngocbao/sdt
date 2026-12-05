@@ -9,9 +9,12 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 import EmbeddedPostgres from 'embedded-postgres'
+import { NV_MAN } from '../src/nv-man.mjs'
+import { NV_DANH_MUC } from '../src/nv.mjs'
 
 /** Khung kiểm thử dùng chung: DB tạm riêng + API riêng, không đụng dịch vụ đang chạy.
- *  Dùng: await chayKiemThu('tên', async (c) => { ... }) với c = { request, login, db, nop, khaoSat, apiPort }. */
+ *  Dùng: await chayKiemThu('tên', async (c) => { ... }) với c = { request, login, db, nop, khaoSat, apiPort }.
+ *  Mặc định mở sẵn mọi nhiệm vụ cho lớp mẫu 10A1 (G17); test luật mở bài truyền { moTatCa: false }. */
 async function freePort() {
   const socket = createServer()
   socket.listen(0, '127.0.0.1')
@@ -21,7 +24,7 @@ async function freePort() {
   return port
 }
 
-export async function chayKiemThu(ten, thucThi, envThem = {}) {
+export async function chayKiemThu(ten, thucThi, envThem = {}, { moTatCa = true } = {}) {
   let postgres, db, api, tempDir, started = false
   try {
     tempDir = await mkdtemp(join(tmpdir(), 'sdt-kt-'))
@@ -71,6 +74,7 @@ export async function chayKiemThu(ten, thucThi, envThem = {}) {
       await delay(50)
     }
     assert.ok(ready, 'API chưa sẵn sàng')
+    if (moTatCa) for (const n of NV_MAN) await db.query("INSERT INTO mo_bai (lop_id, ma_nv, mo) VALUES ('10A1', $1, true)", [n.ma])
     const login = async (email) => {
       const { response } = await request('/api/auth/login', null, { email, mat_khau: 'Demo@123' })
       assert.equal(response.status, 200)
@@ -83,7 +87,7 @@ export async function chayKiemThu(ten, thucThi, envThem = {}) {
     const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
     /** Dữ liệu hợp lệ tối thiểu cho một nhiệm vụ, dựng từ danh mục. */
     const mau = async (cookie, ma) => {
-      const dm = (await request('/api/nv/danh-muc', cookie)).data.nv.find((n) => n.ma === ma)
+      const dm = NV_DANH_MUC.find((n) => n.ma === ma)   // đủ danh mục: học sinh chỉ tải về nhiệm vụ em thấy (G17)
       const dl = {}, anh = {}
       for (const t of dm.truong) {
         if (t.loai === 'van_ban') dl[t.khoa] = 'Nội dung thử'

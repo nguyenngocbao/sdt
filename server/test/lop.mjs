@@ -90,7 +90,8 @@ try {
   assert.equal(typeof hs2, 'string')
   console.log('PASS: thêm hàng loạt có rollback toàn bộ; mã HS nối tiếp; mật khẩu tự sinh dùng được.')
 
-  // 4. Học sinh mới làm khảo sát và nộp NV01 được (hoc_sinh có thật) và chỉ nằm trong lớp mới.
+  // 4. Học sinh mới làm khảo sát và nộp NV01 được (hoc_sinh có thật) và chỉ nằm trong lớp mới. Cô đã mở NV01 cho lớp (G17).
+  await db.query("INSERT INTO mo_bai (lop_id, ma_nv, mo) SELECT lop_id, 'NV01', true FROM hoc_sinh WHERE ma = $1", [tuSinh.ma])
   const ks = Object.fromEntries(['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31'].map((k) => [k, 5]))
   assert.equal((await req('POST', '/api/khao-sat', hs2, { tra_loi: ks })).status, 201)
   assert.equal((await req('POST', '/api/nv/NV01/nop', hs2, { du_lieu: { du_doan_mau: 'A – Mẫu phẳng', du_doan_li_do: 'a', qs_a: 'a', qs_b: 'b', doi_chieu: 'c', van_de: 'a', rb_nhip: 'a', rb_tru: 'b', rb_vat_lieu: 'c', gia_thuyet: 'c', tu_tin_truoc: 3, giu_sua: 'Giữ cách giải thích ban đầu', li_do_giu_sua: 'x', tu_tin_sau: 3 } })).status, 201)

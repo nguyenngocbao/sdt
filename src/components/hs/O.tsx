@@ -9,24 +9,24 @@ export function ONhap({ t, dl, anh, dat, datAnh, khoa, baoLoi }: { t: TruongNv; 
   const v = dl[t.khoa]
   const [veSoDo, setVeSoDo] = useState(false)
   const id = `o-${t.khoa}`
-  const nhan = <span className="mb-1.5 block text-[13.5px] font-semibold text-ink">{t.nhan}{t.tuy_chon && <span className="ml-1 font-normal text-ink-mute">(không bắt buộc)</span>}</span>
+  const nhan = <span className="mb-1.5 block text-[15px] font-semibold leading-snug text-ink sm:text-[13.5px]">{t.nhan}{t.tuy_chon && <span className="ml-1 font-normal text-ink-mute">(không bắt buộc)</span>}</span>
 
   if (t.loai === 'chon' && t.kieu === 'tich') return (
-    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 text-[13.5px] text-ink">
+    <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 text-[14.5px] text-ink sm:min-h-0 sm:text-[13.5px]">
       <input type="checkbox" disabled={khoa} checked={v === 'Có'} onChange={(e) => dat(e.target.checked ? 'Có' : undefined)} className="mt-0.5 h-4 w-4 accent-brand-600" />{t.nhan}</label>)
 
   if (t.loai === 'chon') return (
     <fieldset disabled={khoa}><legend>{nhan}</legend>
       <div className={t.kieu === 'muc' ? 'flex flex-wrap gap-1.5' : t.kieu === 'the' ? 'grid gap-2 sm:grid-cols-2' : 'space-y-1.5'}>
         {t.lua_chon!.map((x) => (
-          <label key={x} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-[13.5px] transition ${v === x ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800' : 'border-line bg-white text-ink hover:border-brand-400'}`}>
+          <label key={x} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-[14.5px] transition sm:min-h-0 sm:text-[13.5px] ${v === x ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800' : 'border-line bg-white text-ink hover:border-brand-400'}`}>
             <input type="radio" name={id} checked={v === x} onChange={() => dat(x)} className={t.kieu === 'muc' || t.kieu === 'the' ? 'sr-only' : 'accent-brand-600'} />{x}</label>))}
       </div></fieldset>)
 
   if (t.loai === 'so' && t.kieu === 'thang') return (
     <fieldset disabled={khoa}><legend>{nhan}</legend>
       <div className="flex gap-2">{[1, 2, 3, 4, 5].map((x) => (
-        <label key={x} className={`grid h-10 w-10 cursor-pointer place-items-center rounded-full text-sm font-bold ring-1 ${v === x ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-slate-300'}`}>
+        <label key={x} className={`grid h-11 w-11 cursor-pointer place-items-center rounded-full text-sm font-bold ring-1 ${v === x ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-slate-300'}`}>
           <input type="radio" name={id} checked={v === x} onChange={() => dat(x)} className="sr-only" />{x}</label>))}</div>
       <p className="mt-1 text-[11.5px] text-ink-mute">1 = chưa chắc · 5 = rất chắc</p></fieldset>)
 
@@ -44,7 +44,7 @@ export function ONhap({ t, dl, anh, dat, datAnh, khoa, baoLoi }: { t: TruongNv; 
       <div>{nhan}
         <div className="space-y-2">{dong.map((d, i) => (
           <div key={i} className="rounded-xl border border-line bg-white p-2.5">
-            <div className="mb-1.5 flex items-center justify-between text-[12px] font-bold text-brand-700"><span>Mức {i + 1}</span>{!khoa && <button type="button" aria-label={`Xoá mức ${i + 1}`} onClick={() => dat(dong.filter((_, j) => j !== i))} className="text-ink-mute hover:text-rose-700"><Trash2 size={14} /></button>}</div>
+            <div className="mb-1.5 flex items-center justify-between text-[12px] font-bold text-brand-700"><span>Mức {i + 1}</span>{!khoa && <button type="button" aria-label={`Xoá mức ${i + 1}`} onClick={() => dat(dong.filter((_, j) => j !== i))} className="-m-2 grid h-10 w-10 place-items-center text-ink-mute hover:text-rose-700 sm:m-0 sm:h-auto sm:w-auto"><Trash2 size={16} /></button>}</div>
             <div className="grid gap-2 sm:grid-cols-2">{t.cot!.map((c) => (
               <label key={c.khoa} className="text-[11.5px] font-semibold text-ink-soft">{c.nhan}
                 {c.loai === 'chon' ? <select disabled={khoa} value={(d[c.khoa] as string) ?? ''} onChange={(e) => sua(i, c.khoa, e.target.value || undefined)} className="field mt-0.5"><option value="">Chọn…</option>{c.lua_chon!.map((x) => <option key={x}>{x}</option>)}</select>
@@ -63,7 +63,7 @@ export function ONhap({ t, dl, anh, dat, datAnh, khoa, baoLoi }: { t: TruongNv; 
   return (
     <div>{nhan}
       <div className="flex flex-wrap gap-2">
-        {ds.map((a, i) => <div key={i} className="relative"><img src={a} alt={t.nhan} className="h-28 rounded-xl border border-line bg-white object-contain" />{!khoa && <button type="button" aria-label="Bỏ ảnh" onClick={() => datAnh(ds.filter((_, j) => j !== i))} className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-1 text-rose-700 shadow ring-1 ring-line"><Trash2 size={12} /></button>}</div>)}
+        {ds.map((a, i) => <div key={i} className="relative"><img src={a} alt={t.nhan} className="h-28 rounded-xl border border-line bg-white object-contain" />{!khoa && <button type="button" aria-label="Bỏ ảnh" onClick={() => datAnh(ds.filter((_, j) => j !== i))} className="absolute -right-2 -top-2 rounded-full bg-white p-2 text-rose-700 shadow ring-1 ring-line sm:-right-1.5 sm:-top-1.5 sm:p-1"><Trash2 size={14} /></button>}</div>)}
         {!khoa && (ds.length < toiDa || toiDa === 1) && (
           <label className="flex h-28 w-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-brand-200 bg-brand-50/40 text-[12px] font-semibold text-brand-700 hover:border-brand-500">
             <Camera size={20} />{ds.length ? 'Đổi / thêm ảnh' : 'Chụp / tải ảnh'}

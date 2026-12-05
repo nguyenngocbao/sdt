@@ -1,94 +1,24 @@
 # SDT — Hệ thống học tập thích ứng theo hướng cá nhân hóa
 
-**Đề tài:** Xây dựng hệ thống học tập thích ứng theo hướng cá nhân hóa trong dạy học STEM môn Công nghệ lớp 10.
-**Chủ đề triển khai đầu tiên:** Thiết kế cầu giấy chịu lực (5 hoạt động STEM, 7 phiếu P0, E1–E5, P1).
-**Triết lí:** cùng mục tiêu – khác hành trình – tiến bộ theo từng cá nhân; AI đồng hành, không thay thế tư duy người học.
+Hệ thống hỗ trợ dạy học STEM môn Công nghệ lớp 10 theo hướng cá nhân hóa: cùng mục tiêu, khác hành trình. Chủ đề triển khai đầu tiên: **Thiết kế cầu giấy chịu lực** (12 nhiệm vụ, 4 chặng). Học sinh làm bài trên điện thoại; giáo viên theo dõi, duyệt, chấm theo chỉ báo và chốt từng chặng. Gợi ý cho học sinh là câu soạn sẵn chọn theo luật, không gọi mô hình AI.
 
-Quy trình: nhánh `sdt2/g<n>-…` → merge vào `stg` để thử → Phương duyệt → merge `main`.
+Câu hỏi, rubric, câu gợi ý và các ngưỡng là bản tạm, chưa được thẩm định sư phạm.
 
-## Hệ thống hiện làm được gì
-
-- Ba cổng đăng nhập (học sinh, giáo viên, quản trị), phân quyền theo lớp; giáo viên dạy nhiều lớp.
-- Khảo sát đầu vào 18 câu, dùng để chọn thời điểm mở gợi ý.
-- 12 nhiệm vụ (13 phần nộp vì NV11 tách 11A, 11B), đi từng màn, tự lưu nháp, giữ bản đầu ở các mốc. NV06, NV07, NV10, NV11A cần giáo viên duyệt. Bài nộp chỉ thêm, không sửa đè (chặn ở CSDL).
-- Gợi ý hệ thống: câu soạn sẵn và chọn theo luật, chỉ mở sau khi học sinh đã tự thử và qua một phần thời lượng. **Không gọi mô hình AI nào.**
-- Góp ý bạn ẩn danh; giáo viên công bố phần chốt NV03.
-- Học sinh xem radar 4 hợp phần và lộ trình được giao; giáo viên xem tiến độ lớp, duyệt, chấm M1–M4 theo chỉ báo, giao lộ trình.
-- Chế độ lớp đối chứng (chỉ thu bài, không gợi ý) và xuất CSV ẩn danh cho nghiên cứu.
-
-Câu hỏi, rubric, câu gợi ý và ánh xạ chỉ báo là bản tạm, chưa được thẩm định sư phạm.
-
-| Cổng | Màn |
-|---|---|
-| Học sinh | Bài học · Em đang ở đâu · Hướng dẫn |
-| Giáo viên | Tiến độ lớp · Duyệt bài · Chấm · Lớp học · Hướng dẫn |
-
-## Chạy bằng Docker (khuyến nghị)
+## Chạy thử
 
 ```bash
-docker compose up -d --build    # http://localhost:8080
+TAO_TAI_KHOAN_MAU=true docker compose up -d --build
 ```
 
-Docker dựng đủ `web` (React/nginx), `api` (xác thực + phân quyền) và `postgres`. Schema do Flyway quản lý: service `migrate` chạy các file `server/db/migrations/V*__*.sql` mỗi lần `up` rồi mới cho `api` khởi động. Trước khi triển khai thật, đặt `TAO_TAI_KHOAN_MAU=false` (mặc định) và đặt biến `SESSION_SECRET` dài, ngẫu nhiên và `COOKIE_SECURE=true` sau khi đã có HTTPS; không dùng giá trị mặc định.
+- Cổng học sinh: http://localhost:8080/
+- Cổng giáo viên: http://localhost:8080/giaovien
 
-Để xoá toàn bộ dữ liệu phát triển và dựng lại:
+Tài khoản mẫu, biến môi trường và cách đưa lên máy chủ: [docs/operations.md](docs/operations.md). Chạy phát triển và kiểm thử: [docs/development.md](docs/development.md).
 
-```bash
-docker compose down -v
-docker compose up -d --build
-```
+## Tài liệu
 
-## Đưa lên server
+Bắt đầu từ [docs/README.md](docs/README.md): tổng quan, thuật ngữ, thứ tự đọc. Người và AI sửa code đọc thêm [AGENTS.md](AGENTS.md).
 
-1. Cài Docker Engine và Docker Compose plugin trên VPS; chép thư mục dự án lên máy chủ.
-2. Tạo `.env` từ `.env.example`, thay toàn bộ secret/mật khẩu mặc định bằng giá trị dài, ngẫu nhiên; đặt `COOKIE_SECURE=true` nếu site đã có HTTPS.
-3. Chạy `docker compose up -d --build`. PostgreSQL chỉ ở mạng Docker nội bộ; không mở cổng DB ra Internet.
-4. Đặt nginx/Caddy của server làm reverse proxy HTTPS tới `http://127.0.0.1:8080`, rồi trỏ domain vào VPS.
+## Quy trình
 
-Nâng cấp schema: thêm file mới `server/db/migrations/V<n>__<mo_ta>.sql` (số tăng dần, không sửa file đã chạy trên server). `docker compose up -d --build` tự áp dụng phần còn thiếu, kể cả trên volume Postgres cũ tạo trước khi có Flyway (baseline phiên bản 0, V1/V2 idempotent). Xem trạng thái: `docker compose run --rm migrate info`.
-
-Dữ liệu bền trong volume `postgres_data`: rebuild `web`/`api` không làm mất dữ liệu. Backup trước mỗi lần nâng cấp lớn:
-
-```bash
-docker compose exec -T postgres pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > backup-sdt.sql
-```
-
-## Tài khoản mẫu (chỉ staging/dev)
-
-Tài khoản mẫu **không** được tạo trừ khi đặt `TAO_TAI_KHOAN_MAU=true`. Bản thật phải để `false`.
-
-| Vai trò | Đường dẫn | Tài khoản |
-|---|---|---|
-| Học sinh | `/dang-nhap/hoc-sinh` | `duc.tran@sdt.local`, `anh.nguyen@sdt.local`, `baotran.lam@sdt.local` |
-| Giáo viên | `/dang-nhap/giao-vien` | `giaovien@sdt.local` |
-| Quản trị | `/dang-nhap/quan-tri` | `quantri@sdt.local` |
-
-Mật khẩu mẫu không ghi ở đây; người quản trị môi trường thử cung cấp. Không bật tài khoản mẫu trên máy chủ công khai có dữ liệu thật.
-
-Tắt tài khoản mẫu đã lỡ tạo trên bản thật (đặt cờ không hoạt động, không xoá dữ liệu):
-
-```sql
-UPDATE nguoi_dung SET dang_hoat_dong = false WHERE email LIKE '%@sdt.local';
-```
-
-## Chạy phát triển
-
-```bash
-docker compose up -d postgres migrate api   # API + CSDL (đặt TAO_TAI_KHOAN_MAU=true trong .env)
-npm install && npm run dev                  # http://localhost:3000
-```
-
-Vite chuyển tiếp `/api` sang `localhost:4000`. Kiểm tra: `npm run build`; test máy chủ xem `server/test/README.md`.
-
-## Cấu trúc
-
-```
-src/screens/      CongHocSinh, ManE (chấm), ManF (lớp), ManH (hướng dẫn), ManJ (tổng quan), ManL (tiến độ), ManM (duyệt), DangNhap
-src/components/   hs/ (màn làm nhiệm vụ), nv/ (khảo sát, radar, bài nộp), hoso/ (chỉ báo, lộ trình), layout/, ui/
-src/data/         nv.ts (kiểu + API), huongDan.ts, rubric.ts (tạm), khbd.ts, catalog.ts
-server/src/       app.mjs, nv-man.mjs (nội dung từng màn), nv.mjs (luật nhiệm vụ, gợi ý), lop-nv.mjs, khao-sat.mjs,
-                  tong-quan.mjs, danh-gia.mjs, chi-bao.mjs, lo-trinh.mjs, lop.mjs, xuat.mjs
-server/db/migrations/   Flyway; chỉ thêm file mới, không sửa file đã chạy
-```
-
-Tài liệu: `docs/g11-hoc-theo-man.md`, `server/test/README.md`. `src/README.md` và `server/src/README.md` còn mô tả bản cũ.
+Nhánh `sdt2/g<n>-<mo-ta>` → PR vào `stg` để thử → cô Phương duyệt → merge `main`.

@@ -12,7 +12,7 @@ export function LoTrinhGv({ ma }: { ma: string }) {
   useEffect(tai, [tai])
   const chay = async (f: () => Promise<unknown>) => { setDang(true); try { await f(); tai() } catch (e) { setLoi((e as Error).message) } finally { setDang(false) } }
   return (
-    <Card title="Lộ trình cá nhân" sub="Hệ thống đề xuất theo mức đã chấm; em chỉ thấy bản thầy cô xác nhận.">
+    <Card className="sdt-support-card" title="Lộ trình cá nhân" sub="Hệ thống đề xuất theo mức đã chấm; em chỉ thấy bản thầy cô xác nhận.">
       {loi && <p role="alert" className="mb-2 text-sm text-amber-800">{loi}</p>}
       {!d ? <Trong>Đang tải…</Trong> : <div className="space-y-4">
         {d.da_xac_nhan && (

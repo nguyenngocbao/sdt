@@ -12,7 +12,7 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   const ma = (await db.query("SELECT hoc_sinh_id AS ma FROM nguoi_dung WHERE email='duc.tran@sdt.local'")).rows[0].ma
   const maB = (await db.query("SELECT hoc_sinh_id AS ma FROM nguoi_dung WHERE email='anh.nguyen@sdt.local'")).rows[0].ma
 
-  const dm = await request('/api/nv/danh-muc', hs)
+  const dm = await request('/api/nv/danh-muc', gv)
   assert.equal(dm.data.nv.length, 13, 'NV01–NV10, NV11A, NV11B, NV12')
   assert.deepEqual(dm.data.nv.filter((n) => n.can_gv_duyet).map((n) => n.ma), ['NV06', 'NV07', 'NV10', 'NV11A'])
   assert.ok(dm.data.nv.every((n) => n.man.length >= 3 && n.buoc.length >= 2), 'mỗi NV có các màn và thanh bước')
@@ -77,6 +77,11 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   assert.deepEqual(oMan.map((b) => b.lua_chon), ['tk1', 'tk2', 'tk3'].map((k) => t1[`NV02.${k}`]), 'màn và danh sách ô cùng thứ tự')
   console.log('PASS: lựa chọn tự kiểm được xáo, cố định theo từng em, chấm không đổi.')
 
+  // Chặng 2 chưa mở thì máy chủ chặn; cô mở cho cả lớp thì làm được (khoá chặng được kiểm kĩ ở test chot.mjs)
+  const khoaC2 = await request('/api/nv/NV05/bat-dau', hs, {})
+  assert.equal(khoaC2.response.status, 404, 'chặng chưa mở: em không thấy nhiệm vụ (G17)')
+  assert.equal((await request('/api/gv/chot/mo-chang', hs, { chang: 2 })).response.status, 403, 'học sinh không mở chặng được')
+  assert.equal((await request('/api/gv/chot/mo-chang', gv, { chang: 2 })).response.status, 201)
   // Gợi ý theo thời gian + phải tự thử trước
   assert.equal((await request('/api/nv/NV05/goi-y', hs, { da_thu: true })).data.ma, 'CHUA_THU', 'chưa lưu gì thì cờ da_thu không có tác dụng')
   await request('/api/nv/NV05/nhap', hs, { man: 0, du_lieu: { giay_b: '' }, anh: { anh_b: [] } }, 'PUT')
@@ -100,7 +105,7 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
 
   // Duyệt giáo viên NV06
   const nv06 = { ...(await mau(hs, 'NV06')), ma_gui: 'gui-nv06-0001' }
-  assert.equal((await request('/api/nv/NV07/nop', hs, await mau(hs, 'NV07'))).response.status, 423, 'chưa duyệt NV06 thì chưa chế tạo')
+  assert.equal((await request('/api/nv/NV07/nop', hs, await mau(hs, 'NV07'))).response.status, 404, 'chưa duyệt NV06 thì chưa thấy NV07')
   const a = await request('/api/nv/NV06/nop', hs, nv06)
   assert.equal(a.response.status, 201)
   assert.equal((await request('/api/nv/cua-toi', hs)).data.nv.find((x) => x.ma === 'NV06').trang_thai, 'CHO_DUYET')
@@ -124,8 +129,10 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   console.log('PASS: luồng duyệt NV06 (chờ → cần sửa có nhận xét → nộp lại → duyệt → khoá); mỗi bài duyệt một lần.')
 
   // Chế tạo → cô kiểm tra → mới được thử tải
+  assert.equal((await request('/api/nv/NV07/nop', hs, await mau(hs, 'NV07'))).response.status, 404, 'chặng 3 chưa mở')
+  assert.equal((await request('/api/gv/chot/mo-chang', gv, { chang: 3 })).response.status, 201)
   assert.equal((await request('/api/nv/NV07/nop', hs, await mau(hs, 'NV07'))).response.status, 201)
-  assert.equal((await request('/api/nv/NV08/bat-dau', hs, {})).response.status, 423)
+  assert.equal((await request('/api/nv/NV08/bat-dau', hs, {})).response.status, 404, 'chưa duyệt NV07 thì chưa thấy NV08')
   console.log('PASS: NV07 mở sau khi duyệt NV06; NV08 mở sau khi cô kiểm tra sản phẩm.')
 
   // Góp ý bạn học (ẩn danh) và phần cô công bố
@@ -143,7 +150,8 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
 
   // Tổng quan
   const tq = (await request('/api/tong-quan/cua-toi', hs)).data
-  assert.equal(tq.truc.length, 4); assert.equal(tq.tien_do.tong, 13)
+  assert.equal(tq.truc.length, 4)
+  assert.equal(tq.tien_do.tong, (await request('/api/nv/cua-toi', hs)).data.nv.length, 'chỉ đếm nhiệm vụ em thấy (G17)'); assert.ok(tq.tien_do.tong < 13)
   assert.equal(tq.tien_do.da_nop, 4, 'NV01, NV03, NV06, NV07')
   assert.equal(tq.truc.find((t) => t.ma === 'B').ti_le_ai, 100, 'trục B: NV03 có AI hỗ trợ')
   assert.equal(tq.truc.find((t) => t.ma === 'A').ti_le_ai, 0)

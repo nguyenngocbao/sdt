@@ -7,6 +7,7 @@ import { BaiNopXem } from '../components/nv/BaiNopXem'
 import { LoTrinhGv } from '../components/hoso/LoTrinhGv'
 import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from '../components/hoso/ChiBaoUi'
 import { chamChiBao, layDuLieuCham, tenChiBao, type DuLieuCham, type OChiBao } from '../components/hoso/hoSo'
+import { so, type Diem } from '../data/chot'
 
 interface EmTrongLop { ma: string; ho_ten: string }
 const gio = (s: string) => new Date(s).toLocaleString('vi-VN')
@@ -21,7 +22,7 @@ export function ManE_Cham() {
     layDanhMuc().then((r) => setDm(r.nv)).catch(() => undefined)
   }, [])
   return (
-    <>
+    <div className="sdt-grading-page">
       <PageHead crumbs={['Lớp học', 'Chấm']} title={<><MaMan ma="E" />Chấm chỉ báo</>} sub="Mức M1–M4 trên bài nộp của từng nhiệm vụ" />
       {loi && <p role="alert" className="mb-3 text-sm text-amber-800">{loi}</p>}
       {RUBRIC_LA_BAN_TAM && <div className="mb-4"><KhoiLuuY>Đang dùng bảng mô tả mức tạm ({RUBRIC_PHIEN_BAN}). Mỗi lần chấm ghi kèm tên bảng này, nên khi có bảng chính thức vẫn phân biệt được lần chấm cũ.</KhoiLuuY></div>}
@@ -38,7 +39,7 @@ export function ManE_Cham() {
           {ma && <ChamMotEm key={ma} ma={ma} dm={dm} />}
         </div>
       )}
-    </>
+    </div>
   )
 }
 
@@ -52,6 +53,7 @@ function ChamMotEm({ ma, dm }: { ma: string; dm: NvDanhMuc[] }) {
   if (!d) return <Trong>Đang tải…</Trong>
   return (
     <div className="space-y-4">
+      {d.diem && <DiemTheoChang diem={d.diem} />}
       <LoTrinhGv ma={ma} />
       {Object.keys(d.hop_phan).map((hp) => (
         <Card key={hp} title={`${hp}. ${d.hop_phan[hp]}`}>
@@ -132,5 +134,23 @@ function KhungCham({ o, d, dm, sauKhiLuu }: { o: OChiBao; d: DuLieuCham; dm: NvD
         </div>
       )}
     </div>
+  )
+}
+
+function DiemTheoChang({ diem }: { diem: Diem }) {
+  return (
+    <Card title="Điểm theo chặng" sub="Tính từ mức đã chấm: mỗi chặng 3 chỉ báo, tối đa 2,5 điểm; điểm chủ đề = trung bình mức 12 chỉ báo × 2,5. Mở gợi ý không bị trừ điểm.">
+      <table className="w-full text-[12.5px]">
+        <thead><tr className="border-b border-line text-left text-ink-soft"><th className="py-1 pr-2 font-semibold">Chặng</th><th className="pr-2 font-semibold">Chỉ báo</th><th className="pr-2 font-semibold">Điểm</th><th className="font-semibold">Luỹ kế</th></tr></thead>
+        <tbody>{diem.chang.map((c) => (
+          <tr key={c.so} className="border-b border-line/60">
+            <td className="py-1.5 pr-2">{c.so}. {c.ten}</td>
+            <td className="pr-2">{c.chi_bao.map((x) => `${x.chi_bao} ${x.muc === null ? '—' : `M${x.muc}`}`).join(' · ')}</td>
+            <td className="pr-2 tabular-nums"><b>{so(c.diem)}</b>/{so(c.toi_da, 1)}{!c.du && <span className="text-ink-mute"> (chấm {c.so_da_cham}/3)</span>}</td>
+            <td className="tabular-nums">{so(c.luy_ke)}</td>
+          </tr>))}</tbody>
+      </table>
+      <p className="mt-2 text-[13px]">Điểm chủ đề: {diem.diem_chu_de === null ? <span className="text-ink-soft">chưa đủ 12 chỉ báo ({diem.so_da_cham}/12 đã chấm, tạm tính {so(diem.luy_ke)})</span> : <b>{so(diem.diem_chu_de)}/10</b>}</p>
+    </Card>
   )
 }
