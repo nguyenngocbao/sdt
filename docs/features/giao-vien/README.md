@@ -4,7 +4,7 @@ Cổng giáo viên (`/giaovien`) dành cho giáo viên theo dõi, duyệt, chấ
 
 | Chức năng | Màn | Làm gì |
 |---|---|---|
-| [Tiến độ lớp](tien-do-lop/README.md) | `/giaovien/tien-do` | Bảng em × nhiệm vụ, chi tiết từng em |
+| [Tiến độ lớp](tien-do-lop/README.md) | `/giaovien/tien-do` | Mở bài cho lớp; bảng em × nhiệm vụ, chi tiết từng em |
 | [Duyệt bài](duyet-bai/README.md) | `/giaovien/duyet-bai` | Duyệt NV06, NV07, NV10, NV11A; công bố phần chốt NV03 |
 | [Chấm](cham/README.md) | `/giaovien/cham` | Chấm 12 chỉ báo M1–M4, giao lộ trình cá nhân |
 | [Chốt chặng](chot-chang/README.md) | `/giaovien/chot-chang` | Điểm chặng, chọn nhánh cho từng em, mở chặng |

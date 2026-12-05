@@ -10,7 +10,7 @@
     "lint": "tsc --noEmit",
     "test": "node server/test/luat-chot.mjs",
     "setup:test": "npm --prefix server install --package-lock=false && npm --prefix server/test ci",
-    "test:db": "node server/test/nv.mjs && node server/test/danh-gia.mjs && node server/test/chot.mjs && node server/test/lop.mjs && node server/test/xuat.mjs",
+    "test:db": "node server/test/nv.mjs && node server/test/mo-bai.mjs && node server/test/danh-gia.mjs && node server/test/chot.mjs && node server/test/lop.mjs && node server/test/xuat.mjs",
     "check": "npm run build && npm test"
   },
   "dependencies": {

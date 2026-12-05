@@ -31,8 +31,8 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 |---|---|---|---|---|
 | GET | `/api/khao-sat` | HS, GV, QT | Câu hỏi, thang; HS kèm bản đã làm | [Khảo sát][ks] |
 | POST | `/api/khao-sat` | HS | `{ tra_loi: { q1: 1–7, … } }` | [Khảo sát][ks] |
-| GET | `/api/nv/danh-muc` | HS, GV, QT | Danh mục 12 NV, hợp phần, ngưỡng gợi ý | [Bài học][bh] |
-| GET | `/api/nv/cua-toi` | HS | Tiến độ: trạng thái từng NV, chặng, khảo sát, mức hỗ trợ | [Bài học][bh] |
+| GET | `/api/nv/danh-muc` | HS, GV, QT | Danh mục NV (HS: chỉ NV em thấy; GV, QT: đủ 13), hợp phần, ngưỡng gợi ý | [Bài học][bh] |
+| GET | `/api/nv/cua-toi` | HS | Tiến độ các NV em thấy, khảo sát, mức hỗ trợ (không có danh sách chặng) | [Bài học][bh] |
 | GET | `/api/nv/:ma` | HS | Chi tiết một NV cho em: màn, nháp, mốc, bài nộp, gợi ý, góp ý | [Bài học][bh] |
 | POST | `/api/nv/:ma/bat-dau` | HS | Ghi sự kiện bắt đầu | [Bài học][bh] |
 | PUT | `/api/nv/:ma/nhap` | HS | Lưu nháp `{ man, du_lieu, anh }` | [Bài học][bh] |
@@ -46,13 +46,15 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 | GET | `/api/lo-trinh/cua-toi` | HS | Lộ trình đã xác nhận | [Em ở đâu][eod] |
 | POST | `/api/lo-trinh/bai-lam` | HS | `{ nhiem_vu_id, noi_dung, ma_gui }` | [Em ở đâu][eod] |
 
-`:ma` là `NV01`–`NV12`, `NV11A`, `NV11B`. Mã lỗi riêng: `412 CAN_KHAO_SAT`, `423 CHUA_MO_CHANG`, `403 LOP_DOI_CHUNG`, `409 CHUA_THU`, `409 CHUA_DEN_LUC`.
+`:ma` là `NV01`–`NV12`, `NV11A`, `NV11B`. Nhiệm vụ em chưa thấy được (chưa mở cho lớp, chặng chưa mở, bài trước chưa duyệt) trả `404` ở mọi đường `/api/nv/:ma…`; `danh-muc`, `cua-toi`, `tong-quan` chỉ chứa nhiệm vụ em thấy. Mã lỗi riêng: `412 CAN_KHAO_SAT`, `403 LOP_DOI_CHUNG`, `409 CHUA_THU`, `409 CHUA_DEN_LUC`.
 
 ## Giáo viên (`/api/gv/*`: GV, QT)
 
 | Phương thức | Đường dẫn | Việc | Chức năng |
 |---|---|---|---|
-| GET | `/api/gv/nv/tien-do` | Tiến độ cả lớp theo NV | [Tiến độ lớp][tdl] |
+| GET | `/api/gv/mo-bai` | Từng NV đang mở hay không, số em thấy được, số em đã nộp, bài nên mở tiếp | [Tiến độ lớp][tdl] |
+| POST | `/api/gv/mo-bai` | `{ ma_nv, mo: true\|false }` mở hoặc đóng một bài cho lớp đang chọn | [Tiến độ lớp][tdl] |
+| GET | `/api/gv/nv/tien-do` | Tiến độ cả lớp theo NV (kèm NV nào đang mở) | [Tiến độ lớp][tdl] |
 | GET | `/api/gv/nv/hoc-sinh/:ma` | Chi tiết một em kèm tổng quan | [Tiến độ lớp][tdl] |
 | GET | `/api/gv/nv/hang-cho` | Bài chờ duyệt | [Duyệt bài][db] |
 | POST | `/api/gv/nv/:id/duyet` | `{ quyet_dinh: DA_DUYET \| CAN_SUA, nhan_xet }` | [Duyệt bài][db] |

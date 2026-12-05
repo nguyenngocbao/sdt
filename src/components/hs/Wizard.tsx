@@ -161,7 +161,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       case 'ban_hoc': {
         const bh = ct.ban_hoc
         if (!bh) return <p key={j} className="rounded-xl border border-dashed border-line p-4 text-[13px] text-ink-soft">Chưa có bạn nào nộp sản phẩm. Em có thể đi tiếp; cô sẽ góp ý trực tiếp.</p>
-        const nguon = dm.find((x) => x.ma === (ma === 'NV09' ? 'NV08' : ma))!
+        const nguon = dm.find((x) => x.ma === (ma === 'NV09' ? 'NV08' : ma)) ?? nv   // danh mục học sinh chỉ có bài em thấy (G17)
         return <div key={j} className="space-y-3"><div className="rounded-xl border border-line bg-slate-50 p-3"><p className="mb-2 text-[12px] font-bold uppercase text-brand-700">Sản phẩm của một bạn (ẩn tên)</p>
           <BaiNopXem nv={nguon} du_lieu={bh.san_pham.du_lieu} anh={bh.san_pham.anh} chi={ma === 'NV06' ? ['ban_ve_1', 'cach_che_tao', 'ly_do_ca_nhan'] : ma === 'NV09' ? ['anh_sau', 'cac_muc', 'hien_tuong'] : ['thay_doi_gi', 'bang_chung', 'gioi_han']} /></div>
           {b.o.map(([k, nhan]) => <label key={k} className="block text-[13.5px] font-semibold text-ink">{nhan}<textarea rows={2} maxLength={600} disabled={!!bh.da_gui} value={bh.da_gui?.[k] ?? gopY[k] ?? ''} onChange={(e) => setGopY((x) => ({ ...x, [k]: e.target.value }))} className="field mt-1 font-normal" /></label>)}</div>

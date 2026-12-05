@@ -38,7 +38,7 @@ Sửa code máy chủ thì dựng lại API: `docker compose up -d --build api`.
 | `npm run setup:test` | Cài phụ thuộc của máy chủ và bộ test (một lần) | Trước lần đầu chạy `test:db` |
 | `npm run test:db` | Test API với PostgreSQL thật | Khi sửa `server/` |
 
-`test:db` chạy 5 file trong `server/test/`: `nv.mjs` (nhiệm vụ, nháp, mốc, nộp, gợi ý, duyệt), `danh-gia.mjs` (chấm chỉ báo), `chot.mjs` (chốt chặng, mở chặng), `lop.mjs` (lớp, học sinh, phân quyền), `xuat.mjs` (CSV). Mỗi file tự dựng một cụm PostgreSQL tạm (gói `embedded-postgres`) ở thư mục tạm và cổng ngẫu nhiên, chạy toàn bộ migration và API thật chỉ nghe `127.0.0.1`, rồi xoá khi xong. Không đụng CSDL hay API đang chạy. Khung dùng chung ở `server/test/khung.mjs`.
+`test:db` chạy 6 file trong `server/test/`: `nv.mjs` (nhiệm vụ, nháp, mốc, nộp, gợi ý, duyệt), `mo-bai.mjs` (mở bài cho lớp, học sinh chỉ thấy bài đã mở), `danh-gia.mjs` (chấm chỉ báo), `chot.mjs` (chốt chặng, mở chặng), `lop.mjs` (lớp, học sinh, phân quyền), `xuat.mjs` (CSV). Mỗi file tự dựng một cụm PostgreSQL tạm (gói `embedded-postgres`) ở thư mục tạm và cổng ngẫu nhiên, chạy toàn bộ migration và API thật chỉ nghe `127.0.0.1`, rồi xoá khi xong. Không đụng CSDL hay API đang chạy. Khung dùng chung ở `server/test/khung.mjs`; khung mở sẵn mọi bài cho lớp mẫu `10A1`, test cần kiểm luật mở bài truyền `{ moTatCa: false }`.
 
 Không chạy `test:db` bằng root (PostgreSQL từ chối). Nếu môi trường chặn tạo cụm PostgreSQL (`initdb`, `shmget` báo `Operation not permitted`), test in FAIL và trả mã 1: đó là thiếu bằng chứng, không phải lỗi của API.
 

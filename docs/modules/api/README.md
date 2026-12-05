@@ -11,11 +11,12 @@ Máy chủ Node thuần (`node:http`, không framework) trong `server/src/`, m�
 | `nv-man.mjs` | Nội dung 12 nhiệm vụ: màn, khối, câu tự kiểm, câu gợi ý, thử thách NV10, rubric NV09 |
 | `nv.mjs` | Làm bài: mở/khoá, nháp, mốc, nộp, duyệt, gợi ý, tiến độ em và lớp |
 | `lop-nv.mjs` | Phần có người khác: góp ý bạn, công bố NV03 |
+| `mo-bai.mjs` | Giáo viên mở/đóng từng nhiệm vụ cho lớp |
 | `khao-sat.mjs` | Câu hỏi và chấm khảo sát |
 | `chi-bao.mjs`, `danh-gia.mjs` | 12 chỉ báo ↔ nhiệm vụ; chấm và trạng thái chỉ báo |
 | `tong-quan.mjs` | Dữ liệu "Em ở đâu" |
 | `nhiem-vu.mjs`, `lo-trinh.mjs` | Danh mục bài luyện; sinh, xác nhận, nộp lộ trình |
-| `luat-chot.mjs`, `chot.mjs`, `chang.mjs` | Luật chốt và điểm; màn chốt; chặng nào mở cho ai |
+| `luat-chot.mjs`, `chot.mjs`, `chang.mjs` | Luật chốt và điểm; màn chốt; chặng và bài nào mở cho ai |
 | `xuat.mjs` | Xuất CSV |
 
 File chứa luật và hằng số phiên bản: [module luật](../luat/README.md). Bảng route: [api.md](api.md).
@@ -27,6 +28,7 @@ File chứa luật và hằng số phiên bản: [module luật](../luat/README.
 - Ghi nhiều dòng thì dùng `pool.connect()` + `BEGIN/COMMIT`, rollback khi lỗi.
 - Thao tác quan trọng của giáo viên, quản trị gọi `audit(user, HANH_DONG, doi_tuong, chi_tiet)` sau khi thành công.
 - Không nhận từ trình duyệt những giá trị máy chủ tự tính được (gợi ý, trạng thái, bối cảnh, điểm).
+- Học sinh chỉ được thấy dữ liệu của nhiệm vụ em thấy được: lọc ở máy chủ (`tienDoChoEm`, `danhMucChoEm`, `nvHienChoEm`), không dựa vào việc ẩn trên giao diện.
 
 ## Phiên và phân quyền
 

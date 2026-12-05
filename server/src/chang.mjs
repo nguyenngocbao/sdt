@@ -21,6 +21,13 @@ export async function changMoCuaEm(db, maHs) {
   return { mo, nguon }
 }
 
+/** G17 — Nhiệm vụ giáo viên đang mở cho lớp (mo_bai, dòng mới nhất của mỗi nhiệm vụ quyết định). */
+export async function baiMoCuaLop(db, lopId) {
+  if (!lopId) return new Map()
+  const { rows } = await db.query('SELECT DISTINCT ON (ma_nv) ma_nv, mo, gv, thoi_diem FROM mo_bai WHERE lop_id = $1 ORDER BY ma_nv, id DESC', [lopId])
+  return new Map(rows.map((r) => [r.ma_nv, r]))
+}
+
 export async function changBiKhoa(db, maHs, ma) {
   const so = changCuaNv(ma)
   if (!so || so === 1) return null

@@ -33,8 +33,8 @@ Ngoài ra có **chốt nhanh** trước tiết 1, không cần chấm mức.
 
 1. Màn **Chốt chặng** (giáo viên) có 5 tab chốt. Mỗi tab liệt kê cả lớp: điểm chặng, luỹ kế, gợi ý kèm lý do và bài bù, quyết định gần nhất.
 2. Giáo viên chọn nhánh cho từng em (có nút "Chọn theo gợi ý cho em chưa chọn") rồi "Xác nhận chốt". Máy chủ tính lại gợi ý lúc ghi, không nhận gợi ý từ trình duyệt. Chọn khác gợi ý mà không ghi lí do thì bị từ chối (cả ở API lẫn ràng buộc CSDL). Cả lượt ghi trong một giao dịch, tối đa 80 em; bấm lại với cùng quyết định không ghi thêm dòng.
-3. **Mở chặng**: chặng 1 luôn mở. Chặng k (2–4) mở cho một em khi giáo viên đã chốt em đó ở chốt của chặng k−1, hoặc cho cả lớp khi giáo viên bấm "Mở chặng k cho cả lớp" (có ở tab C1, C2, C3). Mở rồi không đóng lại. Máy chủ chặn mọi thao tác với nhiệm vụ của chặng chưa mở (`423 CHUA_MO_CHANG`), không chỉ ẩn trên giao diện.
-4. **Học sinh** thấy thanh 4 chặng và danh sách nhiệm vụ theo chặng ở màn [Bài học](../../hoc-sinh/bai-hoc/README.md) ("chờ cô xem bài để mở chặng N" khi xong sớm), và điểm của các chặng **đã được chốt** ở màn [Em ở đâu](../../hoc-sinh/em-o-dau/README.md). Học sinh không thấy tên nhánh.
+3. **Mở chặng**: chặng 1 luôn mở. Chặng k (2–4) mở cho một em khi giáo viên đã chốt em đó ở chốt của chặng k−1, hoặc cho cả lớp khi giáo viên bấm "Mở chặng k cho cả lớp" (có ở tab C1, C2, C3). Mở rồi không đóng lại. Nhiệm vụ của chặng chưa mở cho em thì em không thấy (API trả 404), kể cả khi cô đã mở bài đó cho lớp.
+4. **Học sinh** không thấy chặng: chặng đã mở cho em chỉ quyết định em có thấy các bài cô [đã mở cho lớp](../tien-do-lop/README.md#mở-bài-cho-lớp) hay không. Màn [Em ở đâu](../../hoc-sinh/em-o-dau/README.md) hiện điểm của các chặng **đã được chốt**, không có tên nhánh.
 
 [Lớp đối chứng](../lop-hoc/README.md): không ghi được chốt (409), chặng chỉ mở bằng nút mở cho cả lớp; giáo viên vẫn xem điểm.
 

@@ -4,11 +4,14 @@ import { HOP_PHAN_NV, NV_DANH_MUC, chamTuKiem, tienDoCuaEm } from './nv.mjs'
 
 const XONG = new Set(['DA_NOP', 'DA_DUYET', 'CHO_DUYET'])   // đã nộp (kể cả đang chờ cô duyệt)
 
-export async function tongQuan(db, maHs) {
-  const td = await tienDoCuaEm(db, maHs)
+/** opts.choHocSinh: chỉ tính trên nhiệm vụ em thấy được (G17), để màn của em không lộ lộ trình. Giáo viên nhận đủ. */
+export async function tongQuan(db, maHs, { choHocSinh = false } = {}) {
+  const tdDu = await tienDoCuaEm(db, maHs)
+  const td = choHocSinh ? { ...tdDu, nv: tdDu.nv.filter((x) => x.hien) } : tdDu
+  const danhMuc = NV_DANH_MUC.filter((n) => td.nv.some((x) => x.ma === n.ma))
   const cb = await trangThaiChiBao(db, maHs)
   const truc = Object.entries(HOP_PHAN_NV).map(([ma, ten]) => {
-    const nvs = NV_DANH_MUC.filter((n) => n.hop_phan === ma)
+    const nvs = danhMuc.filter((n) => n.hop_phan === ma)
     const nop = td.nv.filter((x) => nvs.some((n) => n.ma === x.ma) && XONG.has(x.trang_thai))
     const cham = cb.filter((c) => c.hop_phan === ma && c.muc !== null)
     const ho = nop.filter((x) => x.ho_tro === 'CO_HO_TRO').length
@@ -42,7 +45,7 @@ export async function tongQuan(db, maHs) {
   const tiep = td.nv.find((x) => x.trang_thai === 'CAN_SUA') ?? td.nv.find((x) => x.trang_thai === 'CHUA_NOP') ?? null
   return {
     truc, khao_sat: td.khao_sat, muc_ho_tro: td.muc_ho_tro,
-    tien_do: { da_nop: daNop.length, tong: NV_DANH_MUC.length, cho_duyet: td.nv.filter((x) => x.trang_thai === 'CHO_DUYET').length },
+    tien_do: { da_nop: daNop.length, tong: danhMuc.length, cho_duyet: td.nv.filter((x) => x.trang_thai === 'CHO_DUYET').length },
     ho_tro: { tu_lam: daNop.length - coHoTro, co_ho_tro: coHoTro, ti_le_ho_tro: daNop.length ? Math.round((coHoTro / daNop.length) * 100) : 0 },
     canh_bao: canhBao, can_cai_thien: canCaiThien, viec_tiep: tiep?.ma ?? null,
   }

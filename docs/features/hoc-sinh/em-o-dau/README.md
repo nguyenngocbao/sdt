@@ -8,13 +8,13 @@ Cho em tự nhìn được tiến trình và cách mình học (tự làm hay c�
 
 ## Cách hoạt động
 
-Màn gồm các thẻ, xếp một cột trên điện thoại:
+Mọi con số tiến độ chỉ tính trên các bài em thấy được (bài cô đã mở hoặc em đã làm); không hiện tổng số bài của cả chủ đề. Màn gồm các thẻ, xếp một cột trên điện thoại:
 
-- **Bản đồ học tập**: radar 4 hợp phần (A Vấn đề, B Giải pháp, C Chế tạo, D Cải tiến) với ba lớp: tỉ lệ nhiệm vụ đã nộp, % bài nộp có gợi ý, mức trung bình cô đã chấm (trên 4). Trên hình chỉ ghi mã và %, tên hợp phần ở chú giải; bảng bên dưới ghi số liệu từng hợp phần.
+- **Bản đồ học tập**: radar 4 hợp phần (A Vấn đề, B Giải pháp, C Chế tạo, D Cải tiến) với ba lớp: tỉ lệ bài đã nộp trong số bài em thấy của hợp phần, % bài nộp có gợi ý, mức trung bình cô đã chấm (trên 4). Trên hình chỉ ghi mã và %, tên hợp phần ở chú giải; bảng bên dưới ghi số liệu từng hợp phần.
 - **Em đã học thế nào**: số nhiệm vụ tự làm / có gợi ý, mức gợi ý hiện tại và lý do (xem [gợi ý](../bai-hoc/goi-y.md#thời-điểm-mở)).
 - **Lời nhắc** (khi có): chưa làm khảo sát; nhiệm vụ cô yêu cầu sửa; bỏ sót nhiệm vụ trước khi làm nhiệm vụ sau; dùng gợi ý ở ≥ 70% bài khi đã nộp ≥ 4; nộp nhanh dưới 1/5 thời lượng dự kiến; tự tin ≥ 4/5 ở NV01 nhưng tự kiểm NV02 đúng ≤ 1 câu.
 - **Cần cải thiện**: tối đa 3 chỉ báo đang ở mức 1–2, kèm lí do cô ghi.
-- **Điểm theo chặng**: chỉ các chặng cô đã chốt; điểm từng chặng (tối đa 2,5), cộng dồn, điểm chủ đề khi đủ 4 chặng. Không hiện tên nhánh. Cách tính: [Chốt chặng](../../giao-vien/chot-chang/README.md#khái-niệm-chính).
+- **Điểm theo chặng**: chỉ các chặng cô đã chốt; điểm từng chặng (tối đa 2,5), cộng dồn, điểm chủ đề khi đủ 4 chặng. Không hiện tên nhánh hay số chặng còn lại. Cách tính: [Chốt chặng](../../giao-vien/chot-chang/README.md#khái-niệm-chính).
 - **Lộ trình của em**: chỉ bản cô đã xác nhận; mỗi bài luyện có hướng dẫn, nơi làm, thời lượng, ô viết bài làm (tối đa 4000 ký tự) và các bài em đã gửi. Cách sinh lộ trình: [Chấm](../../giao-vien/cham/README.md#lộ-trình-cá-nhân).
 - **Mức thầy cô đã chấm**: 12 chỉ báo theo hợp phần, trạng thái, mức, bối cảnh.
 

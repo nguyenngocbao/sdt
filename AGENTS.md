@@ -19,7 +19,7 @@ Nguồn của lệnh là `scripts` trong [package.json](package.json); cách d�
 | `server/src/khao-sat.mjs`, `src/components/nv/KhaoSat.tsx` | [Khảo sát](docs/features/hoc-sinh/khao-sat/README.md) | [luật](docs/modules/luat/README.md) |
 | `server/src/nv*.mjs`, `lop-nv.mjs`, `src/components/hs/`, `src/screens/ManI_BaiHoc.tsx` | [Bài học](docs/features/hoc-sinh/bai-hoc/README.md), [Gợi ý](docs/features/hoc-sinh/bai-hoc/goi-y.md) | [luật](docs/modules/luat/README.md) |
 | `server/src/tong-quan.mjs`, `src/screens/ManJ_TongQuan.tsx`, `src/components/hoso/LoTrinhCaNhan.tsx`, `Radar.tsx` | [Em ở đâu](docs/features/hoc-sinh/em-o-dau/README.md) | |
-| `src/screens/ManL_TienDoLop.tsx` | [Tiến độ lớp](docs/features/giao-vien/tien-do-lop/README.md) | |
+| `server/src/mo-bai.mjs`, `src/screens/ManL_TienDoLop.tsx`, `src/components/nv/MoBai.tsx` | [Tiến độ lớp](docs/features/giao-vien/tien-do-lop/README.md), [Bài học](docs/features/hoc-sinh/bai-hoc/README.md#khái-niệm-chính) | [API](docs/modules/api/README.md) |
 | `src/screens/ManM_DuyetBai.tsx`, `CongBoNv03.tsx` | [Duyệt bài](docs/features/giao-vien/duyet-bai/README.md) | |
 | `server/src/danh-gia.mjs`, `chi-bao.mjs`, `lo-trinh.mjs`, `nhiem-vu.mjs`, `src/screens/ManE_Cham.tsx`, `LoTrinhGv.tsx` | [Chấm](docs/features/giao-vien/cham/README.md) | [luật](docs/modules/luat/README.md) |
 | `server/src/luat-chot.mjs`, `chot.mjs`, `chang.mjs`, `src/screens/ManN_ChotChang.tsx` | [Chốt chặng](docs/features/giao-vien/chot-chang/README.md) | [luật](docs/modules/luat/README.md) |

@@ -27,6 +27,7 @@ Schema do Flyway quản lý trong `server/db/migrations/V<n>__<mo_ta>.sql`; cộ
 | `nhan_gia_thuyet` | V14 | Có | Nhãn giả thuyết NV01 giáo viên gắn | [Chốt chặng](../../features/giao-vien/chot-chang/README.md) |
 | `quyet_dinh_nhanh` | V14 | Có | Gợi ý nhánh, quyết định, lí do, bài bù, dữ liệu đầu vào, phiên bản luật | Chốt chặng |
 | `mo_chang` | V15 | Có | Chặng đã mở cho cả lớp | Chốt chặng |
+| `mo_bai` | V16 | Có | Giáo viên mở/đóng từng nhiệm vụ cho lớp; dòng mới nhất của mỗi nhiệm vụ quyết định | [Tiến độ lớp](../../features/giao-vien/tien-do-lop/README.md) |
 
 ## Bảng cũ không còn dùng
 

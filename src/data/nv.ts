@@ -19,10 +19,11 @@ export type Anh = Record<string, string[]>
 export type TrangThaiNv = 'CHUA_NOP' | 'DA_NOP' | 'CHO_DUYET' | 'DA_DUYET' | 'CAN_SUA'
 export type MucHoTro = 'NHIEU' | 'VUA' | 'IT'
 
-export interface DongTienDo { chang: number; chua_mo_chang: boolean; dang_lam: boolean; chua_mo: boolean; so_goi_y: number; ma: string; trang_thai: TrangThaiNv; bai_id: string | null; ho_tro: 'TU_LAM' | 'CO_HO_TRO' | null; so_lan_nop: number; nhan_xet: string | null; thoi_gian_giay: number | null }
+export interface DongTienDo { chang: number; hien: boolean; lop_mo: boolean; chua_mo_chang: boolean; dang_lam: boolean; chua_mo: boolean; so_goi_y: number; ma: string; trang_thai: TrangThaiNv; bai_id: string | null; ho_tro: 'TU_LAM' | 'CO_HO_TRO' | null; so_lan_nop: number; nhan_xet: string | null; thoi_gian_giay: number | null }
 export interface KhaoSatDaLam { phien_ban: string; diem: Record<string, number>; muc_ho_tro_ban_dau: MucHoTro; thoi_diem: string }
 export interface ChangCuaEm { so: number; ten: string; nv: string[]; mo: boolean; nguon: 'MAC_DINH' | 'CHOT' | 'LOP' | null }
-export interface TienDo { nv: DongTienDo[]; chang: ChangCuaEm[]; khao_sat: KhaoSatDaLam | null; muc_ho_tro: { muc: MucHoTro; ly_do: string[] }; nhom: string | null; goi_y_bat: boolean }
+/** Học sinh chỉ nhận nhiệm vụ em thấy được và không nhận `chang` (G17); giáo viên nhận đủ. */
+export interface TienDo { nv: DongTienDo[]; chang?: ChangCuaEm[]; khao_sat: KhaoSatDaLam | null; muc_ho_tro: { muc: MucHoTro; ly_do: string[] }; nhom: string | null; goi_y_bat: boolean }
 export interface AnhNop { khoa: string; data_url: string }
 export interface BaiNop { id: string; ma_nv: string; du_lieu: DuLieu; anh: AnhNop[]; thoi_diem: string; so_goi_y: number; quyet_dinh: 'DA_DUYET' | 'CAN_SUA' | null; nhan_xet: string | null }
 export interface Moc { man: number; du_lieu: DuLieu; anh: AnhNop[]; thoi_diem: string; ma_nv?: string }
@@ -70,7 +71,11 @@ export const layTongQuan = (): Promise<TongQuan> => request('/api/tong-quan/cua-
 
 /* Giáo viên */
 export interface HsTienDo { ma: string; ho_ten: string; nhom: string | null; nv: DongTienDo[]; khao_sat: { muc: MucHoTro } | null }
-export const layTienDoLop = (): Promise<{ nv: { ma: string; ten: string; can_gv_duyet: boolean }[]; hoc_sinh: HsTienDo[] }> => request('/api/gv/nv/tien-do')
+export const layTienDoLop = (): Promise<{ nv: { ma: string; ten: string; can_gv_duyet: boolean; mo: boolean }[]; hoc_sinh: HsTienDo[] }> => request('/api/gv/nv/tien-do')
+/** G17: giáo viên mở từng nhiệm vụ cho lớp đang chọn. */
+export interface BaiMo { ma: string; ten: string; noi_lam: string; phut: number; can_gv_duyet: boolean; mo: boolean; thoi_diem: string | null; so_hs: number; so_thay: number; so_da_nop: number }
+export const layMoBai = (): Promise<{ bai: BaiMo[]; tiep: string | null; so_dang_mo: number }> => request('/api/gv/mo-bai')
+export const ghiMoBai = (ma_nv: string, mo: boolean): Promise<{ ok: true; ma_nv: string; mo: boolean; da_co: boolean }> => request('/api/gv/mo-bai', { method: 'POST', body: JSON.stringify({ ma_nv, mo }) })
 export interface BaiChoDuyet { id: string; ma_hs: string; ho_ten: string; nhom: string | null; ma_nv: string; du_lieu: DuLieu; anh: AnhNop[]; thoi_diem: string; thay_the_cho: string | null }
 export const layHangChoDuyet = (): Promise<{ hang: BaiChoDuyet[] }> => request('/api/gv/nv/hang-cho')
 export const duyetBai = (id: string, quyet_dinh: 'DA_DUYET' | 'CAN_SUA', nhan_xet: string) => request(`/api/gv/nv/${id}/duyet`, { method: 'POST', body: JSON.stringify({ quyet_dinh, nhan_xet }) })
