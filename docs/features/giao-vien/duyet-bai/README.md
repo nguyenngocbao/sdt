@@ -13,6 +13,10 @@ Một số bước chỉ nên đi tiếp khi cô đã xem: bản vẽ có làm �
 - Học sinh có bài bị yêu cầu sửa: thấy nhận xét, được sửa mọi ô (bản đầu vẫn giữ trong mốc), gợi ý mở ngay không chờ ngưỡng thời gian, và mức gợi ý tăng một bậc về phía mở sớm ([gợi ý](../../hoc-sinh/bai-hoc/goi-y.md)).
 - **Công bố NV03** (ở đầu màn): giáo viên xem dự đoán NV01 mới nhất của từng em, chọn tối đa hai dự đoán để chiếu (ẩn tên) và viết phần chốt (tối đa 2000 ký tự); có thể công bố từng phần. Học sinh ở màn cần phần chốt thấy nội dung sau khi công bố. Công bố lại là bản mới, bản mới nhất được dùng.
 
+## Giao diện
+
+Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-kế-giao-diện-dùng-chung) với nền sáng, tiêu đề rõ, nút xanh lá và biểu mẫu nhất quán. Bảng rộng cuộn ngang trong vùng riêng trên điện thoại; các thao tác và phân quyền giữ nguyên.
+
 ## Vị trí
 
 `server/src/nv.mjs` (`hangChoDuyet`, `duyetNv`), `lop-nv.mjs` (`duDoanCuaLop`, `congBo`); giao diện `src/screens/ManM_DuyetBai.tsx`, `src/components/nv/CongBoNv03.tsx`. Bảng `nv_duyet` (chỉ thêm, một lần mỗi bài), `nv_cong_bo`.

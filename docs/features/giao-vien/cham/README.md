@@ -39,6 +39,10 @@ Giáo viên chấm 12 chỉ báo lõi theo mức M1–M4 trên bài nộp nhiệ
 - **Sinh đề xuất** (nút "Đề xuất lộ trình"): xét chỉ báo đã chấm ở mức 1–2; mỗi chỉ báo lấy bài luyện đúng chỉ báo và đúng mức, không có thì lấy bài đầu của chỉ báo; xếp mức thấp trước, cùng mức thì chỉ báo có hỗ trợ trước; tối đa 5 bài. Chưa có chỉ báo nào ở mức 1–2 thì không sinh được.
 - **Xác nhận**: giáo viên bỏ bớt bài (giữ ít nhất một) rồi xác nhận; mỗi bản đề xuất chỉ xác nhận một lần. Học sinh chỉ thấy bản xác nhận mới nhất, làm ở màn [Em ở đâu](../../hoc-sinh/em-o-dau/README.md).
 
+## Giao diện
+
+Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-kế-giao-diện-dùng-chung) với nền sáng, tiêu đề rõ, nút xanh lá và biểu mẫu nhất quán. Bảng rộng cuộn ngang trong vùng riêng trên điện thoại; các thao tác và phân quyền giữ nguyên.
+
 ## Vị trí
 
 - `server/src/chi-bao.mjs`, `danh-gia.mjs` (chấm, trạng thái), `nhiem-vu.mjs` (danh mục bài luyện), `lo-trinh.mjs`, `luat-chot.mjs` (điểm chặng).

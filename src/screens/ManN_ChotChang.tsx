@@ -98,7 +98,7 @@ export function ManN_ChotChang() {
   const hs = (dl?.hoc_sinh ?? []).filter((h) => !chiChuaChot || !h.quyet_dinh)
 
   return (
-    <>
+    <div className="sdt-checkpoint-page">
       <PageHead crumbs={['Lớp học', 'Chốt chặng']} title={<><MaMan ma="N" />Chốt chặng</>}
         sub="Hệ thống tính điểm chặng và gợi ý nhánh; thầy cô quyết định nhánh cho từng em. Học sinh không thấy tên nhánh." />
       <div className="mb-3"><Tabs tabs={CAC_CHOT} value={chot} onChange={setChot} /></div>
@@ -158,7 +158,7 @@ export function ManN_ChotChang() {
           </p>
         </>
       )}
-    </>
+    </div>
   )
 }
 

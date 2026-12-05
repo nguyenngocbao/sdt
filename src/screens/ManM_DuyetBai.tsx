@@ -17,7 +17,7 @@ export function ManM_DuyetBai() {
     try { await duyetBai(id, q, nx[id] ?? ''); d({ kieu: 'TOAST', noi_dung: q === 'DA_DUYET' ? 'Đã duyệt.' : 'Đã gửi yêu cầu sửa.' }); tai() } catch (e) { setLoi((e as Error).message) }
   }
   return (
-    <>
+    <div className="sdt-review-page">
       <PageHead crumbs={['Lớp', 'Duyệt bài']} title="Việc cần duyệt" sub="NV06 (bản vẽ), NV07 (đủ điều kiện thử tải), NV10 (kế hoạch vòng 2), NV11A (bản vẽ cải tiến). Duyệt xong, bước sau của học sinh mới mở." />
       <div className="mb-4"><CongBoNv03 /></div>
       {loi && <p role="alert" className="mb-3 text-sm text-rose-700">{loi}</p>}
@@ -29,6 +29,6 @@ export function ManM_DuyetBai() {
               <textarea rows={2} value={nx[b.id] ?? ''} onChange={(e) => setNx((x) => ({ ...x, [b.id]: e.target.value }))} className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-[13.5px] font-normal" /></label>
             <div className="mt-3 flex justify-end gap-2"><Nut bien="vang" onClick={() => quyet(b.id, 'CAN_SUA')}>Yêu cầu sửa</Nut><Nut bien="duyet" onClick={() => quyet(b.id, 'DA_DUYET')}>{b.ma_nv === 'NV07' ? 'Đủ điều kiện thử tải' : 'Duyệt'}</Nut></div>
           </Card>) })}</div>)}
-    </>
+    </div>
   )
 }

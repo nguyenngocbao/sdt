@@ -38,6 +38,10 @@ Ngoài ra có **chốt nhanh** trước tiết 1, không cần chấm mức.
 
 [Lớp đối chứng](../lop-hoc/README.md): không ghi được chốt (409), chặng chỉ mở bằng nút mở cho cả lớp; giáo viên vẫn xem điểm.
 
+## Giao diện
+
+Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-kế-giao-diện-dùng-chung) với nền sáng, tiêu đề rõ, nút xanh lá và biểu mẫu nhất quán. Bảng rộng cuộn ngang trong vùng riêng trên điện thoại; các thao tác và phân quyền giữ nguyên.
+
 ## Vị trí
 
 - Luật, ngưỡng, cách chia chặng, quy đổi điểm: `server/src/luat-chot.mjs`, **nơi duy nhất** để đổi; đổi số thì tăng `LUAT_CHOT_PHIEN_BAN` (hiện `luat-chot-v0.1-tam`).

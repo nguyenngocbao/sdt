@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/theme.css";
 
 /* ── Token thiết kế — lấy mẫu màu trực tiếp từ requirements/design ─────────── */
 @theme {
@@ -21,11 +22,11 @@
   --color-brand-800: #145334;
 
   /* Nền */
-  --color-page: #f5f9f5;
-  --color-line: #e1ebe3;
-  --color-ink: #17331f;
-  --color-ink-soft: #5b7186;
-  --color-ink-mute: #8a9db0;
+  --color-page: #faf9f6;
+  --color-line: #e2e8dd;
+  --color-ink: #153b2b;
+  --color-ink-soft: #57685d;
+  --color-ink-mute: #6f7e73;
 
   /* Pastel dùng cho thẻ */
   --color-mint:     #e3f7f2;
@@ -82,3 +83,81 @@
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise .28s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+
+/* Cổng học sinh: phong cách lớp học sáng, xanh lá và gợi mở tím. */
+.student-shell {
+  --color-page: #faf9f6;
+  --color-ink: #102f24;
+  --color-ink-soft: #536359;
+  --color-ink-mute: #6f7e73;
+  --color-line: #e4e8dd;
+  --student-purple: #6531a4;
+  --student-purple-soft: #f2eafd;
+  --student-hero: #eff7e9;
+  --student-shadow: 0 3px 7px #203b2010, 0 12px 30px #203b2008;
+  background: radial-gradient(ellipse at 0 0, #eaf3e5 0, transparent 32rem), radial-gradient(ellipse at 100% 30rem, #f5eff8 0, transparent 38rem), var(--color-page);
+  color: var(--color-ink);
+  line-height: 1.65;
+}
+.student-header { box-shadow: 0 2px 12px #163a2210; }
+.student-wordmark { display: flex; flex-shrink: 0; align-items: center; gap: 7px; font-size: 23px; font-weight: 800; letter-spacing: -.9px; }
+.student-wordmark > svg { width: 29px; height: 34px; color: var(--color-brand-600); fill: var(--color-brand-100); }
+.student-shell .student-tab-active { color: white; background: linear-gradient(180deg, #2c9944, #126035); box-shadow: inset 0 1px 1px #ffffff50, 0 2px 3px #133d2214; }
+.student-shell .card { border-radius: 20px; box-shadow: var(--student-shadow); }
+.student-intro { padding: 0 4px; }
+.student-intro .student-eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; color: var(--color-brand-700); font-size: 12px; font-weight: 700; }
+.student-eyebrow > span { width: 36px; height: 1px; background: currentColor; }
+.student-intro h1 { margin-top: 6px; font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -.8px; line-height: 1.3; }
+.student-intro > p:last-child { margin-top: 5px; color: var(--color-ink-soft); font-size: 15px; }
+.student-hero { display: flex; flex-direction: column; position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--color-line); border-radius: 24px; background: var(--student-hero); box-shadow: var(--student-shadow); }
+.student-hero-image { height: 190px; overflow: hidden; }
+.student-hero-image img { width: 100%; height: 100%; object-fit: cover; object-position: center 57%; }
+.student-hero-copy { position: relative; z-index: 1; padding: 22px; }
+.student-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: #e1f5d8; border: 1px solid #d2eac6; box-shadow: 0 2px 2px #1a3a1510; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--color-brand-800); }
+.student-hero h2 { margin-top: 12px; font-size: 25px; font-weight: 800; letter-spacing: -.6px; line-height: 1.3; text-wrap: balance; }
+.student-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13px; }
+.student-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.student-completed { display: flex; align-items: center; gap: 8px; margin: 20px 0 16px; color: var(--color-ink-soft); font-size: 13px; }
+.student-primary { display: inline-flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 13px; padding: 12px 20px; border-radius: 999px; background: linear-gradient(170deg, #2c9647, #096031); color: #fff; box-shadow: inset 0 1px 0 #ffffff40, 0 3px 6px #1b63331a; font-weight: 700; font-size: 15px; transition: filter .15s, transform .15s; }
+.student-primary:hover { filter: brightness(1.08); }
+.student-primary:active { transform: translateY(1px); }
+.student-wait { max-width: 32rem; margin-top: 15px; font-weight: 600; }
+.student-support { display: flex; gap: 13px; position: relative; overflow: hidden; border: 1px solid #e8dff0; border-left: 7px solid #ceb0f1; border-radius: 20px; background: linear-gradient(110deg, #fff, #fbf8ff); box-shadow: var(--student-shadow); padding: 20px 17px; }
+.student-support-icon { flex-shrink: 0; margin-top: 3px; color: var(--student-purple); }
+.student-support h2 { color: var(--student-purple); font-size: 20px; font-weight: 800; line-height: 1.35; letter-spacing: -.5px; }
+.student-support p { margin-top: 8px; color: var(--color-ink-soft); font-size: 14px; }
+.student-support-detail { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-top: 15px; border-radius: 12px; color: var(--student-purple); background: var(--student-purple-soft); font-size: 13px; }
+.student-text-link { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-top: 5px; color: var(--color-brand-700); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.student-list-heading { padding: 18px 20px; border-bottom: 1px solid var(--color-line); font-size: 18px; font-weight: 750; }
+.student-task-row { transition: background .15s; }
+.student-shell .field { padding: 13px 15px; border-color: #cfd9c9; border-radius: 12px; font-size: 15px; line-height: 1.7; background: #fffefb; }
+.student-shell .field::placeholder { color: #798477; }
+.student-shell .field:disabled { color: #5c695c; background: #f3f5ef; opacity: 1; }
+.student-shell textarea.field { min-height: 116px; }
+.student-task-sheet > header { padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--color-line); }
+.student-task-sheet > .space-y-4 > :not(:last-child) { margin-bottom: 22px; }
+.student-task-sheet label > span:first-child, .student-task-sheet legend > span { font-size: 15px; }
+.student-shell .student-hint { border-left: 5px solid #c6a9eb; background: linear-gradient(120deg, #faf7ff, #f2eafd); }
+.student-hint button { min-height: 44px; }
+.student-evidence { background: #f5f7f0; }
+.student-shell .student-task-sheet button { min-height: 44px; }
+.student-shell .student-task-sheet button.bg-brand-600 { border-radius: 999px; padding-left: 22px; padding-right: 22px; background: linear-gradient(165deg, #299345, #116035); }
+.student-shell .student-task-sheet figure { background: linear-gradient(#f1f5eb, #fffef8); border-radius: 15px; padding: 14px; }
+.student-shell main > :is(div,section) > h1 { letter-spacing: -.6px; }
+@media (min-width: 768px) {
+  .student-hero { min-height: 305px; display: block; }
+  .student-hero-image { position: absolute; inset: 0 0 0 42%; height: auto; }
+  .student-hero-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--student-hero), transparent 45%); }
+  .student-hero-copy { width: 62%; padding: 28px 34px; }
+  .student-hero h2 { font-size: 30px; }
+  .student-primary { width: auto; font-size: 17px; padding: 12px 27px; }
+  .student-support { padding: 25px 28px; gap: 20px; }
+  .student-support h2 { font-size: 26px; }
+  .student-list-heading { padding-left: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .student-shell * { scroll-behavior: auto; } .student-primary { transition: none; } }
+
+.student-shell .card > header h2 { font-size: 17px; line-height: 1.4; }
+.student-shell .card > header { padding-top: 20px; }
+.student-shell .student-task-sheet > header h2 { font-size: 22px; }
+@media (min-width: 768px) { .student-shell .student-task-sheet > header h2 { font-size: 26px; } }

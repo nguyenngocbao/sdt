@@ -1,5 +1,6 @@
+import { useAuth } from '../lib/auth'
 import { useEffect, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Sparkles, BookOpen, Lightbulb, PencilLine } from 'lucide-react'
 import { PageHead } from '../components/layout/PageHead'
 import { Card, Donut, KhoiLuuY, Trong } from '../components/ui/Ui'
 import { Radar } from '../components/nv/Radar'
@@ -10,13 +11,15 @@ import { LoTrinhCuaEm } from '../components/hoso/LoTrinhCaNhan'
 import { so } from '../data/chot'
 
 export function ManJ_TongQuan() {
+  const { user } = useAuth()
   const [t, setT] = useState<TongQuan | null>(null); const [loi, setLoi] = useState('')
   const [hs, setHs] = useState<HoSo | null>(null)
   useEffect(() => { layTongQuan().then(setT).catch((e: Error) => setLoi(e.message)); layHoSoCuaToi().then(setHs).catch(() => undefined) }, [])
   if (!t) return <><PageHead crumbs={['Em', 'Tổng quan']} title="Em đang ở đâu?" />{loi ? <p role="alert" className="text-sm text-rose-700">{loi}</p> : <Trong>Đang tải…</Trong>}</>
   return (
     <>
-      <PageHead crumbs={['Em', 'Tổng quan']} title="Em đang ở đâu?" sub="Bức tranh học của em qua các bài cô đã mở" />
+      <div className="sdt-profile-intro"><PageHead crumbs={['Em', 'Tổng quan']} title="Mỗi bước tiến đều có ý nghĩa." sub={`${user?.ho_ten.split(' ').slice(-2).join(' ') ?? 'Em'}, đây là bức tranh học tập từ những bài cô đã mở.`} />
+        <div className="sdt-profile-stats"><div><BookOpen size={22} /><span><strong>{t.tien_do.da_nop}</strong> bài đã nộp</span></div><div><PencilLine size={22} /><span><strong>{t.ho_tro.tu_lam}</strong> nhiệm vụ tự làm</span></div><div><Lightbulb size={22} /><span><strong>{t.ho_tro.co_ho_tro}</strong> nhiệm vụ có gợi ý</span></div></div></div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Bản đồ học tập" sub="4 hợp phần của bài thiết kế"><Radar truc={t.truc} />
           <table className="mt-3 w-full text-[12.5px]"><thead><tr className="border-b border-line text-left text-ink-soft"><th className="py-1">Hợp phần</th><th>Đã nộp</th><th>Có gợi ý</th><th>Cô chấm</th></tr></thead>

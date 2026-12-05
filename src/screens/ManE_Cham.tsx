@@ -22,7 +22,7 @@ export function ManE_Cham() {
     layDanhMuc().then((r) => setDm(r.nv)).catch(() => undefined)
   }, [])
   return (
-    <>
+    <div className="sdt-grading-page">
       <PageHead crumbs={['Lớp học', 'Chấm']} title={<><MaMan ma="E" />Chấm chỉ báo</>} sub="Mức M1–M4 trên bài nộp của từng nhiệm vụ" />
       {loi && <p role="alert" className="mb-3 text-sm text-amber-800">{loi}</p>}
       {RUBRIC_LA_BAN_TAM && <div className="mb-4"><KhoiLuuY>Đang dùng bảng mô tả mức tạm ({RUBRIC_PHIEN_BAN}). Mỗi lần chấm ghi kèm tên bảng này, nên khi có bảng chính thức vẫn phân biệt được lần chấm cũ.</KhoiLuuY></div>}
@@ -39,7 +39,7 @@ export function ManE_Cham() {
           {ma && <ChamMotEm key={ma} ma={ma} dm={dm} />}
         </div>
       )}
-    </>
+    </div>
   )
 }
 

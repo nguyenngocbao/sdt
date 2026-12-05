@@ -21,6 +21,10 @@ Học sinh chỉ thấy những bài cô đã mở ([luật hiển thị](../../
 - **Chọn một em**: hiện điểm khảo sát ba thang con, radar 4 hợp phần, số bài tự làm / có gợi ý, các lời nhắc giống màn [Em ở đâu](../../hoc-sinh/em-o-dau/README.md), và từng bài nộp theo nhiệm vụ kèm nhận xét duyệt.
 - Chấm theo chỉ báo làm ở màn [Chấm](../cham/README.md); màn này chỉ xem bài theo nhiệm vụ.
 
+## Giao diện
+
+Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-kế-giao-diện-dùng-chung) với nền sáng, tiêu đề rõ, nút xanh lá và biểu mẫu nhất quán. Bảng rộng cuộn ngang trong vùng riêng trên điện thoại; các thao tác và phân quyền giữ nguyên.
+
 ## Vị trí
 
 `server/src/mo-bai.mjs` (mở/đóng bài), `chang.mjs` (`baiMoCuaLop`), `nv.mjs` (`tienDoLop`, `chiTietEmChoGv`, luật hiển thị trong `tienDoCuaEm`), `tong-quan.mjs`; giao diện `src/screens/ManL_TienDoLop.tsx`, `src/components/nv/MoBai.tsx`. API `/api/gv/mo-bai`, `/api/gv/nv/tien-do`, `/api/gv/nv/hoc-sinh/:ma` ([bảng route](../../../modules/api/api.md)). Bảng `mo_bai` (chỉ thêm).

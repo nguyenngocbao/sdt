@@ -9,7 +9,7 @@ export function LoTrinhCuaEm() {
   const tai = useCallback(() => { layLoTrinhCuaToi().then((r) => { setLt(r.lo_trinh); setLoi('') }).catch((e: Error) => setLoi(e.message)) }, [])
   useEffect(tai, [tai])
   return (
-    <Card title="Việc tiếp theo của em" sub="Thầy cô chọn từ những chỗ em còn có thể tiến thêm. Em làm theo thứ tự hoặc chọn việc em muốn trước.">
+    <Card className="sdt-support-card" title="Việc tiếp theo của em" sub="Thầy cô chọn từ những chỗ em còn có thể tiến thêm. Em làm theo thứ tự hoặc chọn việc em muốn trước.">
       {loi && <p role="alert" className="text-sm text-amber-800">{loi}</p>}
       {lt === undefined ? <Trong>Đang tải…</Trong> : lt === null ? <Trong>Thầy cô chưa gửi lộ trình cho em. Khi có, các việc sẽ hiện ở đây.</Trong> : (
         <ol className="space-y-3">{lt.muc.map((m) => <ViecLoTrinh key={m.nhiem_vu_id} m={m} xong={tai} />)}</ol>

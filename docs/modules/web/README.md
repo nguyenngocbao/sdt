@@ -34,9 +34,24 @@ Màn nào thuộc chức năng nào: bảng trong [AGENTS.md](../../../AGENTS.md
 - Cổng học sinh viết cho điện thoại trước: class gốc cho màn hẹp, mở rộng bằng `sm:` (640px), `md:` (768px), `lg:`. Vùng chạm tối thiểu 44px (`Nut` thường có `min-h-11` dưới `sm`).
 - Biến CSS `--chan-duoi` (đặt trong `ShellHocSinh`) là chiều cao thanh tab đáy; mọi thanh dính đáy, hộp nổi, toast đặt `bottom: calc(var(--chan-duoi, 0px) + …)`.
 - Ô nhập chữ 16px dưới 640px (`src/index.css`) để iOS không phóng to.
-- Màu dùng token trong `@theme` của `src/index.css` (`brand-*`, `nav-*`, `ink`, `line`, `page`), không viết mã màu rời trừ biểu đồ.
+- Màu giao diện chung ở `src/styles/theme.css` (`--sdt-*`), token Tailwind ở `@theme` trong `src/index.css` (`brand-*`, `ink`, `line`, `page`). Không rải mã màu vào màn; màu biểu đồ giữ theo ý nghĩa dữ liệu.
 - Thành phần dùng chung (`Card`, `Nut`, `Chip`, `ProgressBar`, `Toast`…) ở `src/components/ui/Ui.tsx`.
 - Chữ hiển thị tiếng Việt có dấu, xưng "em" với học sinh.
+
+## Thiết kế giao diện dùng chung
+
+- `src/styles/theme.css`: nền giấy sáng, xanh lá cho hành động chính, tím cho hỗ trợ, viền dịu và thẻ bo 20px. Phong cách thống nhất giữa đăng nhập, học sinh, giáo viên và quản trị.
+- `Card`, `Nut`, `PageHead`, `Trong` là thành phần dùng chung. `Nut` ghi `data-variant` để CSS phân biệt nút chính, phụ, cảnh báo và trạng thái disabled; `Card` giữ `data-tone` cho màu ngữ nghĩa.
+- `DangNhap.tsx`: ảnh chủ đề và form riêng theo vai trò, một cột trên mobile và hai cột từ 1024px. Không có chuyển cổng ngay trong form.
+- `Shell.tsx`: thanh bên trắng có thể thu gọn, mục đang chọn xanh lá; mobile mở bằng menu; thanh đầu có bộ chọn lớp và tài khoản. Không có ô tìm kiếm hay nút thông báo chưa có dữ liệu.
+- Bảng rộng giữ cuộn ngang trong vùng riêng, không làm tràn trang. Bảng tiến độ giữ cố định cột tên khi cuộn; form và hộp thoại giữ tên trường và callback nghiệp vụ.
+- Học sinh: khảo sát có thanh tiến độ theo số câu đã chọn, tổng quan có số liệu tóm tắt từ API, hướng dẫn chia thẻ và đánh số bước. Không đổi thuật toán, phiên, phân quyền hoặc quy tắc mở bài.
+
+### Phần riêng của cổng học sinh
+
+- Class gốc `sdt-app` áp dụng thiết kế chung; `student-shell` trong `ShellHocSinh.tsx` bổ sung bố cục học sinh, `sdt-teacher-shell` trong `Shell.tsx` bổ sung thanh bên và bảng giáo viên/quản trị.
+- Các class `student-*` ở cuối `src/index.css` phụ trách khung, thẻ nhiệm vụ, gợi mở và màn làm bài. Breakpoint gốc dành cho điện thoại, mở rộng ở 768px.
+- Ảnh chủ đề `src/assets/cau-giay.webp` được Vite đóng gói cùng màn Bài học. Ảnh được tạo bằng công cụ imagegen tích hợp, prompt: “White folded paper truss bridge on two wooden blocks, sunlit classroom desk, blurred plant and green chalkboard, photorealistic editorial photography, no text or UI.” Ảnh được tối ưu WebP, không tải từ dịch vụ ảnh ngoài khi học sinh dùng hệ thống.
 
 ## Kiểm tra
 

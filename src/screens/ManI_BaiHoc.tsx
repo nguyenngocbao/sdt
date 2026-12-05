@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, ChevronRight, Home, School, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ChevronRight, Clock3, Flag, Home, School, ShieldCheck, Sparkles, CircleHelp } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { Chip, Trong } from '../components/ui/Ui'
 import { KhaoSat } from '../components/nv/KhaoSat'
 import { Wizard } from '../components/hs/Wizard'
-import { HinhCau } from '../components/hs/HinhCau'
+import { useApp } from '../lib/store'
 import { layDanhMuc, layTienDo, TEN_MUC_HO_TRO, TEN_TRANG_THAI_NV, type DongTienDo, type NvDanhMuc, type TienDo } from '../data/nv'
+
+const anhCau = new URL('../assets/cau-giay.webp', import.meta.url).href
 
 const daXongNv = (x: DongTienDo) => x.trang_thai === 'DA_NOP' || x.trang_thai === 'DA_DUYET'
 
@@ -16,6 +18,7 @@ const daXongNv = (x: DongTienDo) => x.trang_thai === 'DA_NOP' || x.trang_thai ==
  */
 export function ManI_BaiHoc() {
   const { user } = useAuth()
+  const { d } = useApp()
   const [dm, setDm] = useState<NvDanhMuc[] | null>(null); const [td, setTd] = useState<TienDo | null>(null)
   const [mo, setMo] = useState<string | null>(null); const [loi, setLoi] = useState('')
   const tai = useCallback(() => { Promise.all([layDanhMuc(), layTienDo()]).then(([a, b]) => { setDm(a.nv); setTd(b) }).catch((e: Error) => setLoi(e.message)) }, [])
@@ -32,7 +35,7 @@ export function ManI_BaiHoc() {
   const cuaEm = dm.map((n) => ({ n, x: td.nv.find((y) => y.ma === n.ma) })).filter((d): d is { n: NvDanhMuc; x: DongTienDo } => !!d.x)
   const dangMo = cuaEm.filter((d) => !daXongNv(d.x))
   const daLam = cuaEm.filter((d) => daXongNv(d.x))
-  const tiep = dangMo.find((d) => d.x.trang_thai === 'CAN_SUA') ?? dangMo.find((d) => d.x.trang_thai === 'CHUA_NOP')
+  const tiep = dangMo.find((d) => !d.x.chua_mo && d.x.trang_thai === 'CAN_SUA') ?? dangMo.find((d) => !d.x.chua_mo && d.x.trang_thai === 'CHUA_NOP')
   const choDuyet = dangMo.filter((d) => d.x.trang_thai === 'CHO_DUYET')
   const loiCho = !cuaEm.length ? 'Hiện chưa có bài nào. Cô sẽ mở bài ở tiết học.'
     : choDuyet.length ? `Bài ${choDuyet.map((d) => d.n.ma).join(', ')} đang chờ cô duyệt. Cô duyệt xong em sẽ có bài tiếp theo.`
@@ -43,10 +46,10 @@ export function ManI_BaiHoc() {
     const tt = TEN_TRANG_THAI_NV[x.trang_thai], daXong = daXongNv(x)
     const dangLam = x.dang_lam && x.trang_thai === 'CHUA_NOP'
     return (
-      <li key={n.ma}><button onClick={() => setMo(n.ma)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-slate-100 sm:py-3 sm:hover:bg-slate-50">
+      <li key={n.ma}><button onClick={() => setMo(n.ma)} className="student-task-row flex w-full items-center gap-3 px-4 py-4 text-left active:bg-brand-50 sm:gap-4 sm:px-6 sm:py-5 sm:hover:bg-brand-50/50">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[12px] font-extrabold sm:h-9 sm:w-9 sm:text-[11px] ${daXong ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700'}`}>{daXong ? <Check size={17} /> : n.ma.replace('NV', '').replace(/^0/, '')}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold leading-snug text-ink sm:text-[13.5px]">{n.ten}</span>
+          <span className="block text-[15px] font-semibold leading-snug text-ink sm:text-[16px]">{n.ten}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-ink-soft sm:text-[11.5px]"><span>{n.ma}</span>
             <span className="flex items-center gap-1">{n.noi_lam === 'Ở nhà' ? <Home size={12} /> : <School size={12} />}{n.noi_lam}</span><span>{n.phut} phút</span>
             {n.can_gv_duyet && <span className="flex items-center gap-1"><ShieldCheck size={12} />Cô duyệt</span>}</span>
@@ -60,30 +63,38 @@ export function ManI_BaiHoc() {
   }
 
   return (
-    <div className="space-y-4">
-      <section className="card rise grid items-center gap-4 overflow-hidden bg-gradient-to-br from-brand-50 to-white p-4 sm:grid-cols-[1fr_200px] sm:p-5">
-        <div>
-          <h1 className="text-[20px] font-extrabold leading-snug text-ink sm:text-[24px]">Xin chào, {user.ho_ten.split(' ').slice(-2).join(' ')} 👋</h1>
-          <p className="mt-1 text-[14px] text-ink-soft">Thử thách: làm cây cầu giấy vượt nhịp 30 cm, không trụ giữa.</p>
-          {tiep ? <>
-            <p className="mt-3 text-[14px] text-ink sm:text-[13px]">Việc của em: <b>{tiep.n.ma} · {tiep.n.ten}</b> ({tiep.n.noi_lam.toLowerCase()}, khoảng {tiep.n.phut} phút)</p>
-            <button onClick={() => setMo(tiep.n.ma)} className="mt-3 min-h-12 w-full rounded-xl bg-brand-600 px-5 py-2.5 text-[15px] font-bold text-white shadow-sm active:bg-brand-700 sm:min-h-0 sm:w-auto sm:text-[14px] sm:hover:bg-brand-700">{tiep.x.trang_thai === 'CAN_SUA' ? 'Sửa theo nhận xét' : tiep.x.dang_lam ? 'Làm tiếp' : 'Bắt đầu làm bài'}</button>
-          </> : <p className="mt-3 text-[14px] font-semibold text-brand-700 sm:text-[13.5px]">{loiCho}</p>}
-          <p className="mt-3 text-[12px] text-ink-mute sm:text-[11.5px]">{td.goi_y_bat ? TEN_MUC_HO_TRO[td.muc_ho_tro.muc] : 'Lớp này làm bài không có gợi ý'}</p>
+    <div className="student-lessons space-y-5 md:space-y-6">
+      <div className="student-intro">
+        <p className="student-eyebrow">Công nghệ 10 · Cầu giấy chịu lực <span aria-hidden="true" /></p>
+        <h1>{user.ho_ten.split(' ').slice(-2).join(' ')}, tiếp tục theo cách của em nhé!</h1>
+        <p>Cùng một thử thách, hỗ trợ theo điều em đang cần.</p>
+      </div>
+      <section className="student-hero" aria-label="Việc tiếp theo của em">
+        <div className="student-hero-image"><img src={anhCau} alt="Mô hình cầu giàn bằng giấy trên hai điểm tựa trong lớp học" fetchPriority="high" /></div>
+        <div className="student-hero-copy">
+          <span className="student-kicker"><Flag size={16} fill="currentColor" aria-hidden="true" />Việc tiếp theo của em</span>
+          <h2>{tiep ? tiep.n.ten : 'Một bước nữa trên hành trình khám phá'}</h2>
+          {tiep && <div className="student-meta"><span><BookOpen size={17} />{tiep.n.ma}</span><span>{tiep.n.noi_lam === 'Ở nhà' ? <Home size={17} /> : <School size={17} />}{tiep.n.noi_lam}</span><span><Clock3 size={17} />Khoảng {tiep.n.phut} phút</span></div>}
+          <p className="student-completed"><Check size={17} />{daLam.length ? `Em đã hoàn thành ${daLam.length} bài đang mở` : 'Bắt đầu bằng ý tưởng của chính em'}</p>
+          {tiep ? <button onClick={() => setMo(tiep.n.ma)} className="student-primary">{tiep.x.trang_thai === 'CAN_SUA' ? 'Sửa theo nhận xét của cô' : tiep.x.dang_lam ? 'Tiếp tục từ chỗ em dừng' : 'Bắt đầu khám phá'}<ArrowRight size={22} /></button> : <p className="student-wait" role="status">{loiCho}</p>}
         </div>
-        {/* Hình minh hoạ chỉ hiện khi đủ chỗ; trên điện thoại ưu tiên nút "Việc của em". */}
-        <div className="hidden sm:block"><HinhCau ten="gian" /></div>
       </section>
-
+      {td.goi_y_bat && <section className="student-support">
+        <Sparkles className="student-support-icon" size={30} aria-hidden="true" />
+        <div className="min-w-0 flex-1"><h2>Một chút gợi mở, để em tự tìm ra</h2><p>Em cứ bắt đầu bằng suy nghĩ của mình. Khi cần, em có thể xin một câu hỏi gợi mở trong bài học.</p>
+          <div className="student-support-detail"><CircleHelp size={20} className="shrink-0" /><span>{TEN_MUC_HO_TRO[td.muc_ho_tro.muc]}. Gợi ý giúp em suy nghĩ, không viết đáp án thay em.</span></div>
+          <button className="student-text-link" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'H' })}>Tìm hiểu cách dùng gợi ý <ArrowRight size={16} /></button>
+        </div>
+      </section>}
       {dangMo.length > 0 && (
-        <section className="card overflow-hidden">
-          <h2 className="border-b border-line bg-brand-50/60 px-4 py-2.5 text-[14px] font-bold text-brand-800 sm:text-[13.5px]">Bài đang mở</h2>
+        <section className="card student-task-list overflow-hidden">
+          <h2 className="student-list-heading">Bài đang mở</h2>
           <ul className="divide-y divide-line">{dangMo.map(dongNv)}</ul>
         </section>
       )}
 
       {daLam.length > 0 && (
-        <details className="card group overflow-hidden">
+        <details className="card student-task-list group overflow-hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-[14px] font-bold text-ink sm:text-[13.5px]">
             <Check size={16} className="shrink-0 text-brand-600" />
             <span className="flex-1">Đã làm ({daLam.length})</span>

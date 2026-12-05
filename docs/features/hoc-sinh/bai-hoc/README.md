@@ -2,6 +2,13 @@
 
 Học sinh làm các nhiệm vụ cô đã mở cho lớp, mỗi nhiệm vụ là chuỗi màn; hệ thống tự lưu nháp, giữ bản đầu ở các mốc. Em không thấy trước lộ trình: bài chưa mở không hiện ở đâu cả.
 
+## Giao diện học sinh
+
+- Đầu trang chào theo tên học sinh, thẻ “Việc tiếp theo của em” dùng ảnh cầu giấy minh họa. Nút chính ưu tiên bài cần sửa, sau đó bài chưa nộp đủ điều kiện; tiếp tục bản nháp nếu đang làm.
+- Chỉ hiện các bài máy chủ trả về, tách “Bài đang mở” và “Đã làm”; không hiện thanh chặng, bài chưa mở hay tổng số bài toàn chủ đề. Khối gợi mở giới thiệu cách dùng hỗ trợ, chỉ hiện ở lớp có gợi ý; không tự xin gợi ý thay học sinh.
+- Màn làm bài có tiêu đề lớn, thanh bước, vùng nhập thoáng và khối gợi ý tím. Ảnh đầu trang chỉ minh họa chủ đề, không thay các hình so sánh trong nhiệm vụ.
+- Trên điện thoại ảnh và nội dung xếp một cột; nút đi tiếp nằm trên thanh tab đáy. Trên desktop thẻ nhiệm vụ có ảnh bên phải, nội dung bên trái.
+
 ## Mục đích
 
 Chia bài thiết kế thành các bước nhỏ để em làm được trên điện thoại, cả ở nhà lẫn trên lớp, và ghi lại đúng em đã nghĩ gì trước và sau khi nhận hỗ trợ. Bản đầu (dự đoán, giả thuyết, tự kiểm lần đầu) là minh chứng cho nghiên cứu nên không sửa được.

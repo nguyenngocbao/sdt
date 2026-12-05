@@ -9,6 +9,10 @@ Hộp giới thiệu khi lần đầu vào cổng và màn Hướng dẫn, nội
 - Bước của học sinh: làm khảo sát 18 câu → làm bài cô đã mở → tự thử trước rồi mới nhận gợi ý → nộp bài, cô duyệt ở bốn nhiệm vụ → xem "Em đang ở đâu".
 - Bước của giáo viên: mở bài và theo dõi tiến độ lớp → duyệt bài và công bố phần chốt NV03 → chấm theo chỉ báo → giao lộ trình cá nhân.
 
+## Giao diện
+
+Màn Hướng dẫn chia thành các thẻ, bước dùng có số thứ tự và mô tả. Trên desktop các thẻ xếp hai cột khi đủ chỗ; trên điện thoại xếp một cột. Hộp giới thiệu dùng cùng nền sáng và nút xanh lá, giữ nguyên số bước và cơ chế nhớ đã xem.
+
 ## Vị trí
 
 Nội dung: `src/data/huongDan.ts`. Giao diện: `src/components/layout/GioiThieu.tsx`, `src/screens/ManH_HuongDan.tsx` ([module web](../../../modules/web/README.md)).

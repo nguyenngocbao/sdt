@@ -25,7 +25,7 @@ export function ManL_TienDoLop() {
   const tenHs = (ma: string) => lop.hoc_sinh.find((h) => h.ma === ma)?.ho_ten ?? ma
 
   return (
-    <>
+    <div className="sdt-progress-page">
       <PageHead crumbs={['Lớp', 'Tiến độ nhiệm vụ']} title="Tiến độ nhiệm vụ" sub="Mỗi hàng là một học sinh, mỗi cột là một nhiệm vụ" />
       <div className="mb-4"><MoBai sauKhiDoi={tai} /></div>
       <Card pad={false}>
@@ -67,6 +67,6 @@ export function ManL_TienDoLop() {
               {ct.gop_y.filter((g) => g.ma_nv === ma).map((g, i) => <p key={i} className="mt-2 text-[12.5px] text-ink-soft"><b>{g.ma_hs_gui === ct.hoc_sinh.ma ? `Em góp ý cho ${tenHs(g.ma_hs_nhan)}` : `${tenHs(g.ma_hs_gui)} góp ý cho em`}:</b> {Object.values(g.noi_dung).join(' · ')}</p>)}
             </Card>) })}
         </div>)}
-    </>
+    </div>
   )
 }

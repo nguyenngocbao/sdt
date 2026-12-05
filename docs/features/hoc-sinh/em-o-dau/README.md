@@ -8,6 +8,8 @@ Cho em tự nhìn được tiến trình và cách mình học (tự làm hay c�
 
 ## Cách hoạt động
 
+Đầu trang có lời chào và ba số liệu từ API: số bài đã nộp, số nhiệm vụ tự làm và số nhiệm vụ có gợi ý. Các thẻ dùng nền sáng, xanh lá cho tiến độ và tím cho hỗ trợ; số liệu trống không thay bằng dữ liệu minh họa.
+
 Mọi con số tiến độ chỉ tính trên các bài em thấy được (bài cô đã mở hoặc em đã làm); không hiện tổng số bài của cả chủ đề. Màn gồm các thẻ, xếp một cột trên điện thoại:
 
 - **Bản đồ học tập**: radar 4 hợp phần (A Vấn đề, B Giải pháp, C Chế tạo, D Cải tiến) với ba lớp: tỉ lệ bài đã nộp trong số bài em thấy của hợp phần, % bài nộp có gợi ý, mức trung bình cô đã chấm (trên 4). Trên hình chỉ ghi mã và %, tên hợp phần ở chú giải; bảng bên dưới ghi số liệu từng hợp phần.

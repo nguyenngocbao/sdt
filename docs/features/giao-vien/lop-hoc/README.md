@@ -43,6 +43,10 @@ Nút xuất trên màn này tải CSV của lớp đang chọn; chỉ giáo viê
 
 Tên cột chính xác: `BANG_XUAT` và hai nhánh `tong-hop`, `diem-chang` trong `server/src/xuat.mjs`.
 
+## Giao diện
+
+Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-kế-giao-diện-dùng-chung) với nền sáng, tiêu đề rõ, nút xanh lá và biểu mẫu nhất quán. Bảng rộng cuộn ngang trong vùng riêng trên điện thoại; các thao tác và phân quyền giữ nguyên.
+
 ## Vị trí
 
 `server/src/lop.mjs` (lớp, học sinh, quyền theo lớp), `xuat.mjs` (CSV), `app.mjs` (đặt nhóm); giao diện `src/screens/ManF_QuanLyLop.tsx`, chọn lớp ở thanh đầu `src/components/layout/Shell.tsx`. Bảng `lop_hoc`, `hoc_sinh`, `nguoi_dung` ([dữ liệu](../../../modules/csdl/du-lieu.md)).

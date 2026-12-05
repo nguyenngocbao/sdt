@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Leaf } from 'lucide-react'
 import { Card, KhoiLuuY, Nut, Trong } from '../ui/Ui'
 import { layKhaoSat, nopKhaoSat, type KhaoSatDe } from '../../data/nv'
 
@@ -17,16 +18,18 @@ export function KhaoSat({ xong }: { xong: () => void }) {
   const gui = async () => { setDang(true); try { await nopKhaoSat(tl); xong() } catch (e) { setLoi((e as Error).message) } finally { setDang(false) } }
   const bac = Array.from({ length: de.thang_diem.max - de.thang_diem.min + 1 }, (_, i) => i + de.thang_diem.min)
   return (
-    <Card title="Trước khi bắt đầu: 18 câu hỏi ngắn về em" sub="Khoảng 5 phút · không có đúng sai · không tính điểm">
+    <div className="sdt-survey mx-auto max-w-4xl"><div className="sdt-feature-intro"><span className="sdt-feature-symbol"><Leaf size={26} aria-hidden="true" /></span><p className="sdt-eyebrow">Trước khi bắt đầu</p><h1>Để hành trình phù hợp với em hơn.</h1><p>18 câu hỏi ngắn · Khoảng 5 phút · Không có đúng sai, không tính điểm</p></div>
+    <Card title="Em thấy mình thế nào?" sub="Chọn mức gần nhất với suy nghĩ của em.">
+      <div className="sdt-survey-progress"><span>Đã trả lời {daTraLoi}/{de.cau.length} câu</span><div role="progressbar" aria-label="Tiến độ khảo sát" aria-valuenow={daTraLoi} aria-valuemin={0} aria-valuemax={de.cau.length}><i style={{ width: `${de.cau.length ? daTraLoi / de.cau.length * 100 : 0}%` }} /></div></div>
       <KhoiLuuY className="mb-4">Câu trả lời giúp hệ thống chọn lúc nào nên mở gợi ý cho em. Hệ thống không dùng nó để xếp loại em. Em chọn từ {de.thang_diem.min} ({de.thang_diem.nhan_min.toLowerCase()}) đến {de.thang_diem.max} ({de.thang_diem.nhan_max.toLowerCase()}).</KhoiLuuY>
-      <ol className="space-y-6 sm:space-y-4">
+      <ol className="sdt-survey-questions">
         {de.cau.map((c, i) => (
           <li key={c.id}>
             <fieldset><legend className="mb-2 text-[15px] font-medium leading-snug text-ink sm:mb-1.5 sm:text-[13.5px]">{i + 1}. {c.nd}</legend>
               {/* Điện thoại: 7 ô chia đều một hàng (≥ 44px cao), không rớt dòng. */}
               <div className="grid gap-1.5 sm:flex sm:flex-wrap" style={{ gridTemplateColumns: `repeat(${bac.length}, minmax(0, 1fr))` }} role="radiogroup">
                 {bac.map((b) => (
-                  <label key={b} className={`grid h-11 cursor-pointer place-items-center rounded-lg text-[15px] font-semibold ring-1 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 sm:h-10 sm:w-10 sm:text-sm ${tl[c.id] === b ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-slate-300 hover:bg-brand-50'}`}>
+                  <label key={b} className={`grid h-11 cursor-pointer place-items-center rounded-lg text-[15px] font-semibold ring-1 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 sm:h-11 sm:w-11 sm:text-sm ${tl[c.id] === b ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-slate-300 hover:bg-brand-50'}`}>
                     <input type="radio" name={c.id} value={b} checked={tl[c.id] === b} onChange={() => setTl((x) => ({ ...x, [c.id]: b }))} className="sr-only" />{b}
                   </label>))}
               </div>
@@ -40,6 +43,6 @@ export function KhaoSat({ xong }: { xong: () => void }) {
         <span className="pl-2 text-[13px] font-semibold tabular-nums text-ink-soft sm:pl-0">{daTraLoi}/{de.cau.length} câu</span>
         <Nut bien="chinh" className="flex-1 sm:flex-none" disabled={!du || dang} onClick={gui}>{dang ? 'Đang gửi…' : du ? 'Xong, bắt đầu nhiệm vụ' : 'Trả lời đủ để tiếp tục'}</Nut>
       </div>
-    </Card>
+    </Card></div>
   )
 }

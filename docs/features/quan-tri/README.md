@@ -10,6 +10,10 @@ Tài khoản quản trị dùng cổng giáo viên ở `/quantri`, thấy mọi 
 - **Tạo tài khoản lẻ** (chỉ qua API, chưa có giao diện) cho mọi vai trò (mã, email, họ tên, vai trò, mật khẩu, lớp). Tạo học sinh thì tạo kèm hồ sơ học sinh; tạo giáo viên thì gán vào lớp đã chọn. Trùng mã hoặc email trả 409.
 - Mọi thao tác ghi nhật ký kiểm toán.
 
+## Giao diện
+
+Dùng cùng khung và thành phần với [cổng giáo viên](../giao-vien/README.md): thanh bên trắng, mục đang chọn xanh lá, bảng và biểu mẫu nền sáng. Phần phân công giáo viên vẫn chỉ hiện với quản trị.
+
 ## Vị trí
 
 `server/src/lop.mjs` (`/api/giao-vien`, `/api/lop/:id/giao-vien`), `server/src/app.mjs` (`/api/admin/nguoi-dung`); giao diện trong `src/screens/ManF_QuanLyLop.tsx`. Bảng `nguoi_dung`, `giao_vien_lop`.

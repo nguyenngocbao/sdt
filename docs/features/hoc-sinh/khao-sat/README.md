@@ -23,6 +23,10 @@ Em tự tin thấp cần gợi ý sớm hơn; em tự tin và thấy chủ đề
 3. Máy chủ tính điểm thang con và mức hỗ trợ, ghi một dòng vào `khao_sat_dau_vao`. Bản mới nhất được dùng.
 4. Mức hỗ trợ sau đó có thể tăng khi giáo viên yêu cầu sửa bài: xem [Gợi ý hệ thống](../bai-hoc/goi-y.md).
 
+## Giao diện
+
+Khối giới thiệu nền xanh nhạt giải thích mục đích; thanh tiến độ cập nhật theo số câu đã chọn. Các câu cách nhau bằng đường phân cách, nút gửi dính phía trên tab đáy trên điện thoại. Giữ đủ 7 mức, nhãn hai đầu, thứ tự câu và điều kiện trả lời đủ.
+
 ## Vị trí
 
 - Câu hỏi, cách tính, ngưỡng: `server/src/khao-sat.mjs` ([module luật](../../../modules/luat/README.md)).
@@ -32,6 +36,6 @@ Em tự tin thấp cần gợi ý sớm hơn; em tự tin và thấy chủ đề
 ## Giới hạn hiện tại
 
 - Bản dịch và hai ngưỡng 3,5 / 5,5 là giả thuyết, chưa thẩm định và chưa chạy thử với học sinh.
-- Giao diện hiện là một trang dài 18 câu; đang chờ chọn một trong ba mẫu thiết kế mới cho điện thoại.
+- Khảo sát nằm trong một trang dài 18 câu, mỗi câu có 7 mức; không chia trang.
 
 Lịch sử thay đổi: [changelog/](changelog/).

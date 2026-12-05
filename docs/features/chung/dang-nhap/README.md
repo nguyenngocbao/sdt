@@ -27,10 +27,10 @@ Học sinh là cổng mặc định ở gốc tên miền. Không có trang ch�
 
 ### Giao diện cổng học sinh trên điện thoại
 
-- Dưới 768px: thanh đầu gọn (chủ đề, lớp, nút giới thiệu, tài khoản) và thanh tab ở đáy (Bài học · Em ở đâu · Hướng dẫn). Từ 768px: tab lên thanh đầu, nội dung một cột.
+- Dưới 768px: thanh đầu gọn (thương hiệu SDT2.0, nút giới thiệu, tài khoản) và thanh tab ở đáy (Bài học · Em ở đâu · Hướng dẫn). Từ 768px: tab lên thanh đầu, vùng nội dung rộng tối đa 1152px; màn làm nhiệm vụ giới hạn 896px. Tên chủ đề và lớp hiển thị thêm từ 1280px.
 - Chạm lại tab đang mở thì màn về trạng thái đầu (đang làm nhiệm vụ thì về danh sách).
 - Nút đi tiếp, thanh gửi, hộp hỏi gợi ý luôn nằm trên thanh tab, không bị che. Bảng tài khoản và hộp giới thiệu mở từ đáy màn hình.
-- Trang đăng nhập trên điện thoại: dải thương hiệu ngắn, form ngay màn đầu.
+- Trang đăng nhập: nền sáng, thương hiệu SDT2.0 và nội dung riêng theo vai trò; desktop có ảnh chủ đề cạnh form, mobile gom một cột và ẩn ảnh lớn để ưu tiên form.
 
 ## Vị trí
 
@@ -40,7 +40,7 @@ Code: [module web](../../../modules/web/README.md) (entry cổng, khung, store),
 
 - Cookie phiên chung cả tên miền: một trình duyệt chỉ đăng nhập được một tài khoản cùng lúc.
 - Chưa có quên mật khẩu hay tự đổi mật khẩu; giáo viên đặt lại mật khẩu cho học sinh ở [Lớp học](../../giao-vien/lop-hoc/README.md).
-- Ô tìm kiếm ở cổng giáo viên đang tắt.
+- Cổng giáo viên/quản trị dùng thanh bên trắng, mục đang chọn xanh lá; có thể thu gọn trên desktop hoặc mở menu trên điện thoại. Thanh đầu giữ bộ chọn lớp, giới thiệu và tài khoản; không có tìm kiếm toàn hệ thống hay thông báo đẩy.
 - Chưa thử trên máy iOS/Android thật.
 
 Lịch sử thay đổi: [changelog/](changelog/).
