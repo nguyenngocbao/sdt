@@ -39,6 +39,12 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-sdt}:${POSTGRES_PASSWORD:-sdt}@postgres:5432/${POSTGRES_DB:-sdt}
       SESSION_SECRET: ${SESSION_SECRET:-thay-secret-khi-trien-khai}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # true chỉ ở staging/dev: tạo tài khoản mẫu Demo@123. Bản thật để false.
+      TAO_TAI_KHOAN_MAU: ${TAO_TAI_KHOAN_MAU:-false}
+      AI_NHA_CUNG_CAP: ${AI_NHA_CUNG_CAP:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
       NODE_ENV: production
     depends_on:
       migrate:

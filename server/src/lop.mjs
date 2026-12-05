@@ -18,9 +18,9 @@ function maLopTu(ten) { return boDau(ten).toUpperCase().replace(/[^A-Z0-9]+/g, '
 /** Các lớp người dùng được thấy: quản trị = tất cả, giáo viên = lớp được gán, học sinh = lớp của mình. */
 export async function cacLopCuaToi(pool, user) {
   const dem = `(SELECT count(*)::int FROM hoc_sinh h WHERE h.lop_id = l.id)`
-  if (user.vai_tro === 'QUAN_TRI') return (await pool.query(`SELECT l.id, l.ten, l.nam_hoc, ${dem} AS so_hoc_sinh FROM lop_hoc l ORDER BY l.id`)).rows
-  if (user.vai_tro === 'GIAO_VIEN') return (await pool.query(`SELECT l.id, l.ten, l.nam_hoc, ${dem} AS so_hoc_sinh FROM lop_hoc l JOIN giao_vien_lop g ON g.lop_id = l.id WHERE g.giao_vien_id = $1 ORDER BY l.id`, [user.id])).rows
-  return (await pool.query(`SELECT l.id, l.ten, l.nam_hoc, ${dem} AS so_hoc_sinh FROM lop_hoc l WHERE l.id = $1`, [user.lop_id])).rows
+  if (user.vai_tro === 'QUAN_TRI') return (await pool.query(`SELECT l.id, l.ten, l.nam_hoc, l.che_do, ${dem} AS so_hoc_sinh FROM lop_hoc l ORDER BY l.id`)).rows
+  if (user.vai_tro === 'GIAO_VIEN') return (await pool.query(`SELECT l.id, l.ten, l.nam_hoc, l.che_do, ${dem} AS so_hoc_sinh FROM lop_hoc l JOIN giao_vien_lop g ON g.lop_id = l.id WHERE g.giao_vien_id = $1 ORDER BY l.id`, [user.id])).rows
+  return (await pool.query(`SELECT l.id, l.ten, l.nam_hoc, l.che_do, ${dem} AS so_hoc_sinh FROM lop_hoc l WHERE l.id = $1`, [user.lop_id])).rows
 }
 
 /** Lớp đang làm việc của giáo viên: header hợp lệ → lớp mặc định nếu còn được gán → lớp đầu tiên → '' (không thấy gì). */
@@ -31,7 +31,7 @@ export function chonLopDangDay(cacLop, user, header) {
   return ids[0] ?? ''
 }
 
-async function coQuyenLop(pool, user, lopId) {
+export async function coQuyenLop(pool, user, lopId) {
   if (user.vai_tro === 'QUAN_TRI') return (await pool.query('SELECT 1 FROM lop_hoc WHERE id = $1', [lopId])).rowCount > 0
   return (await pool.query('SELECT 1 FROM giao_vien_lop WHERE giao_vien_id = $1 AND lop_id = $2', [user.id, lopId])).rowCount > 0
 }
@@ -122,8 +122,10 @@ export async function dinhTuyenLop(ctx, { method, path, input }) {
     const ten = input.ten === undefined ? null : String(input.ten).trim()
     const namHoc = input.nam_hoc === undefined ? null : String(input.nam_hoc).trim()
     if (ten === '' || namHoc === '') return loi(400, 'Tên lớp và năm học không được để trống.')
-    const { rows } = await pool.query('UPDATE lop_hoc SET ten = COALESCE($2, ten), nam_hoc = COALESCE($3, nam_hoc) WHERE id = $1 RETURNING id, ten, nam_hoc', [id, ten, namHoc])
-    await audit(user, 'SUA_LOP', `LOP:${id}`, { ten, nam_hoc: namHoc })
+    const cheDo = input.che_do === undefined ? null : String(input.che_do)
+    if (cheDo !== null && !['THUC_NGHIEM', 'DOI_CHUNG'].includes(cheDo)) return loi(400, 'Chế độ lớp phải là THUC_NGHIEM hoặc DOI_CHUNG.')
+    const { rows } = await pool.query('UPDATE lop_hoc SET ten = COALESCE($2, ten), nam_hoc = COALESCE($3, nam_hoc), che_do = COALESCE($4, che_do) WHERE id = $1 RETURNING id, ten, nam_hoc, che_do', [id, ten, namHoc, cheDo])
+    await audit(user, 'SUA_LOP', `LOP:${id}`, { ten, nam_hoc: namHoc, che_do: cheDo })
     return ok({ lop: rows[0] })
   }
 

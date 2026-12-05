@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { VaiTro } from '../types'
 
-export interface LopTom { id: string; ten: string; nam_hoc: string; so_hoc_sinh: number }
+export type CheDoLop = 'THUC_NGHIEM' | 'DOI_CHUNG'
+export interface LopTom { id: string; ten: string; nam_hoc: string; so_hoc_sinh: number; che_do?: CheDoLop }
 
 export interface NguoiDungDangNhap {
   id: string

@@ -71,20 +71,20 @@ export function Card({ title, sub, icon, action, children, className = '', pad =
 }) {
   const nen = tone ? { mint: 'bg-mint', sky: 'bg-sky', peach: 'bg-peach', lavender: 'bg-lavender', rose: 'bg-rose', sand: 'bg-sand' }[tone] : ''
   return (
-    <section className={`card ${nen} ${className}`}>
+    <section data-tone={tone} className={`card sdt-card ${nen} ${className}`}>
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 px-4 pb-1 pt-3.5">
+        <header className="sdt-card-heading flex flex-wrap items-start justify-between gap-3 px-5 pb-2 pt-5">
           <div className="flex min-w-0 items-center gap-2.5">
             {icon && <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{icon}</span>}
             <div className="min-w-0">
-              <h2 className="text-[14.5px] font-bold leading-tight text-ink">{title}</h2>
+              <h2 className="text-[17px] font-bold leading-snug text-ink">{title}</h2>
               {sub && <p className="mt-0.5 text-xs text-ink-soft">{sub}</p>}
             </div>
           </div>
           {action}
         </header>
       )}
-      <div className={pad ? 'px-4 pb-4 pt-2.5' : ''}>{children}</div>
+      <div className={pad ? 'sdt-card-body px-5 pb-5 pt-3' : ''}>{children}</div>
     </section>
   )
 }
@@ -106,13 +106,14 @@ export function Nut({ children, onClick, bien = 'phu', nho, className = '', ...r
     phu: 'bg-white text-ink ring-1 ring-slate-300 hover:bg-slate-50 disabled:text-slate-400 disabled:hover:bg-white',
     nhat: 'text-ink-soft hover:bg-slate-100',
     nguy: 'bg-white text-rose-700 ring-1 ring-rose-300 hover:bg-rose-50 disabled:text-slate-400 disabled:ring-slate-200 disabled:hover:bg-white',
-    duyet: 'bg-[#03a392] text-white hover:bg-[#028a7c] shadow-sm disabled:bg-slate-300 disabled:shadow-none',
+    duyet: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm disabled:bg-slate-300 disabled:shadow-none',
     vang: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100 disabled:opacity-50',
     xanh: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200 hover:bg-sky-100 disabled:opacity-50',
   }
   return (
     <button onClick={onClick} {...rest}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[10px] font-semibold transition disabled:cursor-not-allowed ${mau[bien]} ${nho ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2 text-[13px]'} ${className}`}>
+      data-variant={bien}
+      className={`sdt-button inline-flex items-center justify-center gap-2 rounded-full font-semibold transition disabled:cursor-not-allowed ${mau[bien]} ${nho ? 'px-2.5 py-1.5 text-xs' : 'min-h-11 px-4 py-2 text-[14px] sm:min-h-0 sm:text-[13px]'} ${className}`}>
       {children}
     </button>
   )
@@ -135,7 +136,7 @@ export function ProgressBar({ pct, tone = 'teal', cao = 6 }: { pct: number; tone
 }
 
 /** Vòng tiến độ */
-export function Ring({ pct, size = 96, stroke = 10, mau = '#0e8c93', children }: { pct: number; size?: number; stroke?: number; mau?: string; children?: ReactNode }) {
+export function Ring({ pct, size = 96, stroke = 10, mau = '#1f7a4d', children }: { pct: number; size?: number; stroke?: number; mau?: string; children?: ReactNode }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   return (
@@ -224,7 +225,7 @@ export function Toast() {
   }, [s.toast])
   if (!hien) return null
   return (
-    <div role="status" className="rise fixed bottom-5 left-1/2 z-[80] flex max-w-md -translate-x-1/2 items-start gap-3 rounded-xl bg-nav-900 px-4 py-3 text-[13px] leading-relaxed text-white shadow-2xl ring-1 ring-white/10">
+    <div role="status" style={{ bottom: 'calc(var(--chan-duoi, 0px) + 1rem)' }} className="rise fixed left-1/2 z-[80] flex w-[calc(100%-24px)] max-w-md -translate-x-1/2 items-start sm:w-auto gap-3 rounded-xl bg-nav-900 px-4 py-3 text-[13px] leading-relaxed text-white shadow-2xl ring-1 ring-white/10">
       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px]">✓</span>
       <span>{hien.noi_dung}</span>
       <button onClick={() => setHien(null)} aria-label="Đóng" className="ml-1 rounded p-0.5 text-white/60 hover:text-white"><X size={14} /></button>
@@ -233,7 +234,7 @@ export function Toast() {
 }
 
 export function Trong({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center text-[13px] text-ink-soft">{children}</p>
+  return <p className="sdt-empty rounded-2xl border border-dashed border-line bg-white/70 px-5 py-9 text-center text-[14px] leading-relaxed text-ink-soft">{children}</p>
 }
 
 /** Biểu đồ vành khuyên nhiều đoạn */

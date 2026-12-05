@@ -34,7 +34,7 @@ try {
   const dbUrl = new URL('postgresql://127.0.0.1/postgres'); dbUrl.port = String(dbPort); dbUrl.username = db.user; dbUrl.password = db.password
   const apiPort = await freePort()
   api = spawn(process.execPath, [fileURLToPath(new URL('../src/app.mjs', import.meta.url))], {
-    env: { ...process.env, PORT: String(apiPort), HOST: '127.0.0.1', DATABASE_URL: dbUrl.href, SESSION_SECRET: randomBytes(32).toString('hex'), COOKIE_SECURE: 'false' },
+    env: { ...process.env, PORT: String(apiPort), HOST: '127.0.0.1', DATABASE_URL: dbUrl.href, SESSION_SECRET: randomBytes(32).toString('hex'), COOKIE_SECURE: 'false', TAO_TAI_KHOAN_MAU: 'true' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   api.stdout.resume(); api.stderr.resume()
@@ -90,17 +90,20 @@ try {
   assert.equal(typeof hs2, 'string')
   console.log('PASS: thêm hàng loạt có rollback toàn bộ; mã HS nối tiếp; mật khẩu tự sinh dùng được.')
 
-  // 4. Học sinh mới nộp phiếu được (hoc_sinh có thật) và chỉ nằm trong lớp mới.
-  assert.equal((await req('POST', '/api/phieu', hs2, { loai: 'E2', chang: 2, noi_dung: { du_doan_tai_g: 800, cho_doan_yeu: 'mép điểm tựa' }, lan_thu: [] })).status, 201)
+  // 4. Học sinh mới làm khảo sát và nộp NV01 được (hoc_sinh có thật) và chỉ nằm trong lớp mới. Cô đã mở NV01 cho lớp (G17).
+  await db.query("INSERT INTO mo_bai (lop_id, ma_nv, mo) SELECT lop_id, 'NV01', true FROM hoc_sinh WHERE ma = $1", [tuSinh.ma])
+  const ks = Object.fromEntries(['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31'].map((k) => [k, 5]))
+  assert.equal((await req('POST', '/api/khao-sat', hs2, { tra_loi: ks })).status, 201)
+  assert.equal((await req('POST', '/api/nv/NV01/nop', hs2, { du_lieu: { du_doan_mau: 'A – Mẫu phẳng', du_doan_li_do: 'a', qs_a: 'a', qs_b: 'b', doi_chieu: 'c', van_de: 'a', rb_nhip: 'a', rb_tru: 'b', rb_vat_lieu: 'c', gia_thuyet: 'c', tu_tin_truoc: 3, giu_sua: 'Giữ cách giải thích ban đầu', li_do_giu_sua: 'x', tu_tin_sau: 3 } })).status, 201)
   assert.equal((await req('GET', '/api/lop/10A1/hoc-sinh', gv)).data.hoc_sinh.some((h) => h.ma === 'HS0849'), false)
-  console.log('PASS: học sinh mới nộp phiếu được; không lẫn sang lớp cũ.')
+  console.log('PASS: học sinh mới nộp NV01 được; không lẫn sang lớp cũ.')
 
   // 5. Lớp làm việc theo header x-lop-id; header lớp không được gán bị bỏ qua.
-  const lopMac = JSON.stringify((await req('GET', '/api/gv/lop?chang=0', gv)).data)
-  const lopMoi = JSON.stringify((await req('GET', '/api/gv/lop?chang=0', gv, undefined, { 'x-lop-id': 'LOP10A2' })).data)
+  const lopMac = JSON.stringify((await req('GET', '/api/gv/nv/tien-do', gv)).data)
+  const lopMoi = JSON.stringify((await req('GET', '/api/gv/nv/tien-do', gv, undefined, { 'x-lop-id': 'LOP10A2' })).data)
   assert.ok(lopMac.includes('HS0812') && !lopMac.includes('HS0849'))
   assert.ok(lopMoi.includes('HS0849') && !lopMoi.includes('HS0812'))
-  assert.ok(!JSON.stringify((await req('GET', '/api/gv/lop?chang=0', gv, undefined, { 'x-lop-id': 'KHONG-CO' })).data).includes('HS0849'))
+  assert.ok(!JSON.stringify((await req('GET', '/api/gv/nv/tien-do', gv, undefined, { 'x-lop-id': 'KHONG-CO' })).data).includes('HS0849'))
   console.log('PASS: đổi lớp bằng x-lop-id đổi dữ liệu "Lớp tôi"; header lạ bị bỏ qua.')
 
   // 6. Giáo viên khác không đụng được lớp; quản trị gán thì mới thấy.
@@ -121,9 +124,9 @@ try {
   assert.equal((await req('PUT', '/api/lop/LOP10A2/giao-vien', qt, { giao_vien_ids: ['GV01'] })).status, 200)
   assert.equal((await req('PUT', '/api/lop/10A1/giao-vien', qt, { giao_vien_ids: ['GV01'] })).status, 200)
   assert.deepEqual((await req('GET', '/api/lop', gv2)).data.lop, [])
-  const trong = JSON.stringify((await req('GET', '/api/gv/lop?chang=0', gv2)).data)
+  const trong = JSON.stringify((await req('GET', '/api/gv/nv/tien-do', gv2)).data)
   assert.ok(!trong.includes('HS0'), 'giáo viên không có lớp không được thấy học sinh nào')
-  assert.equal((await req('GET', '/api/gv/hang-cho', gv2)).status, 200)
+  assert.equal((await req('GET', '/api/gv/nv/hang-cho', gv2)).status, 200)
   console.log('PASS: giáo viên không còn lớp thì không thấy học sinh nào.')
 
   // 8. Đặt lại mật khẩu, khóa tài khoản, chuyển lớp.
