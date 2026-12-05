@@ -1,3 +1,4 @@
+import type { Diem } from '../../data/chot'
 import { request } from '../../lib/auth'
 import { CHI_BAO, RUBRIC_PHIEN_BAN } from '../../data/rubric'
 import type { AnhNop } from '../../data/nv'
@@ -22,7 +23,7 @@ export interface OChiBao {
 }
 export interface HoSo { hop_phan: Record<string, string>; chi_bao: OChiBao[] }
 export interface BaiCham { id: string; ma_nv: string; du_lieu: Record<string, string | number>; anh: AnhNop[]; thay_the_cho: string | null; so_goi_y: number; thoi_diem: string; quyet_dinh: 'DA_DUYET' | 'CAN_SUA' | null; nhan_xet: string | null }
-export interface DuLieuCham extends HoSo { hoc_sinh: { ma: string; ho_ten: string; nhom: string | null }; bai: BaiCham[] }
+export interface DuLieuCham extends HoSo { hoc_sinh: { ma: string; ho_ten: string; nhom: string | null }; bai: BaiCham[]; diem?: Diem }
 
 export const layHoSoCuaToi = (): Promise<HoSo> => request('/api/ho-so/cua-toi')
 export const layDuLieuCham = (maHs: string): Promise<DuLieuCham> => request(`/api/gv/cham/${encodeURIComponent(maHs)}`)

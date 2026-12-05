@@ -7,6 +7,7 @@ import { layTongQuan, TEN_MUC_HO_TRO, type TongQuan } from '../data/nv'
 import { layHoSoCuaToi, tenChiBao, type HoSo } from '../components/hoso/hoSo'
 import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from '../components/hoso/ChiBaoUi'
 import { LoTrinhCuaEm } from '../components/hoso/LoTrinhCaNhan'
+import { so } from '../data/chot'
 
 export function ManJ_TongQuan() {
   const [t, setT] = useState<TongQuan | null>(null); const [loi, setLoi] = useState('')
@@ -39,6 +40,18 @@ export function ManJ_TongQuan() {
             <ul className="space-y-2">{t.can_cai_thien.map((c) => <li key={c.chi_bao} className="text-[13px]"><b>{c.chi_bao}</b> · {tenChiBao(c.chi_bao)} <span className="text-ink-mute">(mức {c.muc})</span>{c.li_do && <span className="block text-ink-soft">{c.li_do}</span>}</li>)}</ul>)}
         </Card>
       </div>
+      {t.diem && (
+        <div className="mt-4"><Card title="Điểm theo chặng" sub={`Bài chia ${t.diem.so_chang} chặng, mỗi chặng tối đa 2,5 điểm. Điểm hiện ra khi thầy cô chốt xong chặng.`}>
+          {t.diem.chang.length === 0 ? <p className="text-[13px] text-ink-soft">Chưa có chặng nào được chốt.</p> : (
+            <ul className="divide-y divide-slate-100 text-[13px]">{t.diem.chang.map((c) => (
+              <li key={c.so} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>Chặng {c.so}. {c.ten} <span className="text-ink-mute">({c.chi_bao.map((x) => x.chi_bao).join(', ')})</span></span>
+                <span className="tabular-nums"><b>{so(c.diem)}</b>/{so(c.toi_da, 1)}</span>
+              </li>))}</ul>)}
+          {t.diem.chang.length > 0 && <p className="mt-2 text-[13px]">Cộng dồn: <b>{so(t.diem.luy_ke)}</b>{t.diem.diem_chu_de !== null && <> · Điểm chủ đề: <b>{so(t.diem.diem_chu_de)}/10</b></>}</p>}
+          <p className="mt-1 text-[12px] text-ink-soft">Mở gợi ý không làm em bị trừ điểm.</p>
+        </Card></div>
+      )}
       <div className="mt-4"><LoTrinhCuaEm /></div>
       {hs && (
         <div className="mt-4"><Card title="Mức thầy cô đã chấm" sub="12 chỉ báo của bài thiết kế; “có mở gợi ý” chỉ là cách em đã học ở lượt đó">

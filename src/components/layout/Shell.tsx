@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Bell, CheckCheck, ChevronDown, Table2, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
-  PanelLeftOpen, School, Search, X, type LucideIcon,
+  PanelLeftOpen, Route, School, Search, X, type LucideIcon,
 } from 'lucide-react'
 import { useApp, MAN_HINH_THEO_VAI_TRO, type ManHinh } from '../../lib/store'
 import { LogoMark } from '../art/Art'
@@ -17,6 +17,7 @@ const NAV: MucNav[] = [
   { nhan: 'Tiến độ lớp', icon: Table2, man: 'L' },
   { nhan: 'Duyệt bài', icon: CheckCheck, man: 'M' },
   { nhan: 'Chấm', icon: ListChecks, man: 'E' },
+  { nhan: 'Chốt chặng', icon: Route, man: 'N' },
   { nhan: 'Lớp học', icon: School, man: 'F' },
   { nhan: 'Hướng dẫn', icon: HelpCircle, man: 'H' },
 ]

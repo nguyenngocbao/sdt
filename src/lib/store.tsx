@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useState, type ReactNode, type Dispatch } from 'react'
 import type { VaiTro } from '../types'
 
-export type ManHinh = 'E' | 'F' | 'H' | 'L' | 'M'
+export type ManHinh = 'E' | 'F' | 'H' | 'L' | 'M' | 'N'
 
 export const MAN_HINH_THEO_VAI_TRO: Record<VaiTro, readonly ManHinh[]> = {
   HOC_SINH: ['H'],   // cổng học sinh có bố cục riêng (screens/CongHocSinh)
-  GIAO_VIEN: ['L', 'M', 'E', 'F', 'H'],
-  QUAN_TRI: ['L', 'M', 'E', 'F', 'H'],
+  GIAO_VIEN: ['L', 'M', 'E', 'N', 'F', 'H'],
+  QUAN_TRI: ['L', 'M', 'E', 'N', 'F', 'H'],
 }
 export const MAN_HINH_MAC_DINH: Record<VaiTro, ManHinh> = { HOC_SINH: 'H', GIAO_VIEN: 'L', QUAN_TRI: 'L' }
 

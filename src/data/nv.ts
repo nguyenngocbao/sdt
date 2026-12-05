@@ -45,7 +45,11 @@ export interface TongQuan {
   canh_bao: { loai: string; muc: 'nhac' | 'can_lam'; ma_nv?: string; noi_dung: string }[]
   can_cai_thien: { chi_bao: string; muc: number; li_do: string | null }[]
   viec_tiep: string | null
+  /** Chỉ có ở /api/tong-quan/cua-toi: điểm các chặng thầy cô đã chốt. */
+  diem?: DiemCongBo
 }
+
+import type { DiemCongBo } from './chot'
 
 export const layDanhMuc = (): Promise<{ nv: NvDanhMuc[]; hop_phan: Record<string, string> }> => request('/api/nv/danh-muc')
 export const layTienDo = (): Promise<TienDo> => request('/api/nv/cua-toi')

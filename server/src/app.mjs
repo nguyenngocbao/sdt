@@ -9,6 +9,8 @@ import { congBo, duDoanCuaLop, guiGopY, xemBanHoc } from './lop-nv.mjs'
 import { KHAO_SAT_CAU, KHAO_SAT_PHIEN_BAN, NGUON, THANG_CON, THANG_DIEM, nopKhaoSat } from './khao-sat.mjs'
 import { tongQuan } from './tong-quan.mjs'
 import { cacLopCuaToi, chonLopDangDay, dinhTuyenLop } from './lop.mjs'
+import { diemCongBo, duLieuChot, ghiChot, ghiNhanGiaThuyet } from './chot.mjs'
+import { tinhDiem } from './luat-chot.mjs'
 
 const PORT = Number(process.env.PORT ?? 4000)
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://sdt:sdt@localhost:5432/sdt'
@@ -150,7 +152,7 @@ const server = createServer(async (request, response) => {
       if (user.vai_tro !== 'HOC_SINH' || !user.hoc_sinh_id) return json(response, 403, { message: 'Chức năng dành cho học sinh.' })
       if (request.method === 'GET' && url.pathname === '/api/khao-sat') return json(response, 200, { phien_ban: KHAO_SAT_PHIEN_BAN, nguon: NGUON, cau: KHAO_SAT_CAU, thang_con: THANG_CON, thang_diem: THANG_DIEM, da_lam: (await tienDoCuaEm(pool, user.hoc_sinh_id)).khao_sat })
       if (request.method === 'POST' && url.pathname === '/api/khao-sat') { const k = await nopKhaoSat(pool, user, await body(request)); return json(response, k.code, k.data) }
-      if (request.method === 'GET' && url.pathname === '/api/tong-quan/cua-toi') return json(response, 200, await tongQuan(pool, user.hoc_sinh_id))
+      if (request.method === 'GET' && url.pathname === '/api/tong-quan/cua-toi') return json(response, 200, { ...(await tongQuan(pool, user.hoc_sinh_id)), diem: await diemCongBo(pool, user.hoc_sinh_id) })
       if (request.method === 'GET' && url.pathname === '/api/nv/cua-toi') return json(response, 200, await tienDoCuaEm(pool, user.hoc_sinh_id))
       const nvM = url.pathname.match(/^\/api\/nv\/(NV\d{2}[AB]?)(?:\/(bat-dau|goi-y|nop|nhap|moc|gop-y))?$/)
       if (nvM) {
@@ -195,6 +197,14 @@ const server = createServer(async (request, response) => {
         if (!(await canAccessHs(user, decodeURIComponent(nvHs[1])))) return json(response, 404, { message: 'Không tìm thấy học sinh.' })
         return json(response, 200, { ...(await chiTietEmChoGv(pool, decodeURIComponent(nvHs[1]))), tong_quan: await tongQuan(pool, decodeURIComponent(nvHs[1])) })
       }
+      if (request.method === 'GET' && url.pathname === '/api/gv/chot') { const k = await duLieuChot(pool, user, url.searchParams.get('chot') ?? ''); return json(response, k.code, k.data) }
+      if (request.method === 'POST' && url.pathname === '/api/gv/chot') {
+        const input = await body(request)
+        const k = await ghiChot(pool, user, input)
+        if (k.code === 201) await audit(user, 'CHOT_CHANG', `LOP:${user.lop_id}`, { chot: input.chot, so_ghi: k.data.so_ghi })
+        return json(response, k.code, k.data)
+      }
+      if (request.method === 'POST' && url.pathname === '/api/gv/chot/nhan-gia-thuyet') { const k = await ghiNhanGiaThuyet(pool, user, await body(request)); return json(response, k.code, k.data) }
       if (request.method === 'GET' && url.pathname === '/api/gv/xuat') {
         const k = await xuatCsv(pool, user, url.searchParams.get('bang') ?? '', url.searchParams.get('lop') ?? '')
         if (k.code !== 200) return json(response, k.code, k.data)
@@ -222,7 +232,8 @@ const server = createServer(async (request, response) => {
       const chamMatch = url.pathname.match(/^\/api\/gv\/cham\/([^/]+)$/)
       if (request.method === 'GET' && chamMatch) {
         if (!(await canAccessHs(user, chamMatch[1]))) return json(response, 404, { message: 'Không tìm thấy học sinh.' })
-        return json(response, 200, await duLieuCham(pool, chamMatch[1]))
+        const d = await duLieuCham(pool, chamMatch[1])
+        return json(response, 200, { ...d, diem: tinhDiem(d.chi_bao) })
       }
       if (request.method === 'POST' && url.pathname === '/api/gv/danh-gia') {
         const ketQua = await ghiDanhGia(pool, user, await body(request), canAccessHs)

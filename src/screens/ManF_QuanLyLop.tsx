@@ -148,7 +148,7 @@ export function ManF_QuanLyLop() {
               </select>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
-              {([['bai-nop', 'Bài nộp NV'], ['su-kien', 'Sự kiện học (bắt đầu, gợi ý)'], ['duyet', 'Duyệt của thầy cô'], ['khao-sat', 'Khảo sát đầu vào'], ['danh-gia', 'Đánh giá M1–M4'], ['tong-hop', 'Tổng hợp tự làm / có hỗ trợ']] as const).map(([b, nhan]) => (
+              {([['bai-nop', 'Bài nộp NV'], ['su-kien', 'Sự kiện học (bắt đầu, gợi ý)'], ['duyet', 'Duyệt của thầy cô'], ['khao-sat', 'Khảo sát đầu vào'], ['danh-gia', 'Đánh giá M1–M4'], ['tong-hop', 'Tổng hợp tự làm / có hỗ trợ'], ['diem-chang', 'Điểm theo chặng'], ['quyet-dinh-nhanh', 'Quyết định nhánh (gợi ý và của thầy cô)'], ['nhan-gia-thuyet', 'Nhãn giả thuyết NV01']] as const).map(([b, nhan]) => (
                 <a key={b} className="rounded-lg px-3 py-1.5 font-semibold ring-1 ring-slate-300 hover:bg-slate-50" href={`/api/gv/xuat?bang=${b}&lop=${encodeURIComponent(chon)}`} download>Tải {nhan} (CSV)</a>
               ))}
             </div>
