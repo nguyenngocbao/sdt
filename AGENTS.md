@@ -42,21 +42,14 @@ Nguồn của lệnh là `scripts` trong [package.json](package.json); cách d�
 
 ## Quy trình làm việc với AI
 
-Áp dụng cho mọi phiên làm việc (đã thống nhất với người phụ trách, Bảo).
+Áp dụng cho mọi phiên làm việc. Chỉ ghi vào đây những điều người phụ trách (Bảo) đã duyệt; đề xuất mới phải được duyệt trước khi thêm.
 
 1. **Đề xuất trước, code sau.** Khi được nhờ xem hoặc đề xuất, trình bày phương án để duyệt; chỉ sửa khi được giao triển khai ("Duyệt, code đi").
-2. **Giao diện: thiết kế duyệt rồi mới code.** Mọi việc FE (kể cả "thêm một video", một popup nhỏ) cần bản thiết kế chi tiết (bố cục, kích thước, cỡ chữ, màu, khoảng cách, trạng thái; dùng đúng token và font của dự án) gửi duyệt trước. Code khớp đúng bản duyệt; sau đó đo thông số thật và chụp màn thật đối chiếu; khác bản duyệt thì hỏi, không tự quyết. Việc nhỏ: bản mô tả ngắn kèm mẫu ASCII là đủ để duyệt.
-3. **UX tối giản** cho người chưa từng dùng hệ thống: mỗi màn một việc, lời thường, không mã nội bộ.
-4. **Hành động ra ngoài chỉ khi được nói rõ**: commit, push, mở hoặc sửa PR, xóa dữ liệu. Được duyệt cho việc nào thì làm việc đó, không suy rộng. Mật khẩu, token không in vào chat hay tài liệu.
-5. **Báo xong gồm**: đã sửa gì, kiểm tra thế nào (`npm run check`, `npm run test:db`, đo giao diện), phần nào chưa xác minh. Đổi code thì đổi docs và changelog cùng commit.
-6. **Xem thử**: dùng `npm run xem-thu` ([phát triển](docs/development.md#môi-trường-xem-thử-giữ-dữ-liệu-không-cần-docker)) để dữ liệu thử không mất khi sửa code.
-7. **Tiết kiệm ngữ cảnh** (đo ở G24: phiên dài kèm nhiều ảnh là khoản tốn nhất):
-   - Mỗi tính năng (G\<n\>) một phiên; cuối phiên commit nhánh và để tóm tắt trong changelog. Commit trước khi tách phiên, vì thay đổi chưa commit chỉ nằm trong thư mục của phiên đó.
-   - Đo thông số giao diện bằng JS (`getComputedStyle`, `getBoundingClientRect`) trước; chỉ chụp ảnh ở tỷ lệ ~0,5 và vùng cần xem, một lần ở cuối. Tránh đọc cả cây trợ năng; dùng `find` hoặc JS trả về dữ liệu gọn.
-   - Thiết kế mới dùng lại khung của bản trước và sửa bằng Edit, không viết lại cả trang.
-   - Lọc kết quả lệnh dài (`npm run check`, `test:db`) bằng `grep`/`tail`; chạy kiểm tra đầy đủ một lần cuối.
-   - Tài liệu hướng dẫn kèm ảnh viết một lần ở cuối đợt, dùng lại ảnh cũ.
-8. **Nghiên cứu**: bộ câu khảo sát và ngưỡng là giả thuyết chưa thẩm định; luôn nói rõ khi báo cáo và không gọi là thang chuẩn.
+2. **Giao diện: thiết kế duyệt rồi mới code.** Mọi việc FE (kể cả "thêm một video", một popup nhỏ) cần bản thiết kế chi tiết (bố cục, kích thước, cỡ chữ, màu, khoảng cách, trạng thái; dùng đúng token và font của dự án) gửi duyệt trước. Code khớp đúng bản duyệt; sau đó đo thông số thật và chụp màn thật đối chiếu; khác bản duyệt thì hỏi, không tự quyết.
+3. **Hành động ra ngoài chỉ khi được nói rõ**: commit, push, mở hoặc sửa PR, xóa dữ liệu. Được duyệt cho việc nào thì làm việc đó, không suy rộng. Mật khẩu, token không in vào chat hay tài liệu.
+4. **Báo xong gồm**: đã sửa gì, kiểm tra thế nào (`npm run check`, `npm run test:db`, đo giao diện), phần nào chưa xác minh. Đổi code thì đổi docs và changelog cùng commit.
+5. **Xem thử**: dùng `npm run xem-thu` ([phát triển](docs/development.md#môi-trường-xem-thử-giữ-dữ-liệu-không-cần-docker)) để dữ liệu thử không mất khi sửa code.
+6. **Nghiên cứu**: bộ câu khảo sát và ngưỡng là giả thuyết chưa thẩm định; luôn nói rõ khi báo cáo và không gọi là thang chuẩn.
 
 ## Không được làm
 
