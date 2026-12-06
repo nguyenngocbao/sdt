@@ -121,3 +121,34 @@ export function thuNhoAnh(file: File): Promise<string> {
     img.src = url
   })
 }
+
+/* ── G20: luồng giáo viên theo lớp ─────────────────────────────────────────── */
+export interface LopTrangChu { id: string; ten: string; nam_hoc: string; che_do: 'THUC_NGHIEM' | 'DOI_CHUNG'; si_so: number; bai_dang_hoc: { ma: string; ten: string; chang: number | null; so_da_nop: number } | null; so_bai_mo: number; tong_bai: number; so_viec: number }
+interface ViecChung { lop_id: string; lop_ten: string }
+export type ViecTrangChu = ViecChung & (
+  | { loai: 'DUYET'; id: string; ma_hs: string; ho_ten: string; ma_nv: string; nop_lai: boolean }
+  | { loai: 'KET_QUA_PHAN'; chot: MaChot; so_em: number; nv_moc: string }
+  | { loai: 'CHAM'; so: number; ma_nv: string[] }
+  | { loai: 'MO_BAI'; ma_nv: string; ten: string; dau_tien: boolean }
+  | { loai: 'THEM_HOC_SINH' })
+export const layTrangChu = (): Promise<{ lop: LopTrangChu[]; viec: ViecTrangChu[] }> => request('/api/gv/trang-chu')
+
+export type CanCo = 'DUYET' | 'CHAM' | null
+export interface EmTheoBai { ma: string; ho_ten: string; nhom: string | null; trang_thai: TrangThaiNv; dang_lam: boolean; hien: boolean; ho_tro: 'TU_LAM' | 'CO_HO_TRO' | null; so_goi_y: number; so_lan_nop: number; nop_id: string | null; cham: { chi_bao: string; trang_thai: string; muc: number | null }[]; can_co: CanCo }
+export interface BaiCuaLop { bai: { ma: string; ten: string; noi_lam: string; phut: number; can_gv_duyet: boolean; chang: number | null; mo: boolean; thoi_diem: string | null; chi_bao: string[] }; hoc_sinh: EmTheoBai[] }
+export const layBaiCuaLop = (ma: string): Promise<BaiCuaLop> => request(`/api/gv/bai/${encodeURIComponent(ma)}`)
+
+export interface HsTrongBang { ma: string; ho_ten: string; nhom: string | null; da_lam: number; diem: { chang: { so: number; diem: number; toi_da: number; du: boolean; so_da_cham: number }[]; luy_ke: number; diem_chu_de: number | null }; duyet: string[]; cham: { chi_bao: string; ma_nv: string }[] }
+export const layBangHocSinh = (): Promise<{ tong_bai: number; hoc_sinh: HsTrongBang[] }> => request('/api/gv/hoc-sinh-lop')
+
+/** Tên hiển thị cho giáo viên: "Bài 05" thay cho NV05 (mã NV chỉ hiện ở chế độ nghiên cứu). */
+export const tenBai = (ma: string) => `Bài ${ma.replace(/^NV/, '')}`
+/** Tên phần (chặng) theo lời thường. Nguồn là CHANG ở server/src/luat-chot.mjs; giữ khớp khi đổi. */
+export const TEN_PHAN: Record<number, string> = { 1: 'Hiểu vấn đề và kiến thức nền', 2: 'Đề xuất và chọn phương án', 3: 'Chế tạo và thử tải lần 1', 4: 'Cải tiến và báo cáo' }
+/** Mốc chốt theo lời thường: chốt nhanh là "Kiểm tra nhanh" trước bài 03, C1–CUOI là "Kết quả Phần k". */
+export const TEN_KET_QUA: Record<MaChot, string> = { NHANH: 'Kiểm tra nhanh trước bài 03', C1: 'Kết quả Phần 1', C2: 'Kết quả Phần 2', C3: 'Kết quả Phần 3', CUOI: 'Kết quả Phần 4' }
+/** Chỉ báo → bài mang minh chứng. Nguồn là CHI_BAO_NV ở server/src/chi-bao.mjs; giữ khớp khi đổi. */
+export const CHI_BAO_NV: Record<string, string> = {
+  'A2.3': 'NV01', 'B1.2': 'NV02', 'B1.3': 'NV03', 'B2.1': 'NV05', 'B2.3': 'NV05', 'C1.3': 'NV06',
+  'C3.1': 'NV07', 'D1.2': 'NV08', 'D2.3': 'NV09', 'D3.2': 'NV11A', 'D3.4': 'NV12', 'D4.2': 'NV12',
+}

@@ -7,6 +7,7 @@ import { duLieuCham, ghiDanhGia, hoSoCuaHocSinh } from './danh-gia.mjs'
 import { NV_DANH_MUC, HOP_PHAN_NV, TI_LE_NGUONG, HE_SO_MUC, batDauNv, chiTietEmChoGv, chiTietNv, danhMucChoEm, datNhom, duyetNv, hangChoDuyet, luuMoc, luuNhap, nopNv, nvHienChoEm, tienDoChoEm, tienDoCuaEm, tienDoLop, xinGoiY } from './nv.mjs'
 import { duLieuMoBai, ghiMoBai } from './mo-bai.mjs'
 import { viecCanLam } from './viec-can-lam.mjs'
+import { bangHocSinh, danhSachTheoBai, trangChu } from './lop-gv.mjs'
 import { congBo, duDoanCuaLop, guiGopY, xemBanHoc } from './lop-nv.mjs'
 import { KHAO_SAT_CAU, KHAO_SAT_PHIEN_BAN, NGUON, THANG_CON, THANG_DIEM, nopKhaoSat } from './khao-sat.mjs'
 import { tongQuan } from './tong-quan.mjs'
@@ -203,6 +204,10 @@ const server = createServer(async (request, response) => {
         return json(response, 200, { ...(await chiTietEmChoGv(pool, decodeURIComponent(nvHs[1]))), tong_quan: await tongQuan(pool, decodeURIComponent(nvHs[1])) })
       }
       if (request.method === 'GET' && url.pathname === '/api/gv/viec-can-lam') { const k = await viecCanLam(pool, user); return json(response, k.code, k.data) }
+      if (request.method === 'GET' && url.pathname === '/api/gv/trang-chu') { const k = await trangChu(pool, user); return json(response, k.code, k.data) }
+      if (request.method === 'GET' && url.pathname === '/api/gv/hoc-sinh-lop') { const k = await bangHocSinh(pool, user); return json(response, k.code, k.data) }
+      const baiLop = url.pathname.match(/^\/api\/gv\/bai\/([A-Z0-9]{3,6})$/)
+      if (request.method === 'GET' && baiLop) { const k = await danhSachTheoBai(pool, user, baiLop[1]); return json(response, k.code, k.data) }
       if (request.method === 'GET' && url.pathname === '/api/gv/mo-bai') { const k = await duLieuMoBai(pool, user); return json(response, k.code, k.data) }
       if (request.method === 'POST' && url.pathname === '/api/gv/mo-bai') {
         const input = await body(request)

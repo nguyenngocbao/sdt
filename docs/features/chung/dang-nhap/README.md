@@ -11,7 +11,7 @@ Học sinh chỉ thấy phần của học sinh, dùng tốt trên điện tho�
 | Cổng | Đường dẫn | Màn |
 |---|---|---|
 | Học sinh | `/` → `/bai-hoc`, `/tong-quan`, `/huong-dan` | [Bài học](../../hoc-sinh/bai-hoc/README.md), [Em ở đâu](../../hoc-sinh/em-o-dau/README.md), [Hướng dẫn](../huong-dan/README.md) |
-| Giáo viên | `/giaovien` → `/giaovien/hom-nay`, `lo-trinh`, `chot-chang`, `hoc-sinh`, `can-xu-ly`, `cai-dat-lop`, `lop-cua-toi`, `huong-dan` (đường dẫn cũ `tien-do`, `duyet-bai`, `cham`, `lop-hoc` chuyển sang màn mới) | [các màn giáo viên](../../giao-vien/README.md) |
+| Giáo viên | `/giaovien` → `/giaovien/trang-chu`; trong một lớp `/giaovien/lop`, `lop/bai-hoc`, `lop/hoc-sinh`, `lop/cai-dat`; `huong-dan` (đường dẫn cũ của G18, G19 chuyển sang màn mới) | [các màn giáo viên](../../giao-vien/README.md) |
 | Quản trị | `/quantri/…` | như giáo viên, thêm quyền [quản trị](../../quan-tri/README.md) |
 
 Học sinh là cổng mặc định ở gốc tên miền. Không có trang chọn cổng; trang đăng nhập không có liên kết sang cổng khác.

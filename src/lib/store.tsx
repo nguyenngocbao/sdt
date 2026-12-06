@@ -1,27 +1,35 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type Dispatch } from 'react'
 
-export type ManHinh = 'F' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'P' | 'T'
+export type ManHinh = 'F' | 'H' | 'I' | 'J' | 'L' | 'O' | 'P' | 'T'
 
-/** Đoạn URL của từng màn, nối sau gốc của cổng: /bai-hoc, /giaovien/hom-nay… */
+/** Màn nằm trong một lớp (cổng giáo viên): có menu riêng của lớp và đầu trang "← Tất cả lớp". */
+export const MAN_TRONG_LOP: readonly ManHinh[] = ['O', 'P', 'L', 'F']
+
+/** Đoạn URL của từng màn, nối sau gốc của cổng: /bai-hoc, /giaovien/lop/bai-hoc… */
 export const DUONG_DAN_MAN: Record<ManHinh, string> = {
   I: 'bai-hoc',
   J: 'tong-quan',
-  T: 'hom-nay',
-  P: 'lo-trinh',
-  L: 'hoc-sinh',
-  M: 'can-xu-ly',
-  N: 'chot-chang',
-  F: 'cai-dat-lop',
-  K: 'lop-cua-toi',
+  T: 'trang-chu',
+  O: 'lop',
+  P: 'lop/bai-hoc',
+  L: 'lop/hoc-sinh',
+  F: 'lop/cai-dat',
   H: 'huong-dan',
 }
 
-/** G19 — đường dẫn cũ của cổng giáo viên vẫn mở đúng nơi mới (kèm tham số nếu cần). */
+/** Đường dẫn cũ của cổng giáo viên (G19 trở về trước) vẫn mở đúng nơi mới. */
 const BI_DANH: Record<string, { man: ManHinh; tham_so?: Record<string, string> }> = {
   'tien-do': { man: 'L' },
-  'duyet-bai': { man: 'M' },
-  cham: { man: 'M', tham_so: { tab: 'cham' } },
+  'hoc-sinh': { man: 'L' },
+  'duyet-bai': { man: 'P' },
+  cham: { man: 'P' },
+  'can-xu-ly': { man: 'P' },
+  'lo-trinh': { man: 'P' },
+  'chot-chang': { man: 'P' },
+  'hom-nay': { man: 'O' },
   'lop-hoc': { man: 'F' },
+  'cai-dat-lop': { man: 'F' },
+  'lop-cua-toi': { man: 'T' },
 }
 
 /** Tham số trên URL của màn đang mở (?em=…&tab=…). Màn đọc khi dựng; đổi tham số bằng ganThamSo. */

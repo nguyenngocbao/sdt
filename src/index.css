@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/theme.css";
+@import "./styles/giao-vien.css";
 
 /* ── Token thiết kế — lấy mẫu màu trực tiếp từ requirements/design ─────────── */
 @theme {

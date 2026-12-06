@@ -19,13 +19,13 @@ Nguồn của lệnh là `scripts` trong [package.json](package.json); cách d�
 | `server/src/khao-sat.mjs`, `src/components/nv/KhaoSat.tsx` | [Khảo sát](docs/features/hoc-sinh/khao-sat/README.md) | [luật](docs/modules/luat/README.md) |
 | `server/src/nv*.mjs`, `lop-nv.mjs`, `src/components/hs/`, `src/screens/ManI_BaiHoc.tsx` | [Bài học](docs/features/hoc-sinh/bai-hoc/README.md), [Gợi ý](docs/features/hoc-sinh/bai-hoc/goi-y.md) | [luật](docs/modules/luat/README.md) |
 | `server/src/tong-quan.mjs`, `src/screens/ManJ_TongQuan.tsx`, `src/components/hoso/LoTrinhCaNhan.tsx`, `Radar.tsx` | [Em ở đâu](docs/features/hoc-sinh/em-o-dau/README.md) | |
-| `server/src/viec-can-lam.mjs`, `src/screens/ManT_HomNay.tsx`, menu và số việc trong `src/components/layout/Shell.tsx` | [Hôm nay](docs/features/giao-vien/hom-nay/README.md) | [web](docs/modules/web/README.md), [API](docs/modules/api/README.md) |
-| `server/src/mo-bai.mjs`, `src/screens/ManP_LoTrinhBai.tsx` | [Lộ trình bài](docs/features/giao-vien/lo-trinh-bai/README.md), [Bài học](docs/features/hoc-sinh/bai-hoc/README.md#khái-niệm-chính) | [API](docs/modules/api/README.md) |
-| `src/screens/ManL_TienDoLop.tsx`, `src/components/hoso/HoSoHocSinh.tsx` | [Học sinh (tiến độ lớp)](docs/features/giao-vien/tien-do-lop/README.md) | |
-| `src/screens/ManM_DuyetBai.tsx` (Cần xử lý), `CongBoNv03.tsx` | [Duyệt bài](docs/features/giao-vien/duyet-bai/README.md), [Chấm](docs/features/giao-vien/cham/README.md) | |
-| `server/src/danh-gia.mjs`, `chi-bao.mjs`, `lo-trinh.mjs`, `nhiem-vu.mjs`, `src/components/hoso/ChamChiBao.tsx`, `LoTrinhGv.tsx` | [Chấm](docs/features/giao-vien/cham/README.md) | [luật](docs/modules/luat/README.md) |
-| `server/src/luat-chot.mjs`, `chot.mjs`, `chang.mjs`, `src/screens/ManN_ChotChang.tsx` | [Chốt chặng](docs/features/giao-vien/chot-chang/README.md) | [luật](docs/modules/luat/README.md) |
-| `server/src/lop.mjs`, `xuat.mjs`, `src/screens/ManF_QuanLyLop.tsx` (Cài đặt lớp), `ManK_LopCuaToi.tsx` | [Lớp học](docs/features/giao-vien/lop-hoc/README.md), [Quản trị](docs/features/quan-tri/README.md) | |
+| `server/src/lop-gv.mjs`, `src/screens/ManT_TrangChu.tsx` | [Trang chủ](docs/features/giao-vien/trang-chu/README.md), [Giáo viên](docs/features/giao-vien/README.md) | [API](docs/modules/api/README.md) |
+| `server/src/viec-can-lam.mjs`, `src/screens/ManO_TongQuanLop.tsx`, menu hai tầng và số việc trong `src/components/layout/Shell.tsx`, giao diện giáo viên `src/styles/giao-vien.css` (theo bản thiết kế FE đã duyệt) | [Tổng quan lớp](docs/features/giao-vien/tong-quan-lop/README.md) | [web](docs/modules/web/README.md), [API](docs/modules/api/README.md) |
+| `server/src/mo-bai.mjs`, `src/screens/ManP_BaiHoc.tsx`, `src/components/gv/`, `CongBoNv03.tsx` | [Bài học (giáo viên)](docs/features/giao-vien/bai-hoc/README.md), [Duyệt bài](docs/features/giao-vien/duyet-bai/README.md), [Bài học (học sinh)](docs/features/hoc-sinh/bai-hoc/README.md#khái-niệm-chính) | [API](docs/modules/api/README.md) |
+| `src/screens/ManL_HocSinh.tsx`, `src/components/hoso/HoSoHocSinh.tsx` | [Học sinh](docs/features/giao-vien/hoc-sinh/README.md) | |
+| `server/src/danh-gia.mjs`, `chi-bao.mjs`, `lo-trinh.mjs`, `nhiem-vu.mjs`, `src/components/gv/KhungXuLy.tsx`, `LoTrinhGv.tsx` | [Chấm](docs/features/giao-vien/cham/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/luat-chot.mjs`, `chot.mjs`, `chang.mjs`, `src/components/gv/KetQuaPhan.tsx` | [Chốt chặng](docs/features/giao-vien/chot-chang/README.md) | [luật](docs/modules/luat/README.md) |
+| `server/src/lop.mjs`, `xuat.mjs`, `src/screens/ManF_QuanLyLop.tsx` (Cài đặt lớp) | [Lớp học](docs/features/giao-vien/lop-hoc/README.md), [Quản trị](docs/features/quan-tri/README.md) | |
 | `src/data/huongDan.ts`, `GioiThieu.tsx`, `ManH_HuongDan.tsx` | [Hướng dẫn](docs/features/chung/huong-dan/README.md) | |
 | Route trong `server/src/app.mjs` | | [API](docs/modules/api/README.md), [bảng route](docs/modules/api/api.md) |
 | `server/db/migrations/` | | [CSDL](docs/modules/csdl/README.md), [bảng dữ liệu](docs/modules/csdl/du-lieu.md) |

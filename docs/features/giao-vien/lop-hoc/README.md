@@ -1,6 +1,6 @@
-# Lớp học ("Lớp của tôi" và "Cài đặt lớp")
+# Lớp học (Trang chủ và Cài đặt lớp)
 
-Giáo viên quản lý lớp mình phụ trách: tạo lớp, đặt chế độ thực nghiệm hay đối chứng, thêm và quản lý tài khoản học sinh, xuất dữ liệu nghiên cứu. G19: tách thành hai màn: **Lớp của tôi** (nhóm Chung trên menu: danh sách lớp, chọn lớp làm việc, tạo lớp) và **Cài đặt lớp** (nhóm của lớp đang chọn: thông tin, chế độ, học sinh, xuất CSV).
+Giáo viên quản lý lớp mình phụ trách: tạo lớp, đặt chế độ thực nghiệm hay đối chứng, thêm và quản lý tài khoản học sinh, xuất dữ liệu nghiên cứu. G20: danh sách lớp và tạo lớp ở [Trang chủ](../trang-chu/README.md); quản lý một lớp ở **Cài đặt lớp** trong menu của lớp đó.
 
 ## Mục đích
 
@@ -12,21 +12,21 @@ Một giáo viên có thể dạy nhiều lớp, và một nghiên cứu cần c
 - **Chế độ lớp**:
   - `THUC_NGHIEM` (mặc định): đủ [gợi ý hệ thống](../../hoc-sinh/bai-hoc/goi-y.md), câu nhắc tự kiểm, đề xuất NV10, [chốt nhánh](../chot-chang/README.md).
   - `DOI_CHUNG`: chỉ thu bài; không gợi ý, không câu nhắc tự kiểm, không đề xuất NV10, không ghi được chốt nhánh (chặng chỉ mở bằng nút mở cho cả lớp). Dùng để so sánh trong thực nghiệm sư phạm.
-- **Lớp đang chọn**: giáo viên dạy nhiều lớp chọn lớp làm việc ở thanh đầu hoặc bằng nút "Làm việc với lớp này" ở Lớp của tôi; máy chủ chỉ nhận lớp giáo viên được gán. Nhóm trên của menu (Hôm nay, Lộ trình bài, Học sinh, Cần xử lý, Cài đặt lớp) mang tên lớp đang chọn và mọi màn trong nhóm theo lớp đó.
+- **Lớp đang chọn**: vào lớp từ Trang chủ, hoặc đổi nhanh ở tên lớp trên đầu trang khi đang trong lớp; máy chủ chỉ nhận lớp giáo viên được gán. Mọi màn trong lớp (Tổng quan, Bài học, Học sinh, Cài đặt lớp) theo lớp đó.
 - **Nhóm**: tên nhóm (1–20 ký tự) gắn cho học sinh để tổ chức trên lớp; mọi bài vẫn nộp cá nhân.
 
 ## Cách hoạt động
 
-- **Lớp của tôi** (`/giaovien/lop-cua-toi`): mỗi lớp một thẻ (tên, năm học, mã, sĩ số, chế độ, nhãn "Đang chọn"), nút "Làm việc với lớp này" (chọn lớp và về Hôm nay) và "Cài đặt". Quản trị thấy mọi lớp.
-- **Tạo lớp** (ở Lớp của tôi): giáo viên tạo thì tự được gán vào lớp đó; tạo xong chọn lớp mới và mở Cài đặt lớp để thêm học sinh.
-- **Cài đặt lớp** (`/giaovien/cai-dat-lop`, đường dẫn cũ `/giaovien/lop-hoc` vẫn mở được): luôn là lớp đang chọn. Sửa tên, năm học, chế độ: giáo viên phụ trách hoặc quản trị.
+- **Danh sách lớp** ở Trang chủ: thẻ mỗi lớp (tên, sĩ số, chế độ, đang học bài nào, số việc). Quản trị thấy mọi lớp.
+- **Tạo lớp** (ở Trang chủ): giáo viên tạo thì tự được gán vào lớp đó; tạo xong chọn lớp mới và mở Cài đặt lớp để thêm học sinh.
+- **Cài đặt lớp** (`/giaovien/lop/cai-dat`, đường dẫn cũ `/giaovien/lop-hoc`, `/giaovien/cai-dat-lop` vẫn mở được): luôn là lớp đang chọn. Thông tin lớp và tài khoản học sinh ở trên; chế độ lớp và xuất dữ liệu nằm trong mục gấp **Nâng cao** cuối trang. Sửa tên, năm học, chế độ: giáo viên phụ trách hoặc quản trị.
 - **Thêm học sinh hàng loạt** (tối đa 200 em mỗi lần): mã `HS<số>` tự sinh. Kiểm email hợp lệ và không trùng; có dòng lỗi hoặc email đã dùng thì **không thêm em nào**. Không nhập email thì dùng `<mã>@sdt.local`; không nhập mật khẩu thì sinh ngẫu nhiên. Kết quả trả mật khẩu ban đầu một lần để giáo viên phát cho học sinh.
 - **Sửa học sinh**: đổi họ tên, chuyển lớp (phải phụ trách cả lớp đích), khoá/mở tài khoản (khoá là mất phiên ngay), đặt lại mật khẩu ngẫu nhiên hoặc đặt mật khẩu mới (tối thiểu 8 ký tự).
 - Mọi thao tác trên ghi nhật ký kiểm toán.
 
 ### Xuất dữ liệu nghiên cứu
 
-Nút xuất ở Cài đặt lớp tải CSV của lớp đang chọn; chỉ giáo viên phụ trách lớp hoặc quản trị.
+Nút xuất ở Cài đặt lớp (mục Nâng cao) tải CSV của lớp đang chọn; chỉ giáo viên phụ trách lớp hoặc quản trị.
 
 - **Ẩn danh**: chỉ có mã học sinh; không họ tên, email, ảnh hay nhận xét của giáo viên (bảng duyệt chỉ ghi độ dài nhận xét). Bảng `bai-nop` có cột `du_lieu_json` là nguyên văn câu trả lời của học sinh, cần rà trước khi chia sẻ nếu em có thể tự ghi tên mình trong bài.
 - **An toàn khi mở bằng Excel**: UTF-8 có BOM; ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu `'` để Excel không chạy thành công thức.
@@ -51,7 +51,7 @@ Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-k�
 
 ## Vị trí
 
-`server/src/lop.mjs` (lớp, học sinh, quyền theo lớp), `xuat.mjs` (CSV), `app.mjs` (đặt nhóm); giao diện `src/screens/ManK_LopCuaToi.tsx` (Lớp của tôi), `src/screens/ManF_QuanLyLop.tsx` (Cài đặt lớp), chọn lớp ở thanh đầu `src/components/layout/Shell.tsx`. Bảng `lop_hoc`, `hoc_sinh`, `nguoi_dung` ([dữ liệu](../../../modules/csdl/du-lieu.md)).
+`server/src/lop.mjs` (lớp, học sinh, quyền theo lớp), `xuat.mjs` (CSV), `app.mjs` (đặt nhóm); giao diện `src/screens/ManT_TrangChu.tsx` (danh sách lớp, tạo lớp), `src/screens/ManF_QuanLyLop.tsx` (Cài đặt lớp), chọn lớp ở thanh đầu `src/components/layout/Shell.tsx`. Bảng `lop_hoc`, `hoc_sinh`, `nguoi_dung` ([dữ liệu](../../../modules/csdl/du-lieu.md)).
 
 ## Giới hạn hiện tại
 

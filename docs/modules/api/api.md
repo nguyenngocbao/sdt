@@ -8,9 +8,10 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 [bh]: ../../features/hoc-sinh/bai-hoc/README.md
 [gy]: ../../features/hoc-sinh/bai-hoc/goi-y.md
 [eod]: ../../features/hoc-sinh/em-o-dau/README.md
-[tdl]: ../../features/giao-vien/tien-do-lop/README.md
-[hn]: ../../features/giao-vien/hom-nay/README.md
-[ltb]: ../../features/giao-vien/lo-trinh-bai/README.md
+[tdl]: ../../features/giao-vien/hoc-sinh/README.md
+[hn]: ../../features/giao-vien/tong-quan-lop/README.md
+[tc]: ../../features/giao-vien/trang-chu/README.md
+[ltb]: ../../features/giao-vien/bai-hoc/README.md
 [db]: ../../features/giao-vien/duyet-bai/README.md
 [ch]: ../../features/giao-vien/cham/README.md
 [cc]: ../../features/giao-vien/chot-chang/README.md
@@ -54,15 +55,18 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 
 | Phương thức | Đường dẫn | Việc | Chức năng |
 |---|---|---|---|
-| GET | `/api/gv/viec-can-lam` | Việc cần làm ở lớp đang chọn: `cho_duyet`, `cho_cham`, `bai_mo`, `chot` (đã chốt / tới lúc), `chang_da_mo`; không kèm nội dung bài | [Hôm nay][hn] |
-| GET | `/api/gv/mo-bai` | Từng NV đang mở hay không, chặng của NV, số em thấy được, số em đã nộp, bài nên mở tiếp; từng chặng (`mo_ca_lop`, `so_em_mo`) và tóm tắt chốt | [Lộ trình bài][ltb] |
-| POST | `/api/gv/mo-bai` | `{ ma_nv, mo: true\|false }` mở hoặc đóng một bài cho lớp đang chọn | [Lộ trình bài][ltb] |
-| GET | `/api/gv/nv/tien-do` | Tiến độ cả lớp theo NV (kèm NV nào đang mở) | [Tiến độ lớp][tdl] |
-| GET | `/api/gv/nv/hoc-sinh/:ma` | Chi tiết một em kèm tổng quan | [Tiến độ lớp][tdl] |
+| GET | `/api/gv/trang-chu` | Các lớp được thấy (sĩ số, bài đang học, số bài mở, số việc) và việc cần làm của mọi lớp theo mức gấp; không phụ thuộc lớp đang chọn | [Trang chủ][tc] |
+| GET | `/api/gv/bai/:ma` | Một bài của lớp đang chọn: thông tin bài, chỉ báo của bài, từng em (trạng thái, mục đã chấm, `can_co`: DUYET/CHAM, mã bài nộp chờ duyệt) | [Bài học][ltb] |
+| GET | `/api/gv/hoc-sinh-lop` | Bảng học sinh: số bài đã làm, điểm từng phần, bài chờ duyệt, chỉ báo chờ chấm | [Học sinh][tdl] |
+| GET | `/api/gv/viec-can-lam` | Việc cần làm ở lớp đang chọn: `cho_duyet`, `cho_cham`, `bai_mo`, `chot` (đã chốt / tới lúc), `chang_da_mo`; không kèm nội dung bài | [Tổng quan lớp][hn] |
+| GET | `/api/gv/mo-bai` | Từng NV đang mở hay không, chặng của NV, số em thấy được, số em đã nộp, bài nên mở tiếp; từng chặng (`mo_ca_lop`, `so_em_mo`) và tóm tắt chốt | [Bài học][ltb] |
+| POST | `/api/gv/mo-bai` | `{ ma_nv, mo: true\|false }` mở hoặc đóng một bài cho lớp đang chọn | [Bài học][ltb] |
+| GET | `/api/gv/nv/tien-do` | Tiến độ cả lớp theo NV (kèm NV nào đang mở) | [Học sinh][tdl] |
+| GET | `/api/gv/nv/hoc-sinh/:ma` | Chi tiết một em kèm tổng quan | [Học sinh][tdl] |
 | GET | `/api/gv/nv/hang-cho` | Bài chờ duyệt | [Duyệt bài][db] |
 | POST | `/api/gv/nv/:id/duyet` | `{ quyet_dinh: DA_DUYET \| CAN_SUA, nhan_xet }` | [Duyệt bài][db] |
-| GET | `/api/gv/cong-bo` | Dự đoán NV03 của lớp để chọn chiếu | [Lộ trình bài][ltb] |
-| POST | `/api/gv/cong-bo` | Công bố phần chốt NV03 | [Lộ trình bài][ltb] |
+| GET | `/api/gv/cong-bo` | Dự đoán NV03 của lớp để chọn chiếu | [Bài học][ltb] |
+| POST | `/api/gv/cong-bo` | Công bố phần chốt NV03 | [Bài học][ltb] |
 | GET | `/api/gv/cham/:ma` | Dữ liệu chấm một em, kèm điểm theo chặng | [Chấm][ch] |
 | POST | `/api/gv/danh-gia` | `{ bai_id, chi_bao, muc, li_do, rubric_ban }` | [Chấm][ch] |
 | GET | `/api/gv/lo-trinh/:ma` | Lộ trình đã xác nhận và bản nháp | [Chấm][ch] |
