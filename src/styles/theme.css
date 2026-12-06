@@ -153,3 +153,25 @@
 .sdt-app .sdt-card[data-tone='lavender'] { background: var(--color-lavender); }
 .sdt-app .sdt-card[data-tone='peach'] { background: var(--color-peach); }
 .sdt-app .sdt-card[data-tone='rose'] { background: var(--color-rose); }
+
+/* Cổng học sinh (G25): tông giấy ấm, mực xanh đậm, khối tối làm điểm nhấn. Theo bản thiết kế "Thiết kế style cổng học sinh" đã duyệt (bảng màu A).
+ * Chỉ áp trong .hs-app; cổng giáo viên và quản trị giữ token --sdt-* ở trên. */
+.hs-app {
+  --hs-paper: #fbfaf6; --hs-ink: #10241b; --hs-ink2: #53655b; --hs-muted: #66766d;
+  --hs-hair: #e1e9dc; --hs-hair2: #edf2e9;
+  --hs-brand: #176c3e; --hs-strong: #0b3d25; --hs-tone2: #1f8f52; --hs-tint: #f0f7ec;
+  --hs-hero1: #0e5a37; --hs-hero2: #06301e;
+  --hs-lav: #f2eefb; --hs-lavln: #e3d9f6; --hs-lavink: #4f2d8c;
+  --hs-shc: #0b3d25; --hs-bar2: #43b26f;
+  --hs-mesh1: rgba(67, 178, 111, .2); --hs-mesh2: rgba(235, 77, 101, .07); --hs-mesh3: rgba(165, 147, 214, .14);
+  --hs-shadow-card: 0 1px 2px color-mix(in srgb, var(--hs-shc) 4%, transparent), 0 18px 42px -28px color-mix(in srgb, var(--hs-shc) 28%, transparent);
+}
+/* Ngoài @layer để thắng nền .sdt-app ở trên (quy tắc ngoài layer luôn thắng quy tắc trong layer) */
+.sdt-app.hs-app {
+  color: var(--hs-ink);
+  background:
+    radial-gradient(circle at 89% 8%, var(--hs-mesh1), transparent 30%),
+    radial-gradient(circle at 12% 62%, var(--hs-mesh3), transparent 32%),
+    radial-gradient(circle at 70% 96%, var(--hs-mesh2), transparent 34%),
+    var(--hs-paper);
+}
