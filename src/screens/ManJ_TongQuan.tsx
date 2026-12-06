@@ -35,6 +35,7 @@ export function ManJ_TongQuan() {
         <p className="hs-t3 px-[18px] py-3 md:px-[22px]">Mỗi phần tối đa 2,5 điểm, hiện khi cô xem xong phần đó. Xin gợi ý không bị trừ điểm.</p>
       </section>
 
+      <div className="hs-cols is-kq">
       <section className="hs-card overflow-hidden">
         <div className="hs-ch"><h2 className="hs-h2">Cô nhận xét</h2></div>
         {!hs ? <p className="hs-body">Đang tải…</p> : daCham.length === 0 ? <p className="hs-body">Cô chưa chấm bài nào của em. Khi cô chấm, nhận xét sẽ hiện ở đây.</p> : (
@@ -46,7 +47,7 @@ export function ManJ_TongQuan() {
             </li>))}</ul>)}
       </section>
 
-      <section className="hs-card overflow-hidden">
+      <section className="hs-card hs-td overflow-hidden">
         <div className="hs-ch"><h2 className="hs-h2">Em đã đi tới đâu</h2></div>
         <div className="pb-1 pt-2.5">
           {t.truc.map((x) => (
@@ -58,6 +59,7 @@ export function ManJ_TongQuan() {
         </div>
         <p className="hs-t3 px-[18px] pb-4 pt-1.5 md:px-[22px]">Đây không phải điểm số, chỉ để em thấy mình đã đi tới đâu.</p>
       </section>
+      </div>
     </>
   )
 }

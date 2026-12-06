@@ -84,11 +84,18 @@ export function ManI_BaiHoc() {
         </div>
       </section>
 
-      {canYNghi.map((c, i) => <p key={i} className="hs-note-vang"><b>Cần để ý:</b> {c.noi_dung}</p>)}
-
-      {td.goi_y_bat && <p className="hs-note-tim"><span className="hs-ico"><Lightbulb size={18} aria-hidden="true" /></span><span>Khi bí, em có thể xin gợi ý trong bài. <button type="button" className="font-semibold underline underline-offset-2" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'H' })}>Cách dùng gợi ý</button></span></p>}
-
-      {khac.length > 0 && <section className="hs-card overflow-hidden"><div className="hs-ch"><h2 className="hs-h2">Bài khác cô đã mở</h2></div><ul>{khac.map(dongNv)}</ul></section>}
+      {(canYNghi.length > 0 || td.goi_y_bat || khac.length > 0) && (
+        <div className={`hs-cols ${canYNghi.length > 0 || td.goi_y_bat ? '' : 'is-mot'}`}>
+          {(canYNghi.length > 0 || td.goi_y_bat) && (
+            <div className="hs-phu">
+              {canYNghi.length > 0 && (
+                <section className="hs-card overflow-hidden"><div className="hs-ch"><h2 className="hs-h2">Cần để ý</h2></div>
+                  {canYNghi.map((c, i) => <div key={i} className="hs-can"><i aria-hidden="true" /><p>{c.noi_dung}</p></div>)}
+                </section>)}
+              {td.goi_y_bat && <p className="hs-note-tim"><span className="hs-ico"><Lightbulb size={18} aria-hidden="true" /></span><span>Khi bí, em có thể xin gợi ý trong bài. <button type="button" className="font-semibold underline underline-offset-2" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'H' })}>Cách dùng gợi ý</button></span></p>}
+            </div>)}
+          {khac.length > 0 && <section className="hs-card overflow-hidden"><div className="hs-ch"><h2 className="hs-h2">Bài khác cô đã mở</h2></div><ul>{khac.map(dongNv)}</ul></section>}
+        </div>)}
 
       {viecLuyen.length > 0 && (
         <section className="hs-card overflow-hidden"><div className="hs-ch"><h2 className="hs-h2">Bài luyện thêm cô giao</h2></div>

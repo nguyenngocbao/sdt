@@ -37,7 +37,7 @@ export function ShellHocSinh({ children }: { children: ReactNode }) {
   const laLamBai = s.toan_man === 'lam_bai'
 
   return (
-    <div className={`sdt-app hs-app min-h-full ${s.toan_man ? 'is-toan-man' : ''}`}>
+    <div className={`sdt-app hs-app min-h-full ${s.toan_man ? 'is-toan-man' : ''} ${laLamBai ? 'is-lam-bai' : ''}`}>
       {!laLamBai && (
         <header className="hs-top">
           <div className="hs-top-in">
