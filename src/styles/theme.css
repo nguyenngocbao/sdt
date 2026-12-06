@@ -41,42 +41,14 @@
 .sdt-page-heading nav { color: #6c7e6a; }
 .sdt-eyebrow { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 1.2px; color: var(--sdt-green); }
 /* Cổng giáo viên: cùng màu và chất liệu, mật độ phù hợp bảng dữ liệu. */
-.sdt-sidebar { background: #fffefa; color: var(--sdt-text); border-right: 1px solid var(--sdt-border); }
-.sdt-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 27px 23px 30px; }
-.sdt-sidebar-brand > svg { color: var(--sdt-green); fill: #d9ecd1; flex-shrink: 0; }
-.sdt-sidebar-wordmark { font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; }
-.sdt-sidebar-wordmark > span { font-weight: 500; }
-.sdt-sidebar-brand p { margin-top: 7px; font-size: 10px; color: var(--sdt-secondary); }
-.sdt-sidebar-brand.is-collapsed { justify-content: center; padding: 29px 0; }
-.sdt-sidebar nav { padding-top: 5px; }
-.sdt-sidebar .sdt-nav-button { min-height: 48px; margin-bottom: 6px; padding-top: 13px; padding-bottom: 13px; font-size: 14px; }
-.sdt-nav-selected { background: linear-gradient(160deg,#2c9346,#146234); color: #fff; box-shadow: 0 4px 10px #1867321a, inset 0 1px 0 #ffffff30; }
-.sdt-nav-idle { color: #576b58; }
-.sdt-nav-idle:hover { background: #eff5e9; color: var(--sdt-green-dark); }
-.sdt-sidebar-note { background: linear-gradient(145deg,#edf6e5,#f8faf4); border-radius: 17px; padding: 18px 15px; margin-bottom: 20px; }
-.sdt-sidebar-note > svg { color: #4c8b4c; margin-bottom: 12px; }
-.sdt-sidebar-note strong { display: block; font-size: 12px; color: var(--sdt-green-dark); }
-.sdt-sidebar-note p { font-size: 11px; line-height: 1.7; margin-top: 7px; color: var(--sdt-secondary); }
-.sdt-teacher-header { box-shadow: 0 2px 12px #183b2206; }
-.sdt-teacher-header > div { min-height: 80px; }
-.sdt-teacher-main { min-width: 0; }
-.sdt-teacher-main :where(.sdt-progress-page,.sdt-review-page,.sdt-grading-page,.sdt-checkpoint-page,.sdt-classes-page) { min-width: 0; }
-.sdt-teacher-main .overflow-x-auto { border-radius: 18px; overscroll-behavior-x: contain; }
 .sdt-app table { border-collapse: separate; border-spacing: 0; }
 .sdt-app table thead { background: #f3f7ee; }
 .sdt-app table th { color: #526b4e; font-size: 11px; font-weight: 700; padding-top: 15px; padding-bottom: 15px; letter-spacing: .15px; border-bottom: 1px solid var(--sdt-border); }
 .sdt-app table tbody > tr > td { border-bottom: 1px solid #edf0e8; padding-top: 13px; padding-bottom: 13px; }
 .sdt-app table tbody > tr:last-child > td { border-bottom: 0; }
-.sdt-teacher-main table tbody > tr:hover { background: #f8fbf4; }
-.sdt-progress-page > .sdt-card table th:first-child, .sdt-progress-page > .sdt-card table td:first-child { position: sticky; left: 0; z-index: 1; background: #fffefa; min-width: 150px; box-shadow: 1px 0 0 var(--sdt-border); }
-.sdt-progress-page > .sdt-card table th:first-child { background: #f3f7ee; }
-.sdt-grading-page nav[aria-label='Học sinh'] { align-self: start; border: 1px solid var(--sdt-border); border-radius: 18px; background: #fff; padding: 10px; }
-.sdt-grading-page nav[aria-label='Học sinh'] button { min-height: 46px; border-radius: 12px; box-shadow: none; padding: 12px; }
-.sdt-grading-page nav[aria-label='Học sinh'] button[aria-current='true'] { background: var(--sdt-green-soft); color: var(--sdt-green-dark); box-shadow: inset 3px 0 var(--sdt-green); }
 .sdt-app [role='tablist'] { border-bottom: 0; gap: 7px; padding: 5px 0 9px; }
 .sdt-app [role='tablist'] > [role='tab'] { border: 1px solid var(--sdt-border); background: #fff; min-height: 44px; border-radius: 999px; margin: 0; color: #61715d; }
 .sdt-app [role='tablist'] > [aria-selected='true'] { background: var(--sdt-green); color: #fff; border-color: var(--sdt-green); }
-.sdt-checkpoint-page .sdt-card, .sdt-progress-page > .sdt-card { overflow: hidden; }
 /* Tổng quan, khảo sát và hướng dẫn. */
 .sdt-profile-intro { margin-bottom: 25px; }
 .sdt-profile-intro .sdt-page-heading { border-bottom: 0; margin-bottom: 15px; padding-bottom: 0; }
@@ -157,9 +129,6 @@
 @media (max-width: 639px) {
   .sdt-app .sdt-card-heading { padding: 18px 16px 8px; }
   .sdt-app .sdt-card-body { padding: 10px 16px 20px; }
-  .sdt-teacher-header > div { gap: 7px; min-height: 68px; padding: 10px 12px; }
-  .sdt-teacher-header select { max-width: 95px; padding: 6px; }
-  .sdt-teacher-header .sdt-eyebrow { letter-spacing: .5px; }
   .sdt-app .sdt-page-heading { padding-bottom: 18px; }
   .sdt-app .sdt-page-heading > div:last-child:not(:first-child) { width: 100%; }
   .sdt-app .sdt-card-heading > div:first-child { flex-basis: 100%; }

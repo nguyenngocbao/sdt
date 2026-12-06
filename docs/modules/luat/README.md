@@ -12,7 +12,7 @@ Các luật cá nhân hoá, ngưỡng và hệ số đều là hàm thuần ho�
 | Chỉ báo ↔ nhiệm vụ mang minh chứng | `chi-bao.mjs` | chưa có | [Chấm](../../features/giao-vien/cham/README.md) |
 | Danh mục bài luyện, số bài tối đa của lộ trình | `nhiem-vu.mjs` | `LUAT_PHIEN_BAN` | [Chấm](../../features/giao-vien/cham/README.md#lộ-trình-cá-nhân) |
 | Chia chặng, quy đổi điểm, gợi ý nhánh, chốt nhanh | `luat-chot.mjs` | `LUAT_CHOT_PHIEN_BAN` | [Chốt chặng](../../features/giao-vien/chot-chang/README.md) |
-| Lời nhắc ở "Em ở đâu" | `tong-quan.mjs` | chưa có | [Em ở đâu](../../features/hoc-sinh/em-o-dau/README.md) |
+| Lời nhắc ở "Kết quả của em" | `tong-quan.mjs` | chưa có | [Kết quả của em](../../features/hoc-sinh/ket-qua-cua-em/README.md) |
 
 ## Quy tắc khi đổi luật
 

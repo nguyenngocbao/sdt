@@ -7,7 +7,7 @@ export interface CotBang { khoa: string; nhan: string; loai: 'so' | 'chon' | 'va
 export interface TruongNv { khoa: string; nhan: string; loai: KieuTruong; kieu?: 'radio' | 'tich' | 'thang' | 'muc' | 'the'; toi_da?: number; dong?: number; goi?: string; min?: number; max?: number; lua_chon?: string[]; toi_da_anh?: number; tuy_chon?: boolean; ve?: boolean; cot?: CotBang[]; canh_bao_tren?: number; tu_kiem?: boolean; neu?: { khoa: string; bang?: string; khac?: string } }
 export type Khoi =
   | ({ k: 'truong' } & TruongNv)
-  | { k: 'chu'; nd: string } | { k: 'nhac'; nd: string; tone: 'xanh' | 'vang' | 'do' | 'tim' } | { k: 'hinh'; ten: string[] }
+  | { k: 'chu'; nd: string } | { k: 'nhac'; nd: string; tone: 'xanh' | 'vang' | 'do' | 'tim' } | { k: 'hinh'; ten: string[] } | { k: 'video'; nguon: string | null; mo_ta: string }
   | { k: 'xem'; nhan: string; ma: string | null; khoa: string[] } | { k: 'ai'; nhan: string }
   | { k: 'ban_hoc'; o: [string, string][]; rubric?: boolean }
   | { k: 'goi_mo' | 'ket_qua_tu_kiem' | 'chot' | 'hai_du_doan' | 'gop_y_nhan' | 'so_sanh_lan' | 'tong_hop' | 'de_xuat' | 'phan_hoi_gv' }
@@ -38,7 +38,7 @@ export interface ChiTietNv {
   gop_y: Record<string, string>[]; cong_bo: { ket_luan: string; du_doan: { mau: string; li_do: string }[] } | null
   goi_y: { bat: boolean; muc: MucHoTro; sau_phut: number; da_xin: number; bat_dau: string | null; toi_da: number }
 }
-export interface KhaoSatDe { phien_ban: string; cau: { id: string; thang: string; nd: string }[]; thang_con: Record<string, string>; thang_diem: { min: number; max: number; nhan_min: string; nhan_max: string }; da_lam?: KhaoSatDaLam | null }
+export interface KhaoSatDe { phien_ban: string; cau: { id: string; thang: string; nd: string; dap_an: string[] }[]; thang_con: Record<string, string>; da_lam?: KhaoSatDaLam | null }
 export interface TongQuan {
   truc: { ma: string; ten: string; ti_le_ai: number | null; tien_do: number; muc_gv: number | null; so_chi_bao_cham: number }[]
   khao_sat: KhaoSatDaLam | null; muc_ho_tro: { muc: MucHoTro; ly_do: string[] }
@@ -73,8 +73,27 @@ export const layTongQuan = (): Promise<TongQuan> => request('/api/tong-quan/cua-
 export interface HsTienDo { ma: string; ho_ten: string; nhom: string | null; nv: DongTienDo[]; khao_sat: { muc: MucHoTro } | null }
 export const layTienDoLop = (): Promise<{ nv: { ma: string; ten: string; can_gv_duyet: boolean; mo: boolean }[]; hoc_sinh: HsTienDo[] }> => request('/api/gv/nv/tien-do')
 /** G17: giáo viên mở từng nhiệm vụ cho lớp đang chọn. */
-export interface BaiMo { ma: string; ten: string; noi_lam: string; phut: number; can_gv_duyet: boolean; mo: boolean; thoi_diem: string | null; so_hs: number; so_thay: number; so_da_nop: number }
-export const layMoBai = (): Promise<{ bai: BaiMo[]; tiep: string | null; so_dang_mo: number }> => request('/api/gv/mo-bai')
+export interface BaiMo { ma: string; ten: string; noi_lam: string; phut: number; can_gv_duyet: boolean; chang: number | null; mo: boolean; thoi_diem: string | null; so_hs: number; so_thay: number; so_da_nop: number }
+export type MaChot = 'NHANH' | 'C1' | 'C2' | 'C3' | 'CUOI'
+/** Một chốt của lớp: đã chốt bao nhiêu em, bao nhiêu em đã nộp nhiệm vụ mốc mà chưa được chốt. */
+export interface ChotLop { chot: MaChot; ten: string; nv_moc: string; so_da_chot: number; so_toi_luc: number }
+export interface ChangLop { so: number; ten: string; nv: string[]; chot: MaChot; mo_ca_lop: boolean; so_em_mo: number }
+export interface LopTt { id: string; ten: string; che_do: 'THUC_NGHIEM' | 'DOI_CHUNG' }
+export interface DuLieuMoBai { bai: BaiMo[]; tiep: string | null; so_dang_mo: number; lop: LopTt | null; si_so: number; chang: ChangLop[]; ap_dung_chot: boolean; chot: ChotLop[] }
+export const layMoBai = (): Promise<DuLieuMoBai> => request('/api/gv/mo-bai')
+
+/** G19 — việc cần làm ở lớp đang chọn (trang Hôm nay, hàng chờ chấm, số đếm trên menu). */
+export interface ViecCanLam {
+  lop: LopTt; si_so: number
+  cho_duyet: { id: string; ma_hs: string; ho_ten: string; ma_nv: string; thoi_diem: string; nop_lai: boolean }[]
+  cho_cham: { ma_hs: string; ho_ten: string; chi_bao: string; ma_nv: string; cham_lai: boolean }[]
+  bai_mo: { so_dang_mo: number; tong: number; tiep: { ma: string; ten: string } | null }
+  ap_dung_chot: boolean; chot: ChotLop[]; chang_da_mo: number[]
+}
+export const layViecCanLam = (): Promise<ViecCanLam> => request('/api/gv/viec-can-lam')
+/** Gọi sau khi duyệt, chấm, chốt hay mở bài để số đếm trên menu cập nhật. */
+export const SU_KIEN_VIEC_DOI = 'sdt:viec-doi'
+export const baoViecDoi = () => window.dispatchEvent(new Event(SU_KIEN_VIEC_DOI))
 export const ghiMoBai = (ma_nv: string, mo: boolean): Promise<{ ok: true; ma_nv: string; mo: boolean; da_co: boolean }> => request('/api/gv/mo-bai', { method: 'POST', body: JSON.stringify({ ma_nv, mo }) })
 export interface BaiChoDuyet { id: string; ma_hs: string; ho_ten: string; nhom: string | null; ma_nv: string; du_lieu: DuLieu; anh: AnhNop[]; thoi_diem: string; thay_the_cho: string | null }
 export const layHangChoDuyet = (): Promise<{ hang: BaiChoDuyet[] }> => request('/api/gv/nv/hang-cho')
@@ -101,4 +120,37 @@ export function thuNhoAnh(file: File): Promise<string> {
     img.onerror = () => { URL.revokeObjectURL(url); loi(new Error('Không đọc được ảnh.')) }
     img.src = url
   })
+}
+
+/* ── G20: luồng giáo viên theo lớp ─────────────────────────────────────────── */
+export interface LopTrangChu { id: string; ten: string; nam_hoc: string; che_do: 'THUC_NGHIEM' | 'DOI_CHUNG'; si_so: number; bai_dang_hoc: { ma: string; ten: string; chang: number | null; so_da_nop: number } | null; so_bai_mo: number; tong_bai: number; so_viec: number }
+interface ViecChung { lop_id: string; lop_ten: string }
+export type ViecTrangChu = ViecChung & (
+  | { loai: 'DUYET'; id: string; ma_hs: string; ho_ten: string; ma_nv: string; nop_lai: boolean }
+  | { loai: 'KET_QUA_PHAN'; chot: MaChot; so_em: number; nv_moc: string }
+  | { loai: 'CHAM'; so: number; ma_nv: string[] }
+  | { loai: 'MO_BAI'; ma_nv: string; ten: string; dau_tien: boolean }
+  | { loai: 'THEM_HOC_SINH' })
+export const layTrangChu = (): Promise<{ lop: LopTrangChu[]; viec: ViecTrangChu[] }> => request('/api/gv/trang-chu')
+
+export type CanCo = 'DUYET' | 'CHAM' | null
+export interface EmTheoBai { ma: string; ho_ten: string; nhom: string | null; trang_thai: TrangThaiNv; dang_lam: boolean; hien: boolean; ho_tro: 'TU_LAM' | 'CO_HO_TRO' | null; so_goi_y: number; so_lan_nop: number; nop_id: string | null; cham: { chi_bao: string; trang_thai: string; muc: number | null }[]; can_co: CanCo }
+export interface BaiCuaLop { bai: { ma: string; ten: string; noi_lam: string; phut: number; can_gv_duyet: boolean; chang: number | null; mo: boolean; thoi_diem: string | null; chi_bao: string[] }; hoc_sinh: EmTheoBai[] }
+export const layBaiCuaLop = (ma: string): Promise<BaiCuaLop> => request(`/api/gv/bai/${encodeURIComponent(ma)}`)
+
+export interface HsTrongBang { ma: string; ho_ten: string; nhom: string | null; da_lam: number; diem: { chang: { so: number; diem: number; toi_da: number; du: boolean; so_da_cham: number }[]; luy_ke: number; diem_chu_de: number | null }; duyet: string[]; cham: { chi_bao: string; ma_nv: string }[] }
+export const layBangHocSinh = (): Promise<{ tong_bai: number; hoc_sinh: HsTrongBang[] }> => request('/api/gv/hoc-sinh-lop')
+
+/** Tên hiển thị cho giáo viên: "Bài 05" thay cho NV05 (mã NV chỉ hiện ở chế độ nghiên cứu). */
+export const tenBai = (ma: string) => `Bài ${ma.replace(/^NV/, '')}`
+/** Học sinh gọi "Bài 3", không có số 0 đứng đầu và không có mã NV. */
+export const tenBaiHs = (ma: string) => `Bài ${ma.replace(/^NV0?/, '')}`
+/** Tên phần (chặng) theo lời thường. Nguồn là CHANG ở server/src/luat-chot.mjs; giữ khớp khi đổi. */
+export const TEN_PHAN: Record<number, string> = { 1: 'Hiểu vấn đề và kiến thức nền', 2: 'Đề xuất và chọn phương án', 3: 'Chế tạo và thử tải lần 1', 4: 'Cải tiến và báo cáo' }
+/** Mốc chốt theo lời thường: chốt nhanh là "Kiểm tra nhanh" trước bài 03, C1–CUOI là "Kết quả Phần k". */
+export const TEN_KET_QUA: Record<MaChot, string> = { NHANH: 'Kiểm tra nhanh trước bài 03', C1: 'Kết quả Phần 1', C2: 'Kết quả Phần 2', C3: 'Kết quả Phần 3', CUOI: 'Kết quả Phần 4' }
+/** Chỉ báo → bài mang minh chứng. Nguồn là CHI_BAO_NV ở server/src/chi-bao.mjs; giữ khớp khi đổi. */
+export const CHI_BAO_NV: Record<string, string> = {
+  'A2.3': 'NV01', 'B1.2': 'NV02', 'B1.3': 'NV03', 'B2.1': 'NV05', 'B2.3': 'NV05', 'C1.3': 'NV06',
+  'C3.1': 'NV07', 'D1.2': 'NV08', 'D2.3': 'NV09', 'D3.2': 'NV11A', 'D3.4': 'NV12', 'D4.2': 'NV12',
 }

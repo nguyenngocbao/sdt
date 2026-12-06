@@ -10,17 +10,16 @@ export const GIOI_THIEU_Y_COT = {
 
 export const HUONG_DAN: Record<'HOC_SINH' | 'GIAO_VIEN', BuocHuongDan[]> = {
   HOC_SINH: [
-    { so: 1, tieu_de: 'Làm khảo sát 18 câu', noi_dung: 'Trước nhiệm vụ đầu tiên, em trả lời 18 câu ngắn (khoảng 5 phút) về cảm nhận của em với chủ đề này. Không có đúng sai và không tính điểm. Hệ thống dùng nó để chọn lúc mở gợi ý cho em.' },
-    { so: 2, tieu_de: 'Làm bài cô đã mở', noi_dung: 'Ở "Bài học", em thấy các bài cô đã mở cho lớp; bài mới sẽ hiện khi cô mở ở tiết học. Mỗi dòng cho biết làm ở nhà hay trên lớp, mất bao lâu. Mỗi bài đi từng màn, hệ thống tự lưu nháp; câu trả lời đầu ở vài màn được giữ lại để em so sánh. Bài đã nộp nằm ở mục "Đã làm".' },
-    { so: 3, tieu_de: 'Tự thử trước, rồi mới nhận gợi ý', noi_dung: 'Em điền một phần, sau một lúc nút gợi ý sẽ mở. Gợi ý được soạn sẵn và có nhãn "Gợi ý hệ thống". Nhiệm vụ có gợi ý được ghi là "có gợi ý", nhiệm vụ không dùng là "tự làm". Hai cách đều đáng giá.' },
-    { so: 4, tieu_de: 'Nộp bài, cô duyệt ở bốn nhiệm vụ', noi_dung: 'NV06, NV07, NV10 và NV11A cần cô duyệt; bài sau chỉ hiện khi cô đã duyệt. Nếu cô ghi "cần sửa", em đọc nhận xét, sửa rồi nộp lại; bản cũ vẫn được giữ.' },
-    { so: 5, tieu_de: 'Xem "Em đang ở đâu"', noi_dung: 'Ở "Em đang ở đâu", hình mạng nhện cho em thấy mình đã đi tới đâu ở 4 hợp phần, em tự làm bao nhiêu nhiệm vụ, bao nhiêu phần trăm có gợi ý hệ thống, mức thầy cô đã chấm, chỗ nào cần để ý và việc tiếp theo thầy cô giao.' },
+    { so: 1, tieu_de: 'Thử thách: cầu giấy chịu lực', noi_dung: 'Em sẽ thiết kế và làm một cây cầu bằng giấy qua nhiều bài nhỏ. Cô mở từng bài ở mỗi tiết học, em làm bài nào cô đã mở.' },
+    { so: 2, tieu_de: 'Tự làm trước, bí thì xin gợi ý', noi_dung: 'Em cứ thử bằng suy nghĩ của mình. Khi bí, em có thể xin một câu gợi ý: đó là câu hỏi giúp em nghĩ tiếp, không phải đáp án. Xin gợi ý không bị trừ điểm.' },
+    { so: 3, tieu_de: 'Trước bài đầu: 18 câu ngắn', noi_dung: 'Em cho biết cảm nhận của mình về chủ đề, khoảng 5 phút. Không có đúng sai và không tính điểm.' },
   ],
   GIAO_VIEN: [
-    { so: 1, tieu_de: 'Mở bài và theo dõi tiến độ lớp', noi_dung: 'Học sinh chỉ thấy bài cô đã mở. Ở "Tiến độ lớp", bấm "Mở bài tiếp theo" khi tới tiết học (hoặc mở trước bài làm ở nhà); khối này cho biết bao nhiêu em thấy bài và đã nộp. Bảng bên dưới: mỗi ô là một nhiệm vụ của một em: đã nộp, chờ duyệt, cần sửa; viền tím là có dùng gợi ý. Bấm vào em để xem radar, bài nộp và bản đầu em đã khoá.' },
-    { so: 2, tieu_de: 'Duyệt bài ở NV06, NV07, NV10, NV11A; công bố phần chốt NV03', noi_dung: 'Ở "Duyệt bài", đọc bài rồi chọn Duyệt hoặc Yêu cầu sửa (phải ghi cần sửa gì). Ở NV03, cô chọn hai dự đoán và công bố phần chốt ngay trên trang "Duyệt bài". Mỗi bài chỉ duyệt một lần; em sửa thì nộp bản mới.' },
-    { so: 3, tieu_de: 'Chấm theo chỉ báo', noi_dung: 'Ở "Chấm", chọn em, mở từng chỉ báo, đọc bài nộp của nhiệm vụ tương ứng và số gợi ý em đã mở, rồi chọn mức M1–M4 và ghi căn cứ. Hệ thống tự ghi bối cảnh tự làm hay có hỗ trợ.' },
-    { so: 4, tieu_de: 'Giao lộ trình cá nhân', noi_dung: 'Cũng ở "Chấm", bấm "Đề xuất lộ trình" cho từng em, bỏ bớt việc không phù hợp rồi xác nhận. Em chỉ thấy bản thầy cô đã xác nhận, ở trang "Em đang ở đâu".' },
+    { so: 1, tieu_de: 'Trang chủ: các lớp và việc cần làm', noi_dung: 'Vào hệ thống, cô thấy các lớp mình quản lý (đang học tới bài nào, còn mấy việc) và danh sách việc cần làm của mọi lớp, việc gấp nhất lên trước. Bấm vào một việc là tới đúng lớp, đúng bài. Bấm "Vào lớp" để làm việc với một lớp.' },
+    { so: 2, tieu_de: 'Trong lớp: Tổng quan', noi_dung: 'Mỗi lớp có menu riêng: Tổng quan, Bài học, Học sinh, Cài đặt lớp. Tổng quan cho biết lớp đang ở phần nào trong 4 phần của bài, việc tiếp theo cô nên làm (một nút), số bài chờ duyệt, chờ chấm.' },
+    { so: 3, tieu_de: 'Bài học: mở bài, duyệt, chấm', noi_dung: 'Cột trái là các bài theo 4 phần. Học sinh chỉ thấy bài cô đã mở: chọn bài rồi bấm "Mở bài cho lớp". Bên phải là danh sách em của bài đó; em cần cô lên đầu. Bấm "Duyệt" hoặc "Chấm": đọc bài của em, chọn mức và ghi vì sao, rồi "Lưu và sang em tiếp". Ở bài 03 có nút công bố phần chốt kiến thức cho lớp.' },
+    { so: 4, tieu_de: 'Kết quả từng phần', noi_dung: 'Sau bài cuối mỗi phần là dòng "Kết quả Phần k". Hệ thống tính điểm phần và gợi ý hướng đi cho từng em (Củng cố, Chuẩn, Mở rộng); cô xem, đổi nếu cần (ghi lí do) rồi xác nhận. Em được xác nhận thì vào được phần sau. Học sinh chỉ thấy điểm.' },
+    { so: 5, tieu_de: 'Học sinh và Cài đặt lớp', noi_dung: 'Học sinh: bảng cả lớp với số bài đã làm và điểm từng phần; bấm một em để xem bài đã làm và giao bài luyện thêm. Cài đặt lớp: thêm học sinh, cấp lại mật khẩu, khoá tài khoản; chế độ lớp và dữ liệu nghiên cứu nằm ở mục Nâng cao.' },
   ],
 }
 

@@ -1,25 +1,41 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  Leaf, CheckCheck, ChevronDown, Table2, HelpCircle, ListChecks, LogOut, Menu, PanelLeftClose,
-  PanelLeftOpen, Route, School, X, type LucideIcon,
-} from 'lucide-react'
-import { useApp, type ManHinh } from '../../lib/store'
+import { ArrowLeft, BookOpen, ChevronDown, HelpCircle, LayoutDashboard, Leaf, LogOut, Menu, Settings2, Users, X, type LucideIcon } from 'lucide-react'
+import { MAN_TRONG_LOP, useApp, type ManHinh } from '../../lib/store'
+import { layViecCanLam, SU_KIEN_VIEC_DOI, type ViecCanLam } from '../../data/nv'
 import { TEN_VAI_TRO } from '../../lib/cong'
-import { CHU_DE_TRIEN_KHAI } from '../../lib/dedai'
 import { Avatar, Toast } from '../ui/Ui'
 import { useAuth } from '../../lib/auth'
 import { GioiThieu } from './GioiThieu'
 
-interface MucNav { nhan: string; icon: LucideIcon; man: ManHinh }
-
-const NAV: MucNav[] = [
-  { nhan: 'Tiến độ lớp', icon: Table2, man: 'L' },
-  { nhan: 'Duyệt bài', icon: CheckCheck, man: 'M' },
-  { nhan: 'Chấm', icon: ListChecks, man: 'E' },
-  { nhan: 'Chốt chặng', icon: Route, man: 'N' },
-  { nhan: 'Lớp học', icon: School, man: 'F' },
-  { nhan: 'Hướng dẫn', icon: HelpCircle, man: 'H' },
+/** G20 — khung cổng giáo viên theo bản thiết kế đã duyệt (Màn 1, 2, 8; CSS ở src/styles/giao-vien.css).
+ *  Ngoài lớp: thanh trên có Trang chủ, Hướng dẫn, không thanh bên. Trong lớp: thanh trên "← Tất cả lớp · tên lớp ▾",
+ *  thanh bên 208px với 4 mục; dưới 1024px thanh bên thành menu ☰. */
+interface MucNav { nhan: string; icon: LucideIcon; man: ManHinh; dem?: (v: ViecCanLam) => number }
+const NAV_LOP: MucNav[] = [
+  { nhan: 'Tổng quan', icon: LayoutDashboard, man: 'O' },
+  // Cùng cách đếm với "n việc" trên thẻ lớp ở Trang chủ: mỗi bài chờ duyệt, mỗi kết quả phần tới lúc, việc chấm gom một.
+  { nhan: 'Bài học', icon: BookOpen, man: 'P', dem: (v) => v.cho_duyet.length + v.chot.filter((c) => c.so_toi_luc > 0).length + (v.cho_cham.length ? 1 : 0) },
+  { nhan: 'Học sinh', icon: Users, man: 'L' },
+  { nhan: 'Cài đặt lớp', icon: Settings2, man: 'F' },
 ]
+
+export const dangTrongLop = (man: ManHinh) => MAN_TRONG_LOP.includes(man)
+
+/** Số việc ở lớp đang chọn (chỉ khi đang trong lớp); tải lại khi đổi màn, đổi lớp, hoặc khi màn báo vừa xử lý xong một việc. */
+function useViecCanLam(trongLop: boolean): ViecCanLam | null {
+  const { s } = useApp()
+  const { lop_dang_chon } = useAuth()
+  const [v, setV] = useState<ViecCanLam | null>(null)
+  const [lan, setLan] = useState(0)
+  useEffect(() => { const f = () => setLan((x) => x + 1); window.addEventListener(SU_KIEN_VIEC_DOI, f); return () => window.removeEventListener(SU_KIEN_VIEC_DOI, f) }, [])
+  useEffect(() => {
+    let huy = false
+    if (!lop_dang_chon || !trongLop) { setV(null); return }
+    layViecCanLam().then((x) => { if (!huy) setV(x) }).catch(() => { if (!huy) setV(null) })
+    return () => { huy = true }
+  }, [lop_dang_chon, trongLop, s.man_hinh, s.lan, lan])
+  return v
+}
 
 function useDong(ref: React.RefObject<HTMLElement | null>, mo: boolean, dong: () => void) {
   useEffect(() => {
@@ -31,49 +47,22 @@ function useDong(ref: React.RefObject<HTMLElement | null>, mo: boolean, dong: ()
   }, [ref, mo, dong])
 }
 
-/* ── Thanh bên ──────────────────────────────────────────────────────────────── */
-function ThanhBen({ thuGon, doiThuGon, dongNgacNhien }: { thuGon: boolean; doiThuGon: () => void; dongNgacNhien?: () => void }) {
+/* ── Menu của lớp (thanh bên 208px; trong menu ☰ trên điện thoại) ───────────── */
+function MenuLop({ viec, sauKhiChon, coNutVe }: { viec: ViecCanLam | null; sauKhiChon?: () => void; coNutVe?: boolean }) {
   const { s, d, ds_man } = useApp()
-  const ds = ds_man.map((man) => NAV.find((m) => m.man === man)!)
-  const hoatDong = (m: MucNav) => m.man === s.man_hinh
-
+  const di = (man: ManHinh) => { d({ kieu: 'DOI_MAN_HINH', man_hinh: man }); sauKhiChon?.() }
   return (
-    <div className="sdt-sidebar flex h-full flex-col">
-      <div className={`sdt-sidebar-brand ${thuGon ? 'is-collapsed' : ''}`}>
-        <Leaf size={32} aria-hidden="true" />{!thuGon && <div><div className="sdt-sidebar-wordmark">SDT<span>2.0</span></div><p>Không gian giảng dạy</p></div>}
-      </div>
-
-      <nav className="scroll-thin flex-1 space-y-0.5 overflow-y-auto px-3 pb-3" aria-label="Điều hướng chính">
-        {ds.map((m) => {
-          const Icon = m.icon
-          const act = hoatDong(m)
-          return (
-            <div key={m.nhan}>
-              <button
-                title={m.nhan}
-                aria-current={act ? 'page' : undefined}
-                onClick={() => { d({ kieu: 'DOI_MAN_HINH', man_hinh: m.man }); dongNgacNhien?.() }}
-                className={`sdt-nav-button flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium transition
-                  ${thuGon ? 'justify-center px-0' : ''}
-                  ${act ? 'sdt-nav-selected' : 'sdt-nav-idle'}`}>
-                <Icon size={18} strokeWidth={act ? 2.2 : 1.8} className="shrink-0" />
-                {!thuGon && <span className="truncate">{m.nhan}</span>}
-              </button>
-            </div>
-          )
-        })}
-      </nav>
-
-      <div className="px-3 pb-4">
-        {!thuGon && (
-          <div className="sdt-sidebar-note"><Leaf size={23} aria-hidden="true" /><strong>Cùng lớp học tiến bộ</strong><p>Mỗi bài làm là một bước trên hành trình thiết kế.</p></div>
-        )}
-        <button onClick={doiThuGon} className={`hidden w-full items-center gap-2 rounded-xl px-3 py-2 text-[12.5px] text-ink-soft hover:bg-brand-50 lg:flex ${thuGon ? 'justify-center px-0' : ''}`}>
-          {thuGon ? <PanelLeftOpen size={17} /> : <><PanelLeftClose size={17} /> Thu gọn</>}
-        </button>
-      </div>
-    </div>
-  )
+    <nav className="flex flex-col gap-1" aria-label="Menu của lớp">
+      {coNutVe && <button type="button" className="gv-mi mb-2" onClick={() => di('T')}><ArrowLeft size={18} />Tất cả lớp</button>}
+      {NAV_LOP.filter((m) => ds_man.includes(m.man)).map((m) => {
+        const Icon = m.icon
+        const dem = viec && m.dem ? m.dem(viec) : 0
+        return (
+          <button key={m.man} type="button" className="gv-mi" aria-current={m.man === s.man_hinh ? 'page' : undefined} onClick={() => di(m.man)}>
+            <Icon size={18} className="shrink-0" />{m.nhan}{dem > 0 && <span className="gv-badge" aria-label={`${dem} việc`}>{dem}</span>}
+          </button>)
+      })}
+    </nav>)
 }
 
 /* ── Hồ sơ phiên làm việc ─────────────────────────────────────────────────── */
@@ -104,75 +93,93 @@ export function BangTaiKhoan({ dong }: { dong: () => void }) {
   )
 }
 
-/* ── Đầu trang ──────────────────────────────────────────────────────────────── */
-function DauTrang({ moThanhBen, moHuongDan }: { moThanhBen: () => void; moHuongDan: () => void }) {
-  const { user, lop_dang_chon, doi_lop } = useAuth()
-  const [moDemo, setMoDemo] = useState(false)
-  const refDemo = useRef<HTMLDivElement>(null)
-  useDong(refDemo, moDemo, () => setMoDemo(false))
-
-  const laHS = user?.vai_tro === 'HOC_SINH'
+/* ── Tài khoản ở góc phải ─────────────────────────────────────────────────── */
+function TaiKhoan({ goiYTen }: { goiYTen: boolean }) {
+  const { user } = useAuth()
+  const [mo, setMo] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useDong(ref, mo, () => setMo(false))
   const ten = user?.ho_ten ?? ''
-  const phu = laHS ? `Học sinh – Lớp ${user?.lop_id ?? ''}` : (user ? TEN_VAI_TRO[user.vai_tro] : '')
-
   return (
-    <header className="sdt-teacher-header sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-      <div className="flex items-center gap-3 px-4 py-2.5 lg:px-6">
-        <button onClick={moThanhBen} className="rounded-lg p-2 text-ink-soft hover:bg-slate-100 lg:hidden" aria-label="Mở menu"><Menu size={20} /></button>
+    <div ref={ref} className="relative">
+      <button onClick={() => setMo((v) => !v)} aria-label={`Tài khoản: ${ten}`} aria-haspopup="dialog" aria-expanded={mo} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100">
+        <Avatar ten={ten} size={36} tone="navy" />
+        {goiYTen && <span className="hidden text-left leading-tight md:block"><span className="block text-[14px] font-bold text-ink">{ten}</span><span className="block text-[12.5px] text-brand-700">{user ? TEN_VAI_TRO[user.vai_tro] : ''}</span></span>}
+        <ChevronDown size={16} className="text-ink-mute" />
+      </button>
+      {mo && <div className="absolute right-0 top-full z-50 mt-2"><BangTaiKhoan dong={() => setMo(false)} /></div>}
+    </div>)
+}
 
-        <div className="min-w-0 flex-1"><p className="sdt-eyebrow hidden sm:block">{user?.vai_tro === 'QUAN_TRI' ? 'Không gian quản trị' : 'Không gian giáo viên'}</p><div className="truncate text-[15px] font-bold text-ink sm:text-[17px]">{CHU_DE_TRIEN_KHAI}</div></div>
-
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
-          {!laHS && (user?.cac_lop?.length ?? 0) > 0 && (
-            <label className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-soft">
-              <span className="hidden sm:inline">Lớp</span>
-              <select value={lop_dang_chon} onChange={(e) => doi_lop(e.target.value)} aria-label="Lớp đang làm việc"
-                className="max-w-[160px] rounded-lg border border-line bg-white px-2 py-1.5 text-[13px] font-semibold text-ink outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100">
-                {user!.cac_lop!.map((l) => <option key={l.id} value={l.id}>{l.ten}</option>)}
-              </select>
-            </label>
-          )}
-          <button type="button" onClick={moHuongDan} aria-label="Hướng dẫn" className="flex min-h-11 items-center gap-1 rounded-full px-2 py-2 text-[12.5px] font-semibold text-ink-soft hover:bg-brand-50"><HelpCircle size={18} aria-hidden /><span className="hidden xl:inline">Hướng dẫn</span></button>
-
-          <div ref={refDemo} className="relative">
-            <button onClick={() => setMoDemo((v) => !v)} aria-label={`Tài khoản: ${ten}`} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100" aria-haspopup="dialog" aria-expanded={moDemo}>
-              <Avatar ten={ten} size={38} tone={laHS ? 'brand' : 'navy'} />
-              <span className="hidden text-left leading-tight sm:block">
-                <span className="block text-[13.5px] font-bold text-ink">{ten}</span>
-                <span className="block text-[11.5px] text-brand-700">{phu}</span>
-              </span>
-              <ChevronDown size={16} className="text-ink-mute" />
-            </button>
-            {moDemo && <div className="absolute right-0 top-full z-50 mt-2"><BangTaiKhoan dong={() => setMoDemo(false)} /></div>}
-          </div>
-        </div>
-      </div>
-    </header>
-  )
+/* ── Tên lớp ▾: bấm mở danh sách lớp để đổi ─────────────────────────────────── */
+function TenLop() {
+  const { user, lop_dang_chon, doi_lop } = useAuth()
+  const [mo, setMo] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useDong(ref, mo, () => setMo(false))
+  const lop = user?.cac_lop?.find((l) => l.id === lop_dang_chon)
+  return (
+    <div ref={ref} className="relative min-w-0">
+      <button type="button" className="gv-cls" aria-haspopup="listbox" aria-expanded={mo} onClick={() => setMo((v) => !v)}><span className="truncate">{lop?.ten ?? 'Lớp'}</span><ChevronDown size={18} /></button>
+      {mo && (
+        <div className="gv-menu-pop" role="listbox" aria-label="Đổi lớp">
+          {user?.cac_lop?.map((l) => (
+            <button key={l.id} type="button" role="option" aria-selected={l.id === lop_dang_chon} aria-current={l.id === lop_dang_chon ? 'true' : undefined} onClick={() => { doi_lop(l.id); setMo(false) }}>
+              <span>{l.ten}</span><span className="text-[13px] font-medium text-ink-mute">{l.so_hoc_sinh} em</span>
+            </button>))}
+        </div>)}
+    </div>)
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const [thuGon, setThuGon] = useState(false)
-  const [moNgacNhien, setMoNgacNhien] = useState(false)
+  const { s, d } = useApp()
+  const { user, lop_dang_chon } = useAuth()
+  const [moMenu, setMoMenu] = useState(false)
   const [moHuongDan, setMoHuongDan] = useState(false)
-  const { user } = useAuth()
-  return (
-    <div className="sdt-app sdt-teacher-shell flex min-h-full">
-      <aside className={`sticky top-0 hidden h-screen shrink-0 transition-[width] duration-200 lg:block ${thuGon ? 'w-[72px]' : 'w-[232px]'}`}>
-        <ThanhBen thuGon={thuGon} doiThuGon={() => setThuGon((v) => !v)} />
-      </aside>
+  const trongLop = dangTrongLop(s.man_hinh)
+  const viec = useViecCanLam(trongLop)
+  const lop = user?.cac_lop?.find((l) => l.id === lop_dang_chon)
+  const di = (man: ManHinh) => d({ kieu: 'DOI_MAN_HINH', man_hinh: man })
 
-      {moNgacNhien && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal aria-label="Menu điều hướng">
-          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMoNgacNhien(false)} />
-          <div className="absolute inset-y-0 left-0 w-[260px] shadow-2xl"><ThanhBen thuGon={false} doiThuGon={() => {}} dongNgacNhien={() => setMoNgacNhien(false)} /></div>
+  return (
+    <div className="sdt-app gv-app min-h-full">
+      <header className="gv-top">
+        {trongLop ? <>
+          <button type="button" onClick={() => setMoMenu(true)} className="grid h-11 w-11 place-items-center rounded-lg text-ink-soft hover:bg-slate-100 lg:hidden" aria-label="Mở menu của lớp"><Menu size={22} /></button>
+          <button type="button" className="gv-back hidden lg:flex" onClick={() => di('T')}><ArrowLeft size={16} />Tất cả lớp</button>
+          <span className="gv-vsep hidden lg:block" />
+          <TenLop />
+          {lop && <span className="gv-meta hidden md:inline">{lop.so_hoc_sinh} em · {lop.che_do === 'DOI_CHUNG' ? 'Đối chứng' : 'Thực nghiệm'}</span>}
+        </> : <>
+          <span className="gv-logo"><span className="gv-logo-icon"><Leaf size={18} /></span><span className="hidden sm:inline">SDT 2.0</span></span>
+          <nav className="gv-tnav" aria-label="Điều hướng chính">
+            <button type="button" aria-current={s.man_hinh === 'T' ? 'page' : undefined} onClick={() => di('T')}>Trang chủ</button>
+            <button type="button" aria-current={s.man_hinh === 'H' ? 'page' : undefined} onClick={() => di('H')}>Hướng dẫn</button>
+          </nav>
+        </>}
+        <div className="gv-acct">
+          {trongLop && <button type="button" className="gv-help" onClick={() => setMoHuongDan(true)}><HelpCircle size={18} /><span className="hidden xl:inline">Hướng dẫn</span></button>}
+          <TaiKhoan goiYTen />
         </div>
+      </header>
+
+      {trongLop ? (
+        <div className="flex min-h-[calc(100vh-64px)]">
+          <aside className="gv-side sticky top-16 hidden h-[calc(100vh-64px)] lg:flex"><MenuLop viec={viec} /></aside>
+          <main className="gv-main">{children}</main>
+        </div>
+      ) : (
+        <main className="gv-main">{children}</main>
       )}
 
-      <div className="min-w-0 flex-1">
-        <DauTrang moThanhBen={() => setMoNgacNhien(true)} moHuongDan={() => setMoHuongDan(true)} />
-        <main className="sdt-teacher-main mx-auto max-w-[1600px] px-4 pb-12 pt-6 md:px-7 md:pt-8 xl:px-10">{children}</main>
-      </div>
+      {moMenu && trongLop && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal aria-label="Menu của lớp">
+          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMoMenu(false)} />
+          <div className="gv-side absolute inset-y-0 left-0 w-[260px] shadow-2xl">
+            <button type="button" onClick={() => setMoMenu(false)} aria-label="Đóng menu" className="mb-2 grid h-11 w-11 place-items-center self-end rounded-lg text-ink-soft hover:bg-slate-100"><X size={20} /></button>
+            <MenuLop viec={viec} sauKhiChon={() => setMoMenu(false)} coNutVe />
+          </div>
+        </div>)}
       <Toast />
       {user && <GioiThieu userId={user.id} vaiTro={user.vai_tro} moLai={moHuongDan} onDong={() => setMoHuongDan(false)} />}
     </div>

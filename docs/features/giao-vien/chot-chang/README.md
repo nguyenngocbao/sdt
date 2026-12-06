@@ -31,10 +31,10 @@ Ngoài ra có **chốt nhanh** trước tiết 1, không cần chấm mức.
 
 ## Cách hoạt động
 
-1. Màn **Chốt chặng** (giáo viên) có 5 tab chốt. Mỗi tab liệt kê cả lớp: điểm chặng, luỹ kế, gợi ý kèm lý do và bài bù, quyết định gần nhất.
+1. Giáo viên gọi chặng là **Phần**, chốt là **Kết quả Phần k** (chốt nhanh: "Kiểm tra nhanh trước bài 03"). G20: mỗi chốt là một dòng trong cột bài của màn [Bài học](../bai-hoc/README.md), ngay sau bài cuối của phần (tô vàng khi có em tới lúc); Trang chủ và Tổng quan lớp dẫn tới đó (`/giaovien/lop/bai-hoc?chot=C1`; đường dẫn cũ `/giaovien/chot-chang?chot=…` vẫn mở được). Mỗi kết quả phần liệt kê cả lớp: điểm phần, luỹ kế, gợi ý kèm lý do và bài bù, quyết định gần nhất; mục chưa chấm bấm được để sang chấm.
 2. Giáo viên chọn nhánh cho từng em (có nút "Chọn theo gợi ý cho em chưa chọn") rồi "Xác nhận chốt". Máy chủ tính lại gợi ý lúc ghi, không nhận gợi ý từ trình duyệt. Chọn khác gợi ý mà không ghi lí do thì bị từ chối (cả ở API lẫn ràng buộc CSDL). Cả lượt ghi trong một giao dịch, tối đa 80 em; bấm lại với cùng quyết định không ghi thêm dòng.
-3. **Mở chặng**: chặng 1 luôn mở. Chặng k (2–4) mở cho một em khi giáo viên đã chốt em đó ở chốt của chặng k−1, hoặc cho cả lớp khi giáo viên bấm "Mở chặng k cho cả lớp" (có ở tab C1, C2, C3). Mở rồi không đóng lại. Nhiệm vụ của chặng chưa mở cho em thì em không thấy (API trả 404), kể cả khi cô đã mở bài đó cho lớp.
-4. **Học sinh** không thấy chặng: chặng đã mở cho em chỉ quyết định em có thấy các bài cô [đã mở cho lớp](../tien-do-lop/README.md#mở-bài-cho-lớp) hay không. Màn [Em ở đâu](../../hoc-sinh/em-o-dau/README.md) hiện điểm của các chặng **đã được chốt**, không có tên nhánh.
+3. **Mở chặng**: chặng 1 luôn mở. Chặng k (2–4) mở cho một em khi giáo viên đã chốt em đó ở chốt của chặng k−1, hoặc cho cả lớp khi giáo viên bấm "Mở chặng k cho cả lớp" (nút "Mở Phần k cho cả lớp" ở Kết quả Phần 1–3). Mở rồi không đóng lại. Nhiệm vụ của chặng chưa mở cho em thì em không thấy (API trả 404), kể cả khi cô đã mở bài đó cho lớp.
+4. **Học sinh** không thấy chặng: chặng đã mở cho em chỉ quyết định em có thấy các bài cô [đã mở cho lớp](../bai-hoc/README.md#mở-bài-cho-lớp) hay không. Màn [Kết quả của em](../../hoc-sinh/ket-qua-cua-em/README.md) hiện điểm của các chặng **đã được chốt**, không có tên nhánh.
 
 [Lớp đối chứng](../lop-hoc/README.md): không ghi được chốt (409), chặng chỉ mở bằng nút mở cho cả lớp; giáo viên vẫn xem điểm.
 
@@ -46,7 +46,7 @@ Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-k�
 
 - Luật, ngưỡng, cách chia chặng, quy đổi điểm: `server/src/luat-chot.mjs`, **nơi duy nhất** để đổi; đổi số thì tăng `LUAT_CHOT_PHIEN_BAN` (hiện `luat-chot-v0.1-tam`).
 - Dữ liệu màn chốt, ghi quyết định, điểm công bố: `server/src/chot.mjs`. Chặng nào mở cho ai: `server/src/chang.mjs`.
-- Giao diện: `src/screens/ManN_ChotChang.tsx`, `src/data/chot.ts`; thẻ "Điểm theo chặng" trong `ManE_Cham.tsx` và `ManJ_TongQuan.tsx`; thanh chặng trong `ManI_BaiHoc.tsx`.
+- Giao diện: `src/components/gv/KetQuaPhan.tsx` (trong `src/screens/ManP_BaiHoc.tsx`), `src/data/chot.ts`; điểm từng phần ở màn Học sinh (`src/screens/ManL_HocSinh.tsx`, `HoSoHocSinh.tsx`) và `ManJ_TongQuan.tsx` của học sinh; thanh chặng trong `ManI_BaiHoc.tsx`.
 - Bảng: `quyet_dinh_nhanh`, `nhan_gia_thuyet`, `mo_chang` (đều chỉ thêm); nơi đổi luật: [module luật](../../../modules/luat/README.md). Mỗi quyết định lưu gợi ý của máy, quyết định của giáo viên, lí do, bài bù, ảnh chụp dữ liệu đầu vào và phiên bản luật.
 
 ## Quan hệ với chức năng khác

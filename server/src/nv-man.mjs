@@ -1,7 +1,7 @@
 /* Danh mục 12 nhiệm vụ (13 mã, NV11 tách a/b) chia thành từng màn theo nguyên mẫu "HS – Nguyên mẫu NV".
  * Đây là nguồn duy nhất: giao diện học sinh dựng màn từ `man`, máy chủ kiểm bài nộp từ `truong` (gom từ `man`).
  *
- * Khối trong một màn: truong (ô nhập) · chu · nhac · hinh · xem (xem lại dữ liệu đã lưu) · goi_mo · ai · tu_kiem · ket_qua_tu_kiem ·
+ * Khối trong một màn: truong (ô nhập) · chu · nhac · hinh · video · xem (xem lại dữ liệu đã lưu) · goi_mo · ai · tu_kiem · ket_qua_tu_kiem ·
  * chot · ban_hoc · gop_y_nhan · tai_lop · so_sanh_lan · tong_hop · de_xuat · phan_hoi_gv.
  * Màn có `khoa: true`: khi bấm nút, máy chủ lưu một mốc không sửa được (giữ bản đầu trước khi mở phần sau). */
 
@@ -22,6 +22,8 @@ const tuTin = (khoa, nhan, extra = {}) => so(khoa, nhan, 1, 5, { kieu: 'thang', 
 const chu = (nd) => ({ k: 'chu', nd })
 const nhac = (nd, tone = 'xanh') => ({ k: 'nhac', nd, tone })
 const hinh = (...ten) => ({ k: 'hinh', ten })
+/** Video do cô cung cấp. `nguon` là đường dẫn tới tệp video (thay tệp là đổi video); null thì hiện khung chờ. */
+const video = (nguon, mo_ta) => ({ k: 'video', nguon, mo_ta })
 const xem = (nhan, ma, khoa) => ({ k: 'xem', nhan, ma, khoa })
 const ai = (nhan) => ({ k: 'ai', nhan })
 const k = (loai, extra = {}) => ({ k: loai, ...extra })
@@ -61,19 +63,20 @@ const tuKiem = (ma) => CAU_TU_KIEM[ma].map((c) => chon(c.khoa, c.cau, c.lua_chon
 /* ── 12 nhiệm vụ ────────────────────────────────────────────────────────── */
 export const NV_MAN = [
   { ma: 'NV01', ten: 'Thử thách cây cầu 30 cm', vong: 1, noi_lam: 'Ở nhà', hop_phan: 'A', phut: 15, can_gv_duyet: false, ai: 'Gợi mở sau khi em đã viết giả thuyết',
-    mo_ta: 'Dự đoán, quan sát, viết giả thuyết rồi điều chỉnh theo gợi mở.', buoc: ['Dự đoán', 'Quan sát', 'Giả thuyết', 'Nộp'],
+    mo_ta: 'Xem video thử thách, dự đoán, quan sát, viết giả thuyết rồi điều chỉnh theo gợi mở.', buoc: ['Xem video', 'Dự đoán', 'Quan sát', 'Giả thuyết', 'Nộp'],
     goi_y: ['Hãy đếm lại các giới hạn đề bài đã cho về chiều dài, trụ đỡ và vật liệu.', 'Dự đoán của em dựa trên điều gì em đã thấy hoặc đã biết?'],
     man: [
-      m(0, 'Em chọn mẫu nào chịu tải tốt hơn?', 'Lưu & xem kết quả', [hinh('phang', 'gap'), chon('du_doan_mau', 'Em chọn', ['A – Mẫu phẳng', 'B – Mẫu gấp nếp'], { kieu: 'radio' }), vb('du_doan_li_do', 'Vì sao?', { goi: 'Nhập lí do dự đoán của em…' })], { khoa: true, chan: 'Kết quả mở sau khi lưu' }),
-      m(1, 'Quan sát và xác định vấn đề', 'Lưu & tiếp tục', [hinh('phang_tai', 'gap_tai'), xem('Dự đoán ban đầu của em', null, ['du_doan_mau', 'du_doan_li_do']),
+      m(0, 'Xem video thử thách', 'Sang dự đoán', [video('/video/nv01-thu-thach.mp4', 'Video giới thiệu thử thách cây cầu 30 cm'), nhac('Em xem video trước. Sau đó em sẽ đoán mẫu nào chịu tải tốt hơn, nên hãy chú ý hình dạng của hai mẫu.')]),
+      m(1, 'Em chọn mẫu nào chịu tải tốt hơn?', 'Lưu & xem kết quả', [hinh('phang', 'gap'), chon('du_doan_mau', 'Em chọn', ['A – Mẫu phẳng', 'B – Mẫu gấp nếp'], { kieu: 'radio' }), vb('du_doan_li_do', 'Vì sao?', { goi: 'Nhập lí do dự đoán của em…' })], { khoa: true, chan: 'Kết quả mở sau khi lưu' }),
+      m(2, 'Quan sát và xác định vấn đề', 'Lưu & tiếp tục', [hinh('phang_tai', 'gap_tai'), xem('Dự đoán ban đầu của em', null, ['du_doan_mau', 'du_doan_li_do']),
         ngan('qs_a', 'Mẫu A (phẳng) xảy ra hiện tượng gì?'), ngan('qs_b', 'Mẫu B (gấp nếp) xảy ra hiện tượng gì?'), ngan('doi_chieu', 'So với dự đoán, em thấy đúng hoặc khác ở đâu?'),
         vb('van_de', 'Vấn đề thiết kế là gì?'), ngan('rb_nhip', 'Ràng buộc về nhịp cầu'), ngan('rb_tru', 'Ràng buộc về trụ giữa'), ngan('rb_vat_lieu', 'Ràng buộc về vật liệu')], { khoa: true }),
-      m(2, 'Vì sao hai mẫu chịu tải khác nhau?', 'Lưu & nhận gợi mở', [vb('gia_thuyet', 'Cách giải thích ban đầu của em'), tuTin('tu_tin_truoc', 'Em tự tin đến mức nào?')], { khoa: true, chan: 'Hệ thống giữ bản đầu để em xem lại.' }),
-      m(2, 'Em muốn giữ hay sửa cách giải thích?', 'Lưu & xem lại bài', [xem('Bản đầu', null, ['gia_thuyet']), k('goi_mo'),
+      m(3, 'Vì sao hai mẫu chịu tải khác nhau?', 'Lưu & nhận gợi mở', [vb('gia_thuyet', 'Cách giải thích ban đầu của em'), tuTin('tu_tin_truoc', 'Em tự tin đến mức nào?')], { khoa: true, chan: 'Hệ thống giữ bản đầu để em xem lại.' }),
+      m(3, 'Em muốn giữ hay sửa cách giải thích?', 'Lưu & xem lại bài', [xem('Bản đầu', null, ['gia_thuyet']), k('goi_mo'),
         chon('giu_sua', 'Em chọn', ['Giữ cách giải thích ban đầu', 'Sửa (viết lại) cách giải thích'], { kieu: 'radio' }),
         vb('gia_thuyet_sau', 'Cách giải thích sau khi sửa', { neu: { khoa: 'giu_sua', bang: 'Sửa (viết lại) cách giải thích' } }),
         ngan('li_do_giu_sua', 'Vì sao em giữ hoặc sửa?'), tuTin('tu_tin_sau', 'Sau gợi mở, em tự tin ở mức nào?'), ai('Cần gợi ý khác?')]),
-      nopMan(3, 'Xem lại và nộp', 'Nộp bài'),
+      nopMan(4, 'Xem lại và nộp', 'Nộp bài'),
     ] },
 
   { ma: 'NV02', ten: 'Giải mã: vì sao cùng lượng giấy, chịu tải khác nhau?', vong: 1, noi_lam: 'Ở nhà', hop_phan: 'B', phut: 20, can_gv_duyet: false, ai: 'Gợi mở theo câu tự kiểm còn nhầm',

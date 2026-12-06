@@ -37,8 +37,8 @@ Ngoài ra: [kiến trúc](architecture.md) (các phần chạy và cách nối n
 ## Mục lục
 
 - **Chức năng**
-  - [Học sinh](features/hoc-sinh/README.md): [Khảo sát](features/hoc-sinh/khao-sat/README.md) · [Bài học](features/hoc-sinh/bai-hoc/README.md) ([Gợi ý](features/hoc-sinh/bai-hoc/goi-y.md)) · [Em ở đâu](features/hoc-sinh/em-o-dau/README.md)
-  - [Giáo viên](features/giao-vien/README.md): [Tiến độ lớp](features/giao-vien/tien-do-lop/README.md) · [Duyệt bài](features/giao-vien/duyet-bai/README.md) · [Chấm](features/giao-vien/cham/README.md) · [Chốt chặng](features/giao-vien/chot-chang/README.md) · [Lớp học](features/giao-vien/lop-hoc/README.md)
+  - [Học sinh](features/hoc-sinh/README.md): [Khảo sát](features/hoc-sinh/khao-sat/README.md) · [Bài học](features/hoc-sinh/bai-hoc/README.md) ([Gợi ý](features/hoc-sinh/bai-hoc/goi-y.md)) · [Kết quả của em](features/hoc-sinh/ket-qua-cua-em/README.md)
+  - [Giáo viên](features/giao-vien/README.md): [Trang chủ](features/giao-vien/trang-chu/README.md) · [Tổng quan lớp](features/giao-vien/tong-quan-lop/README.md) · [Bài học](features/giao-vien/bai-hoc/README.md) · [Học sinh](features/giao-vien/hoc-sinh/README.md) · [Duyệt bài](features/giao-vien/duyet-bai/README.md) · [Chấm](features/giao-vien/cham/README.md) · [Chốt chặng](features/giao-vien/chot-chang/README.md) · [Lớp học](features/giao-vien/lop-hoc/README.md)
   - [Quản trị](features/quan-tri/README.md)
   - Chung: [Đăng nhập và hai cổng](features/chung/dang-nhap/README.md) · [Hướng dẫn](features/chung/huong-dan/README.md)
 - **Module**: [Web](modules/web/README.md) · [API](modules/api/README.md) ([bảng route](modules/api/api.md)) · [Luật](modules/luat/README.md) · [CSDL](modules/csdl/README.md) ([bảng dữ liệu](modules/csdl/du-lieu.md))

@@ -16,7 +16,7 @@ await chayKiemThu('chốt chặng, điểm và quyết định nhánh (G14)', as
 
   // Chốt nhanh: tự kiểm NV02 lần đầu (mốc) sai 2/3, giả thuyết bản đầu, tự tin 5/5
   await db.query("INSERT INTO nv_moc (ma_hs, ma_nv, man, du_lieu) VALUES ($1,'NV02',5,$2)", [ma, { tk1: 'Độ võng', tk2: 'Loại giấy', tk3: 'Giữ cùng giấy, nhịp, cách đặt tải' }])
-  await db.query("INSERT INTO nv_moc (ma_hs, ma_nv, man, du_lieu) VALUES ($1,'NV01',2,$2)", [ma, { gia_thuyet: 'Mẫu B dùng nhiều giấy hơn.', tu_tin_truoc: 5 }])
+  await db.query("INSERT INTO nv_moc (ma_hs, ma_nv, man, du_lieu) VALUES ($1,'NV01',3,$2)", [ma, { gia_thuyet: 'Mẫu B dùng nhiều giấy hơn.', tu_tin_truoc: 5 }])
   let e = cuaEm((await chot('NHANH')).data)
   assert.deepEqual(e.chot_nhanh.tu_kiem, { so_dung: 1, tong: 3 })
   assert.equal(e.chot_nhanh.gia_thuyet, 'Mẫu B dùng nhiều giấy hơn.')

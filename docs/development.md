@@ -27,6 +27,17 @@ Cổng học sinh ở http://localhost:3000/, cổng giáo viên ở http://loca
 
 Sửa code máy chủ thì dựng lại API: `docker compose up -d --build api`.
 
+## Môi trường xem thử giữ dữ liệu (không cần Docker)
+
+Dùng khi cần xem giao diện thật và thử luồng nhiều lần: `npm run xem-thu` (lần đầu chạy `npm run setup:test`). Giao diện http://localhost:3100/ (học sinh) và `/giaovien`; API cổng 4100.
+
+- PostgreSQL nhúng lưu ở `~/.sdt-xem-thu`: **lớp, học sinh, bài nộp còn nguyên khi chạy lại hoặc sửa code máy chủ**; migration mới tự áp. Xóa thư mục này để làm lại từ đầu. Lần đầu chỉ có tài khoản mẫu và mọi bài đã mở cho lớp 10A1 (không có bài nộp mẫu; muốn có thì tạo bằng giao diện).
+- Sửa code `src/` tự cập nhật; sửa `server/` thì dừng (Ctrl+C) và chạy lại, dữ liệu vẫn giữ.
+- Bộ test (`test:db`) dùng CSDL tạm xóa sạch mỗi lần: không dùng để xem thử.
+- Khởi động báo cổng bị chiếm: `pkill -f xem-thu.mjs; pkill -f server/src/app.mjs`.
+- Màn trắng và console báo `Unexpected identifier 'as'`: Vite không đọc được tệp vì đường dẫn thư mục có dấu tiếng Việt viết khác với ổ đĩa. Script đã tự lấy đường dẫn thật; nếu tự chạy Vite, đừng gõ sẵn đường dẫn có dấu, hãy lấy từ `pwd` của thư mục mở sẵn.
+- Học sinh mới cần chưa làm khảo sát mới thấy khảo sát đầu vào: tạo học sinh mới trong Cài đặt lớp rồi đăng nhập bằng em đó.
+
 ## Kiểm tra
 
 | Lệnh | Làm gì | Khi nào |
