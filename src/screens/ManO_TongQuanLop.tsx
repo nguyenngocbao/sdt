@@ -45,43 +45,44 @@ export function ManO_TongQuanLop() {
   return (
     <div className="grid gap-[22px]">
       {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
-      <section>
-        <h2 className="gv-label mb-2">Lớp đang ở đâu</h2>
-        <ol className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-          {[1, 2, 3, 4].map((so) => {
-            const xong = !!dangHoc && so < phanHienTai, dangO = !!dangHoc && so === phanHienTai
-            return (
-              <li key={so} aria-current={dangO ? 'step' : undefined} className="rounded-[14px] px-4 py-3.5"
-                style={xong ? { background: '#edf6e7', color: '#0f4e2d' } : dangO ? { background: '#e8f1fb', color: '#1c4f86', boxShadow: 'inset 0 0 0 2px #b9d3f0' } : { background: '#eef1ec', color: '#57685d' }}>
-                <b className="text-[15px]">Phần {so}</b><span className="block text-[14px]">{TEN_PHAN[so]}</span><span className="mt-1 block text-[13px]">{xong ? '✓ xong' : dangO ? '● đang học' : 'chưa tới'}</span>
-              </li>)
-          })}
-        </ol>
+      <section className="grid gap-2.5">
+        <h2 className="gv-h2">Lớp đang ở đâu</h2>
+        <div className="gv-card">
+          <ol className="gv-ph">
+            {[1, 2, 3, 4].map((so) => {
+              const xong = !!dangHoc && so < phanHienTai, dangO = !!dangHoc && so === phanHienTai
+              return (
+                <li key={so} aria-current={dangO ? 'step' : undefined} className={dangO ? 'is-nay' : xong ? '' : 'is-chua'}>
+                  <small>Phần {so}</small><b>{TEN_PHAN[so]}</b><em>{xong ? '✓ xong' : dangO ? 'đang học' : 'chưa tới'}</em>
+                </li>)
+            })}
+          </ol>
+        </div>
       </section>
 
-      <div className="gv-card px-[22px] py-5" style={{ border: '2px solid #176c3e' }}>
-        <p className="gv-t2">Việc tiếp theo</p>
-        <h2 className="mb-1 mt-0.5 text-[21px] font-extrabold">{viec.tieu_de}</h2>
-        <p className="gv-sub">{viec.mo_ta}</p>
-        <div className="mt-3.5"><button type="button" className="gv-btn is-main" disabled={dang} onClick={viec.lam}>{viec.nut}<ArrowRight size={16} /></button></div>
-      </div>
+      <section className="gv-hero" aria-label="Việc tiếp theo">
+        <span className="gv-hero-chip">Việc tiếp theo</span>
+        <h2 className="gv-hero-title">{viec.tieu_de}</h2>
+        <p className="gv-hero-mota">{viec.mo_ta}</p>
+        <button type="button" className="gv-btn is-hero" disabled={dang} onClick={viec.lam}>{viec.nut}<span className="gv-chip-mui"><ArrowRight size={16} aria-hidden="true" /></span></button>
+      </section>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <ODem nhan="Chờ duyệt" so={v.cho_duyet.length} gap onClick={v.cho_duyet.length ? () => di('P', { bai: v.cho_duyet[0].ma_nv, em: v.cho_duyet[0].ma_hs }) : undefined} />
+      <div className="gv-card gv-ks">
+        <ODem nhan="Chờ duyệt" so={v.cho_duyet.length} onClick={v.cho_duyet.length ? () => di('P', { bai: v.cho_duyet[0].ma_nv, em: v.cho_duyet[0].ma_hs }) : undefined} />
         <ODem nhan="Chờ chấm" so={v.cho_cham.length} onClick={v.cho_cham.length ? () => di('P', { bai: v.cho_cham[0].ma_nv, loc: 'can-co' }) : undefined} />
         <ODem nhan={dangHoc ? `Chưa nộp ${tenBai(dangHoc.ma)}` : 'Chưa nộp'} so={dangHoc ? mb.si_so - dangHoc.so_da_nop : 0} onClick={dangHoc ? () => di('P', { bai: dangHoc.ma }) : undefined} />
       </div>
 
-      <section>
-        <h2 className="gv-label mb-2">Bài đang mở cho lớp</h2>
-        <ul className="gv-card">
+      <section className="gv-card">
+        <div className="gv-ch"><h2 className="gv-h2">Bài đang mở cho lớp</h2></div>
+        <ul>
           {daMo.length === 0 && <li className="gv-row gv-t2" style={{ minHeight: 54 }}>Chưa mở bài nào: học sinh vào sẽ không có bài để làm.</li>}
           {daMo.map((b) => (
-            <li key={b.ma} className="gv-row cursor-pointer hover:bg-[#f8fbf5]" style={{ minHeight: 54 }} onClick={() => di('P', { bai: b.ma })}>
-              <span className="min-w-0 flex-1"><b>{tenBai(b.ma)}</b> · {b.ten}</span><span className="gv-t2 tabular-nums">{b.so_da_nop}/{mb.si_so} đã nộp</span></li>))}
+            <li key={b.ma} className="gv-row is-bai" style={{ minHeight: 54 }} onClick={() => di('P', { bai: b.ma })}>
+              <span className="gv-no w-[52px] flex-none">{tenBai(b.ma)}</span><span className="min-w-0 flex-1 font-medium">{b.ten}</span><span className="gv-nop">{b.so_da_nop}/{mb.si_so} đã nộp</span><ArrowRight size={16} className="gv-arr" aria-hidden="true" /></li>))}
           {tiep && dangHoc && (
             <li className="gv-row" style={{ minHeight: 54 }}>
-              <span className="min-w-0 flex-1 text-ink-soft"><b className="text-ink">{tenBai(tiep.ma)}</b> · {tiep.ten} · chưa mở</span>
+              <span className="gv-no w-[52px] flex-none opacity-60">{tenBai(tiep.ma)}</span><span className="min-w-0 flex-1 text-ink-soft">{tiep.ten} · chưa mở</span>
               <button type="button" className="gv-btn is-sm" disabled={dang} onClick={() => void moBai(tiep.ma)}>Mở cho lớp</button></li>)}
         </ul>
       </section>
@@ -89,7 +90,8 @@ export function ManO_TongQuanLop() {
   )
 }
 
-function ODem({ nhan, so, gap, onClick }: { nhan: string; so: number; gap?: boolean; onClick?: () => void }) {
-  const noi: ReactNode = <><span className="gv-t2">{nhan}</span><b style={so && gap ? { color: '#7a4f05' } : undefined}>{so}</b></>
-  return onClick ? <button type="button" onClick={onClick} className="gv-k">{noi}</button> : <div className="gv-k">{noi}</div>
+function ODem({ nhan, so, onClick }: { nhan: string; so: number; onClick?: () => void }) {
+  const cls = `gv-kc ${so > 0 ? 'is-co' : ''}`
+  const noi: ReactNode = <><span>{nhan}</span><b>{so}</b></>
+  return onClick ? <button type="button" onClick={onClick} className={cls}>{noi}</button> : <div className={cls}>{noi}</div>
 }
