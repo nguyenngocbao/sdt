@@ -29,7 +29,8 @@ Giáo viên chấm 12 chỉ báo lõi theo mức M1–M4 trên bài nộp nhiệ
 
 ## Cách hoạt động
 
-1. Chọn em: màn hiện thẻ "Điểm theo chặng" (mức từng chỉ báo, điểm chặng, luỹ kế, điểm chủ đề khi đủ 12), khối lộ trình, rồi từng hợp phần với các chỉ báo.
+1. Mở hồ sơ em ở màn [Học sinh](../tien-do-lop/README.md#hồ-sơ-em), tab **Chấm chỉ báo** (G19: không còn màn "Chấm" riêng; đường dẫn cũ `/giaovien/cham` mở tab Chờ chấm của [Cần xử lý](../duyet-bai/README.md)). Tab hiện từng hợp phần với các chỉ báo. Thẻ "Điểm theo chặng" (mức từng chỉ báo, điểm chặng, luỹ kế, điểm chủ đề khi đủ 12) ở tab Tổng quan; lộ trình ở tab Lộ trình cá nhân.
+   - Đi từ hàng chờ chấm ([Cần xử lý](../duyet-bai/README.md) hoặc [Hôm nay](../hom-nay/README.md)) thì chỉ báo đó mở sẵn. "Em trước / Em sau" để chấm lần lượt cả lớp.
 2. Mở một chỉ báo: đọc bài nộp của nhiệm vụ mang chỉ báo (có cả bản cũ và nhận xét duyệt), chọn mức, ghi lí do, lưu.
 3. Chỉ chấm được trên **bản mới nhất**; chấm trên bản cũ bị từ chối. Chấm lại là dòng mới trỏ về lần chấm trước; lịch sử giữ đủ.
 
@@ -46,7 +47,7 @@ Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-k�
 ## Vị trí
 
 - `server/src/chi-bao.mjs`, `danh-gia.mjs` (chấm, trạng thái), `nhiem-vu.mjs` (danh mục bài luyện), `lo-trinh.mjs`, `luat-chot.mjs` (điểm chặng).
-- Giao diện `src/screens/ManE_Cham.tsx`, `src/components/hoso/` (`ChiBaoUi.tsx`, `LoTrinhGv.tsx`, `hoSo.ts`).
+- Giao diện `src/components/hoso/` (`ChamChiBao.tsx` chấm và điểm theo chặng, `HoSoHocSinh.tsx` hồ sơ em, `ChiBaoUi.tsx`, `LoTrinhGv.tsx`, `hoSo.ts`); hàng chờ chấm ở `src/screens/ManM_DuyetBai.tsx`, đếm ở `server/src/viec-can-lam.mjs`.
 - Bảng `danh_gia_nv`, `lo_trinh`, `lo_trinh_muc` (chỉ thêm). Nơi đổi luật: [module luật](../../../modules/luat/README.md).
 
 ## Giới hạn hiện tại

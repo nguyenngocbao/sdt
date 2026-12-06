@@ -35,7 +35,7 @@ Thời lượng là ước tính theo nguyên mẫu, dùng để tính lúc mở
 
 - **Em thấy một nhiệm vụ khi**:
   - em đã từng bắt đầu, lưu nháp hoặc nộp nhiệm vụ đó; **hoặc**
-  - cả ba điều kiện cùng đúng: cô đã [mở bài](../../giao-vien/tien-do-lop/README.md#mở-bài-cho-lớp) cho lớp, chặng của bài đã mở cho em ([chốt chặng](../../giao-vien/chot-chang/README.md)), và bài trước cần duyệt đã được cô duyệt.
+  - cả ba điều kiện cùng đúng: cô đã [mở bài](../../giao-vien/lo-trinh-bai/README.md#mở-bài-cho-lớp) cho lớp, chặng của bài đã mở cho em ([chốt chặng](../../giao-vien/chot-chang/README.md)), và bài trước cần duyệt đã được cô duyệt.
 
   Máy chủ lọc: danh mục, tiến độ và tổng quan của em chỉ chứa nhiệm vụ em thấy, không có danh sách chặng; mọi đường vào một nhiệm vụ em chưa thấy trả 404 như thể không tồn tại.
 
@@ -74,7 +74,7 @@ Thời lượng là ước tính theo nguyên mẫu, dùng để tính lúc mở
 ## Quan hệ với chức năng khác
 
 - Giáo viên theo dõi ở [Tiến độ lớp](../../giao-vien/tien-do-lop/README.md), duyệt ở [Duyệt bài](../../giao-vien/duyet-bai/README.md), chấm chỉ báo trên bài nộp ở [Chấm](../../giao-vien/cham/README.md).
-- Giáo viên [mở bài cho lớp](../../giao-vien/tien-do-lop/README.md#mở-bài-cho-lớp); [Chốt chặng](../../giao-vien/chot-chang/README.md) quyết định chặng nào mở cho từng em, và dùng tự kiểm NV02 lần đầu, giả thuyết NV01 cho chốt nhanh.
+- Giáo viên [mở bài cho lớp](../../giao-vien/lo-trinh-bai/README.md#mở-bài-cho-lớp); [Chốt chặng](../../giao-vien/chot-chang/README.md) quyết định chặng nào mở cho từng em, và dùng tự kiểm NV02 lần đầu, giả thuyết NV01 cho chốt nhanh.
 - [Lớp đối chứng](../../giao-vien/lop-hoc/README.md) làm cùng nhiệm vụ nhưng không có gợi ý, câu nhắc tự kiểm và đề xuất NV10.
 
 ## Giới hạn hiện tại

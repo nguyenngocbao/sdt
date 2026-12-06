@@ -1,60 +1,27 @@
+/* Chấm chỉ báo của một em (G19: chuyển từ màn "Chấm" riêng vào hồ sơ học sinh, tab "Chấm chỉ báo"). */
 import { useCallback, useEffect, useState } from 'react'
-import { PageHead } from '../components/layout/PageHead'
-import { Card, Chip, KhoiLuuY, MaMan, Nut, Trong } from '../components/ui/Ui'
-import { CHI_BAO, RUBRIC_LA_BAN_TAM, RUBRIC_PHIEN_BAN } from '../data/rubric'
-import { layDanhMuc, layTienDoLop, type NvDanhMuc } from '../data/nv'
-import { BaiNopXem } from '../components/nv/BaiNopXem'
-import { LoTrinhGv } from '../components/hoso/LoTrinhGv'
-import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from '../components/hoso/ChiBaoUi'
-import { chamChiBao, layDuLieuCham, tenChiBao, type DuLieuCham, type OChiBao } from '../components/hoso/hoSo'
-import { so, type Diem } from '../data/chot'
+import { Card, Chip, KhoiLuuY, Nut, Trong } from '../ui/Ui'
+import { CHI_BAO, RUBRIC_LA_BAN_TAM, RUBRIC_PHIEN_BAN } from '../../data/rubric'
+import { baoViecDoi, type NvDanhMuc } from '../../data/nv'
+import { BaiNopXem } from '../nv/BaiNopXem'
+import { ChipTrangThaiChiBao, NhanBoiCanh, TenMuc } from './ChiBaoUi'
+import { chamChiBao, layDuLieuCham, tenChiBao, type DuLieuCham, type OChiBao } from './hoSo'
+import { so, type Diem } from '../../data/chot'
 
-interface EmTrongLop { ma: string; ho_ten: string }
 const gio = (s: string) => new Date(s).toLocaleString('vi-VN')
 
-export function ManE_Cham() {
-  const [ds, setDs] = useState<EmTrongLop[] | null>(null)
-  const [dm, setDm] = useState<NvDanhMuc[]>([])
-  const [ma, setMa] = useState('')
-  const [loi, setLoi] = useState('')
-  useEffect(() => {
-    layTienDoLop().then((r) => { setDs(r.hoc_sinh); setMa((m) => m || r.hoc_sinh[0]?.ma || '') }).catch((e: Error) => { setLoi(e.message); setDs([]) })
-    layDanhMuc().then((r) => setDm(r.nv)).catch(() => undefined)
-  }, [])
-  return (
-    <div className="sdt-grading-page">
-      <PageHead crumbs={['Lớp học', 'Chấm']} title={<><MaMan ma="E" />Chấm chỉ báo</>} sub="Mức M1–M4 trên bài nộp của từng nhiệm vụ" />
-      {loi && <p role="alert" className="mb-3 text-sm text-amber-800">{loi}</p>}
-      {RUBRIC_LA_BAN_TAM && <div className="mb-4"><KhoiLuuY>Đang dùng bảng mô tả mức tạm ({RUBRIC_PHIEN_BAN}). Mỗi lần chấm ghi kèm tên bảng này, nên khi có bảng chính thức vẫn phân biệt được lần chấm cũ.</KhoiLuuY></div>}
-      {ds === null ? <Trong>Đang tải…</Trong> : !ds.length ? <Trong>Lớp chưa có học sinh.</Trong> : (
-        <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
-          <nav aria-label="Học sinh" className="space-y-1">
-            {ds.map((e) => (
-              <button key={e.ma} type="button" onClick={() => setMa(e.ma)} aria-current={e.ma === ma}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm ring-1 ${e.ma === ma ? 'bg-brand-50 font-semibold ring-brand-300' : 'bg-white ring-slate-200 hover:bg-slate-50'}`}>
-                <span>{e.ho_ten}</span>
-              </button>
-            ))}
-          </nav>
-          {ma && <ChamMotEm key={ma} ma={ma} dm={dm} />}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function ChamMotEm({ ma, dm }: { ma: string; dm: NvDanhMuc[] }) {
+/** Chấm 12 chỉ báo của một em, theo hợp phần. moChiBao: chỉ báo mở sẵn (đi từ hàng chờ chấm). */
+export function ChamMotEm({ ma, dm, moChiBao }: { ma: string; dm: NvDanhMuc[]; moChiBao?: string }) {
   const [d, setD] = useState<DuLieuCham | null>(null)
   const [loi, setLoi] = useState('')
-  const [dangMo, setDangMo] = useState<string | null>(null)
+  const [dangMo, setDangMo] = useState<string | null>(moChiBao ?? null)
   const tai = useCallback(() => { layDuLieuCham(ma).then((x) => { setD(x); setLoi('') }).catch((e: Error) => setLoi(e.message)) }, [ma])
   useEffect(tai, [tai])
   if (loi) return <p role="alert" className="text-sm text-amber-800">{loi}</p>
   if (!d) return <Trong>Đang tải…</Trong>
   return (
     <div className="space-y-4">
-      {d.diem && <DiemTheoChang diem={d.diem} />}
-      <LoTrinhGv ma={ma} />
+      {RUBRIC_LA_BAN_TAM && <KhoiLuuY>Đang dùng bảng mô tả mức tạm ({RUBRIC_PHIEN_BAN}). Mỗi lần chấm ghi kèm tên bảng này, nên khi có bảng chính thức vẫn phân biệt được lần chấm cũ.</KhoiLuuY>}
       {Object.keys(d.hop_phan).map((hp) => (
         <Card key={hp} title={`${hp}. ${d.hop_phan[hp]}`}>
           <ul className="divide-y divide-slate-100">
@@ -65,7 +32,7 @@ function ChamMotEm({ ma, dm }: { ma: string; dm: NvDanhMuc[] }) {
                   <span className="text-sm"><b>{o.chi_bao}</b> · {tenChiBao(o.chi_bao)} <span className="text-ink-mute">({o.ma_nv})</span></span>
                   <span className="flex items-center gap-2"><TenMuc muc={o.muc ?? o.muc_ban_cu} /><ChipTrangThaiChiBao t={o.trang_thai} /></span>
                 </button>
-                {dangMo === o.chi_bao && <KhungCham o={o} d={d} dm={dm} sauKhiLuu={() => { tai(); setDangMo(null) }} />}
+                {dangMo === o.chi_bao && <KhungCham o={o} d={d} dm={dm} sauKhiLuu={() => { tai(); setDangMo(null); baoViecDoi() }} />}
               </li>
             ))}
           </ul>
@@ -137,7 +104,8 @@ function KhungCham({ o, d, dm, sauKhiLuu }: { o: OChiBao; d: DuLieuCham; dm: NvD
   )
 }
 
-function DiemTheoChang({ diem }: { diem: Diem }) {
+/** Bảng điểm theo chặng của một em (từ mức đã chấm). */
+export function DiemTheoChang({ diem }: { diem: Diem }) {
   return (
     <Card title="Điểm theo chặng" sub="Tính từ mức đã chấm: mỗi chặng 3 chỉ báo, tối đa 2,5 điểm; điểm chủ đề = trung bình mức 12 chỉ báo × 2,5. Mở gợi ý không bị trừ điểm.">
       <table className="w-full text-[12.5px]">

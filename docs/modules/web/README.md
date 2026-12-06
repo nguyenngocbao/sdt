@@ -7,9 +7,10 @@ Giao diện React 19 + Vite + Tailwind v4 trong `src/`, build thành hai trang t
 ```
 src/cong/          hocSinh.tsx, giaoVien.tsx (entry) + UngDungCong.tsx (dùng chung)
 src/screens/       mỗi màn một file, tên theo mã màn: ManI_BaiHoc, ManJ_TongQuan, ManH_HuongDan,
-                   ManL_TienDoLop, ManM_DuyetBai, ManE_Cham, ManN_ChotChang, ManF_QuanLyLop; DangNhap
+                   ManT_HomNay, ManP_LoTrinhBai, ManL_TienDoLop (Học sinh), ManM_DuyetBai (Cần xử lý),
+                   ManN_ChotChang, ManF_QuanLyLop (Cài đặt lớp), ManK_LopCuaToi; DangNhap
 src/components/    hs/ (làm nhiệm vụ: Wizard, O, SoDo, HinhCau), nv/ (KhaoSat, Radar, BaiNopXem, CongBoNv03),
-                   hoso/ (chỉ báo, lộ trình), layout/ (Shell, ShellHocSinh, GioiThieu, PageHead), ui/ (Ui.tsx)
+                   hoso/ (hồ sơ em HoSoHocSinh, chấm ChamChiBao, chỉ báo, lộ trình), layout/ (Shell, ShellHocSinh, GioiThieu, PageHead), ui/ (Ui.tsx)
 src/data/          kiểu + hàm gọi API theo chức năng (nv.ts, chot.ts), nội dung tĩnh (huongDan.ts, rubric.ts, khbd.ts)
 src/lib/           auth.tsx (phiên, lớp đang chọn), store.tsx (màn ↔ URL), cong.ts (gốc từng cổng), dedai.ts
 ```
@@ -20,12 +21,15 @@ Màn nào thuộc chức năng nào: bảng trong [AGENTS.md](../../../AGENTS.md
 
 - Entry chỉ khai báo cấu hình rồi gọi `chayCong(cfg)`: tên cổng, vai trò được dùng, danh sách màn theo vai trò (màn đầu là mặc định), màn nào nạp từ file nào (`taiMan`, nạp lười), khung giao diện (`khung`; mặc định `Shell` có thanh bên).
 - `UngDungCong` kiểm phiên, hiện form đăng nhập, thông báo nhầm cổng, rồi bọc màn trong `AppProvider` và khung.
-- Thêm một màn: thêm mã vào `ManHinh` và `DUONG_DAN_MAN` (`src/lib/store.tsx`), khai báo trong entry của cổng, thêm mục menu (`NAV` trong `Shell.tsx` hoặc `TAB` trong `ShellHocSinh.tsx`).
+- Thêm một màn: thêm mã vào `ManHinh` và `DUONG_DAN_MAN` (`src/lib/store.tsx`), khai báo trong entry của cổng, thêm mục menu (`NHOM_NAV` trong `Shell.tsx` hoặc `TAB` trong `ShellHocSinh.tsx`). Màn con không có mục riêng (như Chốt chặng) khai báo trong `con` của mục cha để mục cha sáng khi màn con mở.
+- Đổi đường dẫn một màn: thêm đường dẫn cũ vào `BI_DANH` (`store.tsx`) để liên kết cũ vẫn mở đúng màn (kèm tham số nếu cần).
 - Thêm một cổng hoặc đường dẫn: sửa đồng thời plugin `sdt-cong-rieng` trong `vite.config.ts` và các khối `location` trong `nginx.conf`, thêm trang vào `build.rollupOptions.input`, thêm file HTML vào `Dockerfile`.
 
 ## Trạng thái và dữ liệu
 
-- `store.tsx` chỉ giữ trạng thái giao diện: màn đang mở (đồng bộ URL bằng `pushState`/`popstate`), bộ đếm `lan` (chạm lại tab thì màn nạp lại), chế độ nghiên cứu, toast.
+- `store.tsx` chỉ giữ trạng thái giao diện: màn đang mở (đồng bộ URL bằng `pushState`/`popstate`), bộ đếm `lan` (chạm lại tab hoặc Back/Forward thì màn nạp lại), chế độ nghiên cứu, toast.
+- Tham số trong màn (em đang xem, tab, chốt…) nằm trên query string: `DOI_MAN_HINH` nhận `tham_so` để mở màn kèm tham số; màn đọc bằng `thamSo()` khi dựng và ghi lại bằng `ganThamSo()` (không dựng lại màn). Nhờ vậy liên kết như `/giaovien/hoc-sinh?em=HS001&tab=cham&cb=A2.3` mở thẳng đúng chỗ.
+- Số việc trên menu giáo viên: `Shell.tsx` gọi `/api/gv/viec-can-lam` khi đổi màn, đổi lớp, hoặc khi màn phát sự kiện `sdt:viec-doi` (`baoViecDoi()` trong `src/data/nv.ts`) sau khi duyệt, chấm, chốt, mở bài.
 - Dữ liệu học tập gọi API theo từng màn qua `request()` trong `auth.tsx`; không có store dữ liệu toàn cục. `request()` tự gửi header `x-lop-id` theo lớp giáo viên đang chọn.
 - Chưa có thư viện router hay quản lý trạng thái; giữ như vậy trừ khi có nhu cầu rõ.
 
@@ -43,7 +47,7 @@ Màn nào thuộc chức năng nào: bảng trong [AGENTS.md](../../../AGENTS.md
 - `src/styles/theme.css`: nền giấy sáng, xanh lá cho hành động chính, tím cho hỗ trợ, viền dịu và thẻ bo 20px. Phong cách thống nhất giữa đăng nhập, học sinh, giáo viên và quản trị.
 - `Card`, `Nut`, `PageHead`, `Trong` là thành phần dùng chung. `Nut` ghi `data-variant` để CSS phân biệt nút chính, phụ, cảnh báo và trạng thái disabled; `Card` giữ `data-tone` cho màu ngữ nghĩa.
 - `DangNhap.tsx`: ảnh chủ đề và form riêng theo vai trò, một cột trên mobile và hai cột từ 1024px. Không có chuyển cổng ngay trong form.
-- `Shell.tsx`: thanh bên trắng có thể thu gọn, mục đang chọn xanh lá; mobile mở bằng menu; thanh đầu có bộ chọn lớp và tài khoản. Không có ô tìm kiếm hay nút thông báo chưa có dữ liệu.
+- `Shell.tsx`: thanh bên trắng có thể thu gọn, chia nhóm "lớp đang chọn" (nhãn là tên lớp) và "Chung"; mục đang chọn xanh lá, số việc là huy hiệu vàng (thu gọn thì chấm vàng); mobile mở bằng menu; thanh đầu có bộ chọn lớp và tài khoản. Không có ô tìm kiếm hay nút thông báo chưa có dữ liệu.
 - Bảng rộng giữ cuộn ngang trong vùng riêng, không làm tràn trang. Bảng tiến độ giữ cố định cột tên khi cuộn; form và hộp thoại giữ tên trường và callback nghiệp vụ.
 - Học sinh: khảo sát có thanh tiến độ theo số câu đã chọn, tổng quan có số liệu tóm tắt từ API, hướng dẫn chia thẻ và đánh số bước. Không đổi thuật toán, phiên, phân quyền hoặc quy tắc mở bài.
 

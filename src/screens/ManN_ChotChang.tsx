@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { PageHead } from '../components/layout/PageHead'
 import { Card, Chip, KhoiLuuY, MaMan, Nut, Tabs, Trong } from '../components/ui/Ui'
-import { useApp } from '../lib/store'
+import { ganThamSo, thamSo, useApp } from '../lib/store'
+import { baoViecDoi } from '../data/nv'
 import { tenChiBao } from '../components/hoso/hoSo'
 import {
   ganNhanGiaThuyet, ghiChot, layChot, MAU_NHANH, moChangChoLop, so, TEN_NHANH,
@@ -27,9 +29,13 @@ const TEN_LOAI_NGAN: Record<LoaiGiaThuyet, string> = { LUONG_GIAY: 'Lượng gi�
 
 type Chon = Record<string, { nhanh: Nhanh | null; li_do: string }>
 
+const chotTuUrl = (): Chot => { const c = thamSo().get('chot') as Chot; return CAC_CHOT.some((x) => x.id === c) ? c : 'NHANH' }
+
+/** Bảng chốt của cả lớp ở một chốt. G19: không còn trên menu; mở từ mốc chốt ở "Lộ trình bài" (?chot=C1…). */
 export function ManN_ChotChang() {
   const { d } = useApp()
-  const [chot, setChot] = useState<Chot>('NHANH')
+  const [chot, setChotState] = useState<Chot>(chotTuUrl)
+  const setChot = (c: Chot) => { setChotState(c); ganThamSo({ chot: c }) }
   const [dl, setDl] = useState<DuLieuChot | null>(null)
   const [chon, setChon] = useState<Chon>({})
   const [loi, setLoi] = useState('')
@@ -78,7 +84,7 @@ export function ManN_ChotChang() {
     try {
       const r = await ghiChot(chot, ds)
       d({ kieu: 'TOAST', noi_dung: `Đã chốt ${r.so_ghi} học sinh${r.so_giu_nguyen ? `, ${r.so_giu_nguyen} giữ nguyên` : ''}.` })
-      tai()
+      tai(); baoViecDoi()
     } catch (e) { setLoi((e as Error).message) } finally { setDangLuu(false) }
   }
 
@@ -87,7 +93,7 @@ export function ManN_ChotChang() {
     try {
       const r = await moChangChoLop(n)
       d({ kieu: 'TOAST', noi_dung: r.da_mo ? `Chặng ${n} đã mở cho cả lớp từ trước.` : `Đã mở chặng ${n} cho cả lớp.` })
-      tai()
+      tai(); baoViecDoi()
     } catch (e) { setLoi((e as Error).message) }
   }
 
@@ -99,7 +105,8 @@ export function ManN_ChotChang() {
 
   return (
     <div className="sdt-checkpoint-page">
-      <PageHead crumbs={['Lớp học', 'Chốt chặng']} title={<><MaMan ma="N" />Chốt chặng</>}
+      <button type="button" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'P' })} className="mb-2 flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-brand-700 hover:bg-brand-50"><ArrowLeft size={16} />Lộ trình bài</button>
+      <PageHead crumbs={['Lộ trình bài', 'Chốt chặng']} title={<><MaMan ma="N" />Chốt chặng</>}
         sub="Hệ thống tính điểm chặng và gợi ý nhánh; thầy cô quyết định nhánh cho từng em. Học sinh không thấy tên nhánh." />
       <div className="mb-3"><Tabs tabs={CAC_CHOT} value={chot} onChange={setChot} /></div>
       <p className="mb-3 text-[13px] text-ink-soft">{MO_TA[chot]}</p>

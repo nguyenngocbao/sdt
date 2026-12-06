@@ -9,6 +9,8 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 [gy]: ../../features/hoc-sinh/bai-hoc/goi-y.md
 [eod]: ../../features/hoc-sinh/em-o-dau/README.md
 [tdl]: ../../features/giao-vien/tien-do-lop/README.md
+[hn]: ../../features/giao-vien/hom-nay/README.md
+[ltb]: ../../features/giao-vien/lo-trinh-bai/README.md
 [db]: ../../features/giao-vien/duyet-bai/README.md
 [ch]: ../../features/giao-vien/cham/README.md
 [cc]: ../../features/giao-vien/chot-chang/README.md
@@ -52,14 +54,15 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 
 | Phương thức | Đường dẫn | Việc | Chức năng |
 |---|---|---|---|
-| GET | `/api/gv/mo-bai` | Từng NV đang mở hay không, số em thấy được, số em đã nộp, bài nên mở tiếp | [Tiến độ lớp][tdl] |
-| POST | `/api/gv/mo-bai` | `{ ma_nv, mo: true\|false }` mở hoặc đóng một bài cho lớp đang chọn | [Tiến độ lớp][tdl] |
+| GET | `/api/gv/viec-can-lam` | Việc cần làm ở lớp đang chọn: `cho_duyet`, `cho_cham`, `bai_mo`, `chot` (đã chốt / tới lúc), `chang_da_mo`; không kèm nội dung bài | [Hôm nay][hn] |
+| GET | `/api/gv/mo-bai` | Từng NV đang mở hay không, chặng của NV, số em thấy được, số em đã nộp, bài nên mở tiếp; từng chặng (`mo_ca_lop`, `so_em_mo`) và tóm tắt chốt | [Lộ trình bài][ltb] |
+| POST | `/api/gv/mo-bai` | `{ ma_nv, mo: true\|false }` mở hoặc đóng một bài cho lớp đang chọn | [Lộ trình bài][ltb] |
 | GET | `/api/gv/nv/tien-do` | Tiến độ cả lớp theo NV (kèm NV nào đang mở) | [Tiến độ lớp][tdl] |
 | GET | `/api/gv/nv/hoc-sinh/:ma` | Chi tiết một em kèm tổng quan | [Tiến độ lớp][tdl] |
 | GET | `/api/gv/nv/hang-cho` | Bài chờ duyệt | [Duyệt bài][db] |
 | POST | `/api/gv/nv/:id/duyet` | `{ quyet_dinh: DA_DUYET \| CAN_SUA, nhan_xet }` | [Duyệt bài][db] |
-| GET | `/api/gv/cong-bo` | Dự đoán NV03 của lớp để chọn chiếu | [Duyệt bài][db] |
-| POST | `/api/gv/cong-bo` | Công bố phần chốt NV03 | [Duyệt bài][db] |
+| GET | `/api/gv/cong-bo` | Dự đoán NV03 của lớp để chọn chiếu | [Lộ trình bài][ltb] |
+| POST | `/api/gv/cong-bo` | Công bố phần chốt NV03 | [Lộ trình bài][ltb] |
 | GET | `/api/gv/cham/:ma` | Dữ liệu chấm một em, kèm điểm theo chặng | [Chấm][ch] |
 | POST | `/api/gv/danh-gia` | `{ bai_id, chi_bao, muc, li_do, rubric_ban }` | [Chấm][ch] |
 | GET | `/api/gv/lo-trinh/:ma` | Lộ trình đã xác nhận và bản nháp | [Chấm][ch] |
