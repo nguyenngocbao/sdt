@@ -195,7 +195,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       case 'truong': return dangCan(b, dl) ? <ONhap key={b.khoa} t={b} dl={dl} anh={anh} khoa={khoaSan.has(b.khoa)} dat={(v) => dat(b.khoa, v)} datAnh={(a) => datAnh(b.khoa, a)} baoLoi={setLoi} /> : null
       case 'chu': return <p key={j} className="text-[16px] lg:text-[18px]">{thuong(b.nd)}</p>
       case 'nhac': return <p key={j} className={`rounded-xl border px-3.5 py-2.5 text-[14px] lg:text-[16px] ${TONE[b.tone]}`}>{thuong(b.nd)}</p>
-      case 'hinh': return <div key={j} className={`grid gap-2 ${b.ten.length > 2 ? 'grid-cols-2 sm:grid-cols-4' : b.ten.length === 2 ? 'grid-cols-2 lg:gap-[18px]' : 'mx-auto max-w-xs'}`}>{b.ten.map((t) => <HinhCau key={t} ten={t} />)}</div>
+      case 'hinh': return <div key={j} className={`hs-hinh ${b.ten.length > 2 ? 'is-4' : b.ten.length === 2 ? 'is-2' : 'is-1'}`}>{b.ten.map((t) => <HinhCau key={t} ten={t} />)}</div>
       case 'video': return <VideoNv key={j} nguon={b.nguon} moTa={b.mo_ta} />
       case 'xem': {
         const nguon = b.ma ? ct.lien_quan[b.ma] : { du_lieu: dl, anh: anhRa(anh) }

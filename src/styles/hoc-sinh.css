@@ -272,3 +272,21 @@
   .hs-app :where(textarea, input[type='text'], input[type='number'], input[type='email'], select) { font-size: 17px; }
   .hs-app.is-lam-bai textarea { min-height: 168px; border-radius: 18px; padding: 16px 18px; }
 }
+
+/* G27 — Ảnh cầu giấy thật trong bài làm: lưới 1, 2 hoặc 4 ảnh tỉ lệ 3:2, chú thích dưới ảnh */
+@layer components {
+.hs-hinh { display: grid; gap: 10px; }
+.hs-hinh.is-2 { grid-template-columns: 1fr 1fr; }
+.hs-hinh.is-4 { grid-template-columns: repeat(2, 1fr); }
+.hs-hinh.is-1 { max-width: 480px; width: 100%; margin: 0 auto; }
+.hs-fig { margin: 0; padding: 0; background: #fff; border: 1px solid var(--hs-hair); border-radius: 18px; overflow: hidden; box-shadow: var(--hs-shadow-card); }
+.hs-fig img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--hs-tint); }
+.hs-fig figcaption { padding: 8px 8px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--hs-ink2); }
+@media (min-width: 640px) { .hs-hinh.is-4 { grid-template-columns: repeat(4, 1fr); gap: 14px; } .hs-hinh.is-4 .hs-fig figcaption { font-size: 14px; } }
+@media (min-width: 1024px) {
+  .hs-hinh.is-2 { gap: 18px; }
+  .hs-hinh.is-1 { max-width: 640px; }
+  .hs-fig { border-radius: 22px; }
+  .hs-hinh:not(.is-4) .hs-fig figcaption { padding: 12px 14px; font-size: 16px; }
+}
+}
