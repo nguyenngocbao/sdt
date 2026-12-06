@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { VaiTro } from '../types'
 
 export type CheDoLop = 'THUC_NGHIEM' | 'DOI_CHUNG'
-export interface LopTom { id: string; ten: string; nam_hoc: string; so_hoc_sinh: number; che_do?: CheDoLop }
+export interface LopTom { id: string; ten: string; nam_hoc: string; truong?: string | null; so_hoc_sinh: number; che_do?: CheDoLop }
 
 export interface NguoiDungDangNhap {
   id: string

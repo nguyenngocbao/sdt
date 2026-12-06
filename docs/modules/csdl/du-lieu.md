@@ -8,7 +8,7 @@ Schema do Flyway quản lý trong `server/db/migrations/V<n>__<mo_ta>.sql`; cộ
 
 | Bảng | Migration | Chỉ thêm | Nội dung | Feature |
 |---|---|---|---|---|
-| `lop_hoc` | V1, V9 | | Lớp, năm học, chế độ `THUC_NGHIEM`/`DOI_CHUNG` | [Lớp học](../../features/giao-vien/lop-hoc/README.md) |
+| `lop_hoc` | V1, V9, V17 | | Lớp, năm học, tên trường (V17, không vào CSV xuất), chế độ `THUC_NGHIEM`/`DOI_CHUNG` | [Lớp học](../../features/giao-vien/lop-hoc/README.md) |
 | `nguoi_dung` | V1 | | Tài khoản, vai trò, mật khẩu băm, cờ hoạt động | [Đăng nhập](../../features/chung/dang-nhap/README.md), [Quản trị](../../features/quan-tri/README.md) |
 | `nhat_ky_kiem_toan` | V1 | | Ai làm gì, lúc nào (đăng nhập, duyệt, chốt, sửa học sinh…) | [Module API](../api/README.md) |
 | `hoc_sinh` | V2, V10 | | Mã học sinh, họ tên, lớp, nhóm | [Lớp học](../../features/giao-vien/lop-hoc/README.md) |
@@ -23,11 +23,11 @@ Schema do Flyway quản lý trong `server/db/migrations/V<n>__<mo_ta>.sql`; cộ
 | `nv_cong_bo` | V12 | | Phần giáo viên công bố NV03; công bố lại là dòng mới | [Duyệt bài](../../features/giao-vien/duyet-bai/README.md) |
 | `danh_gia_nv` | V11 | Có | Mức chỉ báo, lí do, bối cảnh, phiên bản rubric | [Chấm](../../features/giao-vien/cham/README.md) |
 | `lo_trinh`, `lo_trinh_muc` | V7 | Có | Bản nháp và bản xác nhận của lộ trình, các bài trong đó | [Chấm](../../features/giao-vien/cham/README.md) |
-| `bai_lam_lo_trinh` | V7 | Có | Bài làm lộ trình của học sinh | [Em ở đâu](../../features/hoc-sinh/em-o-dau/README.md) |
+| `bai_lam_lo_trinh` | V7 | Có | Bài làm lộ trình của học sinh | [Kết quả của em](../../features/hoc-sinh/ket-qua-cua-em/README.md) |
 | `nhan_gia_thuyet` | V14 | Có | Nhãn giả thuyết NV01 giáo viên gắn | [Chốt chặng](../../features/giao-vien/chot-chang/README.md) |
 | `quyet_dinh_nhanh` | V14 | Có | Gợi ý nhánh, quyết định, lí do, bài bù, dữ liệu đầu vào, phiên bản luật | Chốt chặng |
 | `mo_chang` | V15 | Có | Chặng đã mở cho cả lớp | Chốt chặng |
-| `mo_bai` | V16 | Có | Giáo viên mở/đóng từng nhiệm vụ cho lớp; dòng mới nhất của mỗi nhiệm vụ quyết định | [Tiến độ lớp](../../features/giao-vien/tien-do-lop/README.md) |
+| `mo_bai` | V16 | Có | Giáo viên mở/đóng từng nhiệm vụ cho lớp; dòng mới nhất của mỗi nhiệm vụ quyết định | [Tiến độ lớp](../../features/giao-vien/hoc-sinh/README.md) |
 
 ## Bảng cũ không còn dùng
 

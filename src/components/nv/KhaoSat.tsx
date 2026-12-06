@@ -1,48 +1,99 @@
-import { useEffect, useState } from 'react'
-import { Leaf } from 'lucide-react'
-import { Card, KhoiLuuY, Nut, Trong } from '../ui/Ui'
+import { useEffect, useRef, useState } from 'react'
+import { Trong } from '../ui/Ui'
+import { useApp } from '../../lib/store'
+import { useAuth } from '../../lib/auth'
 import { layKhaoSat, nopKhaoSat, type KhaoSatDe } from '../../data/nv'
 
-/** Nhãn hai đầu thang, rút gọn cho dòng chú thích dưới mỗi câu trên điện thoại. */
-const ngan = (nhan: string) => nhan.replace(/\s+với em$/i, '').toLowerCase()
+type Tin = { ai: 'bot' | 'em'; chu: string; hoi?: boolean }
+const tenGoi = (ho_ten: string) => ho_ten.split(' ').slice(-2).join(' ')
+const GIAM_CHUYEN_DONG = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const CHO = () => (GIAM_CHUYEN_DONG() ? 0 : 650)
 
-/** Khảo sát đầu vào 18 câu (thang động cơ MSLQ, Pintrich và cs., 1991) (thang Likert 1–7). Làm một lần trước NV01; kết quả chỉ để chọn mức gợi ý ban đầu. */
+/**
+ * Khảo sát đầu vào dạng trò chuyện (G24, bản thiết kế “trò chuyện, đáp án theo từng câu”): 5 câu, mỗi câu 4 đáp án viết riêng.
+ * “Bạn đồng hành” hỏi bằng bong bóng; em chọn một đáp án ở khung dưới rồi Gửi; câu trả lời thành bong bóng của em. Làm một lần trước bài đầu.
+ * Điểm ngầm của đáp án nằm ở máy chủ (không có trong dữ liệu gửi xuống). Kết quả chỉ để chọn mức gợi ý ban đầu.
+ */
 export function KhaoSat({ xong }: { xong: () => void }) {
+  const { d } = useApp()
+  const { user } = useAuth()
   const [de, setDe] = useState<KhaoSatDe | null>(null)
+  const [tin, setTin] = useState<Tin[]>([])
+  const [go, setGo] = useState(true)
+  const [buoc, setBuoc] = useState(0)
+  const [chon, setChon] = useState<number | null>(null)
   const [tl, setTl] = useState<Record<string, number>>({})
+  const [het, setHet] = useState(false)
   const [loi, setLoi] = useState(''); const [dang, setDang] = useState(false)
+  const cuoi = useRef<HTMLDivElement>(null)
+  const dock = useRef<HTMLDivElement>(null)
+  const [cao, setCao] = useState(0)
+  const batDau = useRef(false)
+  const con = useRef(true)
+
   useEffect(() => { layKhaoSat().then(setDe).catch((e: Error) => setLoi(e.message)) }, [])
+  useEffect(() => { d({ kieu: 'TOAN_MAN', che_do: 'khao_sat' }); return () => d({ kieu: 'TOAN_MAN', che_do: null }) }, [d])
+  useEffect(() => { con.current = true; return () => { con.current = false } }, [])
+  useEffect(() => { setCao(dock.current && getComputedStyle(dock.current).position === 'fixed' ? dock.current.offsetHeight : 0) }, [tin, go, het, chon])
+  useEffect(() => { cuoi.current?.scrollIntoView({ block: 'end', behavior: GIAM_CHUYEN_DONG() ? 'auto' : 'smooth' }) }, [tin, go, het, cao])
+
+  const sau = (ms: number, f: () => void) => { window.setTimeout(() => { if (con.current) f() }, ms) }
+  /** Bot “gõ” rồi mới hiện tin kế tiếp. */
+  const noi = (t: Tin[], roi?: () => void) => {
+    setGo(true)
+    sau(CHO(), () => { setTin((x) => [...x, t[0]]); if (t.length > 1) noi(t.slice(1), roi); else { setGo(false); roi?.() } })
+  }
+  const tong = de?.cau.length ?? 5
+  const hoi = (i: number, d0: KhaoSatDe) => ({ ai: 'bot' as const, hoi: true, chu: `Câu ${i + 1}/${tong}. ${d0.cau[i].nd}` })
+
+  // Lời chào rồi câu 1
+  useEffect(() => {
+    if (!de || batDau.current) return
+    batDau.current = true
+    const ten = tenGoi(user?.ho_ten ?? '')
+    noi([{ ai: 'bot', chu: `Chào ${ten || 'em'}! Trước khi vào bài, mình hỏi nhanh ${de.cau.length} câu nhé. Không có đúng sai đâu, em cứ chọn đáp án giống mình nhất.` }, hoi(0, de)])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [de])
+
   if (!de) return <Trong>{loi || 'Đang tải khảo sát…'}</Trong>
-  const daTraLoi = de.cau.filter((c) => tl[c.id]).length
-  const du = daTraLoi === de.cau.length
-  const gui = async () => { setDang(true); try { await nopKhaoSat(tl); xong() } catch (e) { setLoi((e as Error).message) } finally { setDang(false) } }
-  const bac = Array.from({ length: de.thang_diem.max - de.thang_diem.min + 1 }, (_, i) => i + de.thang_diem.min)
+  const cau = de.cau[buoc]
+
+  const gui = async () => {
+    if (chon === null || go || dang) return
+    const moi = { ...tl, [cau.id]: chon }
+    setTl(moi); setTin((x) => [...x, { ai: 'em', chu: cau.dap_an[chon] }]); setChon(null)
+    if (buoc + 1 < de.cau.length) { setBuoc(buoc + 1); noi([hoi(buoc + 1, de)]); return }
+    setDang(true); setLoi('')
+    try { await nopKhaoSat(moi); noi([{ ai: 'bot', chu: `Cảm ơn ${tenGoi(user?.ho_ten ?? '') || 'em'}! Mình biết em một chút rồi. Vào bài học thôi.` }], () => setHet(true)) }
+    catch (e) { setLoi((e as Error).message); setTin((x) => x.slice(0, -1)); setTl((x) => { const y = { ...x }; delete y[cau.id]; return y }); setChon(chon) }
+    finally { setDang(false) }
+  }
+
   return (
-    <div className="sdt-survey mx-auto max-w-4xl"><div className="sdt-feature-intro"><span className="sdt-feature-symbol"><Leaf size={26} aria-hidden="true" /></span><p className="sdt-eyebrow">Trước khi bắt đầu</p><h1>Để hành trình phù hợp với em hơn.</h1><p>18 câu hỏi ngắn · Khoảng 5 phút · Không có đúng sai, không tính điểm</p></div>
-    <Card title="Em thấy mình thế nào?" sub="Chọn mức gần nhất với suy nghĩ của em.">
-      <div className="sdt-survey-progress"><span>Đã trả lời {daTraLoi}/{de.cau.length} câu</span><div role="progressbar" aria-label="Tiến độ khảo sát" aria-valuenow={daTraLoi} aria-valuemin={0} aria-valuemax={de.cau.length}><i style={{ width: `${de.cau.length ? daTraLoi / de.cau.length * 100 : 0}%` }} /></div></div>
-      <KhoiLuuY className="mb-4">Câu trả lời giúp hệ thống chọn lúc nào nên mở gợi ý cho em. Hệ thống không dùng nó để xếp loại em. Em chọn từ {de.thang_diem.min} ({de.thang_diem.nhan_min.toLowerCase()}) đến {de.thang_diem.max} ({de.thang_diem.nhan_max.toLowerCase()}).</KhoiLuuY>
-      <ol className="sdt-survey-questions">
-        {de.cau.map((c, i) => (
-          <li key={c.id}>
-            <fieldset><legend className="mb-2 text-[15px] font-medium leading-snug text-ink sm:mb-1.5 sm:text-[13.5px]">{i + 1}. {c.nd}</legend>
-              {/* Điện thoại: 7 ô chia đều một hàng (≥ 44px cao), không rớt dòng. */}
-              <div className="grid gap-1.5 sm:flex sm:flex-wrap" style={{ gridTemplateColumns: `repeat(${bac.length}, minmax(0, 1fr))` }} role="radiogroup">
-                {bac.map((b) => (
-                  <label key={b} className={`grid h-11 cursor-pointer place-items-center rounded-lg text-[15px] font-semibold ring-1 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 sm:h-11 sm:w-11 sm:text-sm ${tl[c.id] === b ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-slate-300 hover:bg-brand-50'}`}>
-                    <input type="radio" name={c.id} value={b} checked={tl[c.id] === b} onChange={() => setTl((x) => ({ ...x, [c.id]: b }))} className="sr-only" />{b}
-                  </label>))}
-              </div>
-              <div className="mt-1 flex justify-between gap-4 text-[11px] leading-tight text-ink-mute sm:hidden"><span>{de.thang_diem.min}: {ngan(de.thang_diem.nhan_min)}</span><span className="text-right">{de.thang_diem.max}: {ngan(de.thang_diem.nhan_max)}</span></div>
-            </fieldset>
-          </li>))}
-      </ol>
-      {loi && <p role="alert" className="mt-3 text-sm text-rose-700">{loi}</p>}
-      {/* Thanh gửi dính đáy màn hình (trên thanh tab) để em luôn thấy còn bao nhiêu câu. */}
-      <div className="sticky z-20 -mx-2 mt-5 flex items-center gap-3 rounded-2xl bg-white/95 p-2 shadow-lg ring-1 ring-line backdrop-blur sm:static sm:mx-0 sm:justify-end sm:bg-transparent sm:p-0 sm:shadow-none sm:ring-0" style={{ bottom: 'calc(var(--chan-duoi, 0px) + 0.5rem)' }}>
-        <span className="pl-2 text-[13px] font-semibold tabular-nums text-ink-soft sm:pl-0">{daTraLoi}/{de.cau.length} câu</span>
-        <Nut bien="chinh" className="flex-1 sm:flex-none" disabled={!du || dang} onClick={gui}>{dang ? 'Đang gửi…' : du ? 'Xong, bắt đầu nhiệm vụ' : 'Trả lời đủ để tiếp tục'}</Nut>
+    <>
+      <div className="hs-chat" role="log" aria-live="polite" aria-label="Cuộc trò chuyện khảo sát">
+        {tin.map((t, i) => t.ai === 'bot'
+          ? <div key={i} className="hs-hang"><div className={`hs-avt ${tin[i - 1]?.ai === 'bot' ? 'is-an' : ''}`} aria-hidden /><div className={`hs-bong ${t.hoi ? 'is-hoi' : ''}`}>{t.chu}</div></div>
+          : <div key={i} className="hs-hang is-em"><div className="hs-bong is-em">{t.chu}</div></div>)}
+        {go && <div className="hs-hang" aria-hidden><div className={`hs-avt ${tin[tin.length - 1]?.ai === 'bot' ? 'is-an' : ''}`} /><div className="hs-bong hs-go"><i /><i /><i /></div></div>}
+        <div ref={cuoi} style={{ height: cao }} aria-hidden />
       </div>
-    </Card></div>
+      {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
+      <div className="hs-dock is-chat" ref={dock}>
+        {het ? <>
+          <button type="button" className="hs-btn" onClick={xong}>Vào bài học →</button>
+          <p className="hs-t3 text-center">Em có thể cuộn lên xem lại câu trả lời</p>
+        </> : <>
+          <fieldset className="hs-dapan" disabled={go || dang}>
+            <legend className="sr-only">Đáp án câu {buoc + 1}</legend>
+            {cau.dap_an.map((t, i) => (
+              <label key={`${cau.id}-${i}`} className={chon === i ? 'on' : ''}>
+                <input type="radio" name={cau.id} className="sr-only" checked={chon === i} onChange={() => setChon(i)} />{t}
+              </label>))}
+          </fieldset>
+          <button type="button" className={`hs-btn ${chon === null || go ? 'is-off' : ''}`} disabled={chon === null || go || dang} onClick={() => void gui()}>{dang ? 'Đang gửi…' : 'Gửi'}</button>
+        </>}
+      </div>
+    </>
   )
 }

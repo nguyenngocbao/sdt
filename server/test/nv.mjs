@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { chayKiemThu } from './khung.mjs'
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
-const KS_IDS = ['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31']
-const KS_TU_HIEU_QUA = ['q5','q6','q12','q15','q20','q21','q29','q31']
-const KS_THAP = Object.fromEntries(KS_IDS.map((k) => [k, KS_TU_HIEU_QUA.includes(k) ? 2 : 4]))
-const KS_CAO = Object.fromEntries(KS_IDS.map((k) => [k, 6]))
+// G24: 5 câu, đáp án là chỉ số 0–3 (điểm ngầm 1/3/5/7).
+const KS_IDS = ['q12', 'q20', 'q21', 'q10', 'q23']
+const KS_TU_HIEU_QUA = ['q12', 'q20', 'q21']
+const KS_THAP = Object.fromEntries(KS_IDS.map((k) => [k, KS_TU_HIEU_QUA.includes(k) ? 0 : 1]))
+const KS_CAO = Object.fromEntries(KS_IDS.map((k) => [k, 3]))
 
 await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', async ({ request, login, db, mau }) => {
   const hs = await login('duc.tran@sdt.local'), hsB = await login('anh.nguyen@sdt.local'), gv = await login('giaovien@sdt.local')
@@ -22,23 +23,24 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   // Khảo sát (bắt buộc trước khi làm nhiệm vụ)
   assert.equal((await request('/api/nv/NV01/nop', hsB, { du_lieu: { van_de: 'a', dieu_kien: 'b', gia_thuyet: 'c', tu_tin_truoc: 3 } })).response.status, 412)
   assert.equal((await request('/api/nv/NV01/bat-dau', hsB, {})).data.ma, 'CAN_KHAO_SAT')
-  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { q1: 5 } })).response.status, 400)
-  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { ...KS_THAP, q1: 9 } })).response.status, 400)
+  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { q12: 2 } })).response.status, 400)
+  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { ...KS_THAP, q12: 9 } })).response.status, 400)
+  assert.equal((await request('/api/khao-sat', hs, { tra_loi: { ...KS_THAP, q12: '2' } })).response.status, 400, 'chỉ số phải là số nguyên')
   const ks1 = await request('/api/khao-sat', hs, { tra_loi: KS_THAP })
-  assert.equal(ks1.response.status, 201); assert.equal(ks1.data.muc_ho_tro_ban_dau, 'NHIEU'); assert.equal(ks1.data.diem.tu_hieu_qua, 2)
+  assert.equal(ks1.response.status, 201); assert.equal(ks1.data.muc_ho_tro_ban_dau, 'NHIEU'); assert.equal(ks1.data.diem.tu_hieu_qua, 1); assert.equal(ks1.data.diem.gia_tri, 3); assert.equal(ks1.data.diem.muc_tieu_noi_tai, undefined)
   assert.equal((await request('/api/nv/cua-toi', hs)).data.muc_ho_tro.muc, 'NHIEU')
   assert.equal((await request('/api/khao-sat', hs, { tra_loi: KS_CAO })).data.muc_ho_tro_ban_dau, 'IT', 'làm lại thì bản mới nhất được dùng')
   assert.equal((await request('/api/nv/cua-toi', hs)).data.muc_ho_tro.muc, 'IT')
   await request('/api/khao-sat', hs, { tra_loi: KS_THAP })
-  console.log('PASS: khảo sát 18 câu tính đúng thang con; tự hiệu quả thấp → mức hỗ trợ NHIEU; làm lại lấy bản mới nhất.')
+  console.log('PASS: khảo sát 5 câu (đáp án riêng, điểm ngầm 1/3/5/7) tính đúng thang con; tự hiệu quả thấp → mức hỗ trợ NHIEU; làm lại lấy bản mới nhất.')
 
   // NV01: mốc giữ bản đầu, gợi mở riêng, nháp tự lưu
   const m01 = await mau(hs, 'NV01')
-  assert.equal((await request('/api/nv/NV01/nhap', hs, { man: 1, du_lieu: { qs_a: 'đang gõ' }, anh: {} }, 'PUT')).response.status, 200)
+  assert.equal((await request('/api/nv/NV01/nhap', hs, { man: 2, du_lieu: { qs_a: 'đang gõ' }, anh: {} }, 'PUT')).response.status, 200)
   assert.equal((await request('/api/nv/NV01', hs)).data.nhap.du_lieu.qs_a, 'đang gõ')
-  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 2, du_lieu: {} })).response.status, 400, 'mốc phải đủ ô của màn')
-  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 2, du_lieu: { gia_thuyet: 'Do hình dạng gấp nếp', tu_tin_truoc: 5 } })).response.status, 201)
-  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 2, du_lieu: { gia_thuyet: 'đổi ý', tu_tin_truoc: 1 } })).data.moc.du_lieu.gia_thuyet, 'Do hình dạng gấp nếp', 'bản đầu không bị ghi đè')
+  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 3, du_lieu: {} })).response.status, 400, 'mốc phải đủ ô của màn')
+  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 3, du_lieu: { gia_thuyet: 'Do hình dạng gấp nếp', tu_tin_truoc: 5 } })).response.status, 201)
+  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 3, du_lieu: { gia_thuyet: 'đổi ý', tu_tin_truoc: 1 } })).data.moc.du_lieu.gia_thuyet, 'Do hình dạng gấp nếp', 'bản đầu không bị ghi đè')
   assert.equal((await request('/api/nv/NV01', hs)).data.goi_mo.cau, 'Hai mẫu có dùng cùng lượng giấy không?')
   const nv01 = { du_lieu: { ...m01.du_lieu, gia_thuyet: 'đổi ý' }, anh: {}, ma_gui: 'gui-nv01-0001' }
   assert.equal((await request('/api/nv/NV01/nop', hs, { ...nv01, du_lieu: { ...nv01.du_lieu, tu_tin_sau: 9 } })).response.status, 400)

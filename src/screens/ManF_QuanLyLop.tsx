@@ -1,28 +1,17 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Download, KeyRound, Lock, LockOpen, UserPlus } from 'lucide-react'
-import { PageHead } from '../components/layout/PageHead'
-import { Card, Chip, KhoiLuuY, MaMan, Nut, Trong } from '../components/ui/Ui'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Download, KeyRound, Lock, LockOpen } from 'lucide-react'
+import { Trong } from '../components/ui/Ui'
 import { useApp } from '../lib/store'
 import { request, useAuth, type LopTom } from '../lib/auth'
 import { taiVe, taoCSV } from '../lib/csv'
+import { PopupNhapExcel, type LoiGhi } from '../components/gv/PopupNhapExcel'
 
 interface HocSinhLop { ma: string; ho_ten: string; email: string | null; dang_hoat_dong: boolean }
 interface GiaoVienTom { id: string; ho_ten: string; email: string; dang_hoat_dong: boolean; lop: string[] }
 interface TaiKhoanMoi { ma: string; ho_ten: string; email: string; mat_khau_ban_dau: string }
 interface DongLoi { dong: number; loi: string }
 
-const O = 'w-full rounded-lg border border-line bg-white px-3 py-2 text-[13px] text-ink outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100'
-
-function Truong({ nhan, children }: { nhan: string; children: ReactNode }) {
-  return <label className="block text-[12px] font-semibold text-ink-soft"><span className="mb-1 block">{nhan}</span>{children}</label>
-}
-
-/** Mỗi dòng: "Họ tên, email" (email có thể bỏ trống). Tab, dấu phẩy hoặc chấm phẩy đều được — dán thẳng từ Excel. */
-export function docDanhSach(van_ban: string): { ho_ten: string; email?: string }[] {
-  return van_ban.split(/\r?\n/).map((d) => d.trim()).filter(Boolean)
-    .map((d) => { const [ten, email] = d.split(/\t|;|,/).map((x) => x.trim()); return { ho_ten: ten, ...(email ? { email } : {}) } })
-    .filter((x, i) => !(i === 0 && /^(họ\s*(và\s*)?tên|ho\s*ten|name)$/i.test(x.ho_ten)))
-}
+const O = 'gv-input max-w-[360px]'
 
 /** G19 — "Cài đặt lớp": thông tin, chế độ, xuất dữ liệu và tài khoản học sinh của lớp đang chọn. Tạo lớp và đổi lớp ở "Lớp của tôi". */
 export function ManF_QuanLyLop() {
@@ -40,9 +29,10 @@ export function ManF_QuanLyLop() {
   const [dangLam, setDangLam] = useState(false)
   const [suaTen, setSuaTen] = useState('')
   const [suaNam, setSuaNam] = useState('')
+  const [suaTruong, setSuaTruong] = useState('')
   const [hoTen, setHoTen] = useState('')
   const [email, setEmail] = useState('')
-  const [dan, setDan] = useState('')
+  const [moThem, setMoThem] = useState<'mot' | 'excel' | null>(null)
 
   const taiLop = useCallback(async () => { setLop((await request('/api/lop')).lop) }, [])
   const taiHs = useCallback(async (id: string) => {
@@ -54,7 +44,7 @@ export function ManF_QuanLyLop() {
   useEffect(() => { if (laQuanTri) request('/api/giao-vien').then((d) => setGv(d.giao_vien)).catch(() => undefined) }, [laQuanTri])
 
   const lopChon = lop?.find((l) => l.id === chon)
-  useEffect(() => { setSuaTen(lopChon?.ten ?? ''); setSuaNam(lopChon?.nam_hoc ?? '') }, [lopChon?.id, lopChon?.ten, lopChon?.nam_hoc])
+  useEffect(() => { setSuaTen(lopChon?.ten ?? ''); setSuaNam(lopChon?.nam_hoc ?? ''); setSuaTruong(lopChon?.truong ?? '') }, [lopChon?.id, lopChon?.ten, lopChon?.nam_hoc, lopChon?.truong])
 
   /** Chạy một thao tác ghi: khoá nút, gom lỗi một chỗ, tải lại danh sách khi xong. */
   async function lam(viec: () => Promise<void>) {
@@ -68,18 +58,17 @@ export function ManF_QuanLyLop() {
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-lop-id': chon }, body: JSON.stringify({ danh_sach: ds }),
     })
     const d = await r.json().catch(() => ({}))
-    if (!r.ok) { setLoiDong(d.loi ?? []); throw new Error(d.message ?? 'Không thêm được học sinh.') }
+    if (!r.ok) { setLoiDong(d.loi ?? []); throw Object.assign(new Error(d.message ?? 'Không thêm được học sinh.'), { loi: d.loi ?? [] }) as LoiGhi }
     setMoi((cu) => [...d.da_tao, ...cu])
     setBao(`Đã thêm ${d.da_tao.length} học sinh. Hãy tải bảng mật khẩu ngay — mật khẩu chỉ hiện một lần.`)
     await Promise.all([taiHs(chon), taiLop(), lam_moi_lop()])
   }
 
   const luuLop = (e: FormEvent) => { e.preventDefault(); void lam(async () => {
-    await request(`/api/lop/${encodeURIComponent(chon)}`, { method: 'PATCH', body: JSON.stringify({ ten: suaTen, nam_hoc: suaNam }) })
+    await request(`/api/lop/${encodeURIComponent(chon)}`, { method: 'PATCH', body: JSON.stringify({ ten: suaTen, nam_hoc: suaNam, truong: suaTruong }) })
     setBao('Đã lưu thông tin lớp.'); await Promise.all([taiLop(), lam_moi_lop()])
   }) }
   const themMot = (e: FormEvent) => { e.preventDefault(); void lam(async () => { await ghiDanhSach([{ ho_ten: hoTen, ...(email.trim() ? { email: email.trim() } : {}) }]); setHoTen(''); setEmail('') }) }
-  const themDan = (e: FormEvent) => { e.preventDefault(); void lam(async () => { await ghiDanhSach(docDanhSach(dan)); setDan('') }) }
   const suaEm = (ma: string, phan: Record<string, unknown>, thongBao: (d: Record<string, unknown>) => string) => lam(async () => {
     const d = await request(`/api/hoc-sinh/${encodeURIComponent(ma)}`, { method: 'PATCH', body: JSON.stringify(phan) })
     setBao(thongBao(d)); await taiHs(chon)
@@ -91,35 +80,67 @@ export function ManF_QuanLyLop() {
     setGv((await request('/api/giao-vien')).giao_vien); await lam_moi_lop()
   })
   const taiBangMk = () => taiVe(`tai-khoan-moi-${chon}.csv`, taoCSV(['Mã', 'Họ tên', 'Email', 'Mật khẩu ban đầu'], moi.map((m) => [m.ma, m.ho_ten, m.email, m.mat_khau_ban_dau])))
-  const dsDan = docDanhSach(dan)
 
   return (
-    <div className="sdt-classes-page">
-      <PageHead crumbs={['Cài đặt lớp']} title={<><MaMan ma="F" />Cài đặt {lop?.find((l) => l.id === chon)?.ten ?? 'lớp'}</>} sub="Thông tin và chế độ lớp, tài khoản học sinh, xuất dữ liệu nghiên cứu. Đổi lớp ở ô chọn lớp trên đầu trang, tạo lớp mới ở “Lớp của tôi”." />
-      {loi && <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">{loi}</p>}
-      {loiDong.length > 0 && (
-        <ul className="mb-3 list-disc space-y-0.5 rounded-lg bg-amber-50 py-2 pl-7 pr-3 text-[13px] text-amber-900">
-          {loiDong.map((l) => <li key={`${l.dong}-${l.loi}`}>Dòng {l.dong}: {l.loi}</li>)}
-        </ul>
-      )}
-      {bao && <p role="status" className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{bao}</p>}
-
-      {lop !== null && !lopChon && (
-        <Trong>Chưa có lớp đang chọn. <button type="button" className="font-semibold text-brand-700 underline" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'K' })}>Mở “Lớp của tôi”</button> để tạo hoặc chọn lớp.</Trong>
-      )}
+    <div className="grid max-w-[920px] gap-[22px]">
+      {loi && <p role="alert" className="gv-note bg-rose-50 font-semibold text-rose-800">{loi}</p>}
+      {loiDong.length > 0 && <ul className="gv-note vang list-disc pl-7">{loiDong.map((l) => <li key={`${l.dong}-${l.loi}`}>Dòng {l.dong}: {l.loi}</li>)}</ul>}
+      {bao && <p role="status" className="gv-note bg-emerald-50 font-semibold text-emerald-800">{bao}</p>}
+      {lop !== null && !lopChon && <Trong>Chưa có lớp đang chọn. <button type="button" className="gv-link" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'T' })}>Về Trang chủ</button> để tạo hoặc chọn lớp.</Trong>}
       {lop === null && <Trong>Đang tải…</Trong>}
 
-      {lopChon && (
-        <div className="space-y-4">
-          <Card title="Thông tin lớp" sub={`Mã lớp ${lopChon.id}`}>
-            <form onSubmit={luuLop} className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
-              <Truong nhan="Tên lớp"><input className={O} value={suaTen} onChange={(e) => setSuaTen(e.target.value)} required /></Truong>
-              <Truong nhan="Năm học"><input className={O} value={suaNam} onChange={(e) => setSuaNam(e.target.value)} required /></Truong>
-              <Nut type="submit" disabled={dangLam || (suaTen === lopChon.ten && suaNam === lopChon.nam_hoc)}>Lưu</Nut>
-            </form>
-          </Card>
+      {lopChon && <>
+        <section className="gv-card grid gap-3 px-[22px] py-5">
+          <h2 className="text-[17px] font-bold">Thông tin lớp</h2>
+          <form onSubmit={luuLop} className="grid gap-3 sm:grid-cols-[1.4fr_1fr_160px_auto] sm:items-end">
+            <label className="grid gap-1"><span className="gv-t2">Tên trường</span><input id="sua-truong" className="gv-input" value={suaTruong} onChange={(e) => setSuaTruong(e.target.value)} placeholder="Chưa ghi tên trường" /></label>
+            <label className="grid gap-1"><span className="gv-t2">Tên lớp</span><input id="sua-ten-lop" className="gv-input" value={suaTen} onChange={(e) => setSuaTen(e.target.value)} required /></label>
+            <label className="grid gap-1"><span className="gv-t2">Năm học</span><input id="sua-nam-hoc" className="gv-input" value={suaNam} onChange={(e) => setSuaNam(e.target.value)} required /></label>
+            <button type="submit" className="gv-btn" disabled={dangLam || (suaTen === lopChon.ten && suaNam === lopChon.nam_hoc && suaTruong === (lopChon.truong ?? ''))}>Lưu</button>
+          </form>
+        </section>
 
-          <Card title="Chế độ lớp và xuất dữ liệu nghiên cứu" sub="Lớp đối chứng chỉ thu bài, không mở gợi ý, không nhận câu gợi mở hay đề xuất của hệ thống. Đổi chế độ giữa chừng sẽ làm sai so sánh, chỉ đổi trước khi bắt đầu.">
+        <section className="gv-card overflow-hidden">
+          <div className="flex flex-wrap items-center gap-2.5 px-[18px] py-4">
+            <h2 className="flex-1 text-[17px] font-bold">Học sinh ({hs?.length ?? '…'})</h2>
+            <button type="button" className="gv-btn is-sm" aria-expanded={moThem === 'mot'} onClick={() => setMoThem((v) => (v === 'mot' ? null : 'mot'))}>Thêm một em</button>
+            <button type="button" className="gv-btn is-sm" onClick={() => setMoThem('excel')}>Nhập từ Excel</button>
+          </div>
+          {moThem === 'mot' && (
+            <form onSubmit={themMot} className="grid gap-3 border-t border-line px-[18px] py-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <label className="grid gap-1"><span className="gv-t2">Họ tên</span><input id="them-ho-ten" className="gv-input" value={hoTen} onChange={(e) => setHoTen(e.target.value)} required /></label>
+              <label className="grid gap-1"><span className="gv-t2">Email đăng nhập (bỏ trống để hệ thống tự đặt)</span><input id="them-email" className="gv-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+              <button type="submit" className="gv-btn is-main" disabled={dangLam || !hoTen.trim()}>Thêm học sinh</button>
+            </form>)}
+          {hs === null ? <div className="px-[18px] py-5"><Trong>Đang tải…</Trong></div> : hs.length === 0 ? <div className="border-t border-line px-[18px] py-5 gv-t2">Lớp chưa có học sinh. Bấm “Thêm một em” hoặc “Nhập từ Excel”.</div> : (
+            <div className="overflow-x-auto border-t border-line">
+              <table className="gv-table min-w-[640px]">
+                <thead><tr><th>Mã</th><th>Họ tên</th><th>Email đăng nhập</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>{hs.map((h) => (
+                  <tr key={h.ma}>
+                    <td className="tabular-nums">{h.ma}</td><td className="font-bold">{h.ho_ten}</td><td className="gv-t2">{h.email ?? '—'}</td>
+                    <td>{h.dang_hoat_dong ? <span className="gv-pill xanh">hoạt động</span> : <span className="gv-pill xam">đã khoá</span>}</td>
+                    <td><div className="flex justify-end gap-1.5">
+                      <button type="button" className="gv-btn is-sm" disabled={dangLam} onClick={() => { if (window.confirm(`Cấp mật khẩu mới cho ${h.ho_ten}? Mật khẩu cũ sẽ không dùng được nữa.`)) void suaEm(h.ma, { dat_lai_mat_khau: true }, (dd) => { setMoi((cu) => [{ ma: h.ma, ho_ten: h.ho_ten, email: h.email ?? '', mat_khau_ban_dau: String(dd.mat_khau_moi) }, ...cu]); return `Đã cấp mật khẩu mới cho ${h.ho_ten}. Mật khẩu chỉ hiện một lần.` }) }}><KeyRound size={14} />Mật khẩu mới</button>
+                      <button type="button" className="gv-btn is-sm" style={h.dang_hoat_dong ? { color: '#b4232f' } : undefined} disabled={dangLam} onClick={() => void suaEm(h.ma, { dang_hoat_dong: !h.dang_hoat_dong }, () => h.dang_hoat_dong ? `Đã khoá tài khoản ${h.ho_ten}. Bài đã nộp vẫn được giữ.` : `Đã mở lại tài khoản ${h.ho_ten}.`)}>{h.dang_hoat_dong ? <><Lock size={14} />Khoá</> : <><LockOpen size={14} />Mở</>}</button>
+                    </div></td>
+                  </tr>))}</tbody>
+              </table>
+            </div>)}
+        </section>
+
+        {moThem === 'excel' && <PopupNhapExcel dong={() => setMoThem(null)} ghi={async (ds) => { try { await ghiDanhSach(ds) } catch (e) { setLoiDong([]); throw e } }} />}
+
+        {moi.length > 0 && (
+          <section className="gv-card grid gap-3 px-[22px] py-5" style={{ background: '#fffaf0' }}>
+            <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><h2 className="text-[17px] font-bold">Tài khoản vừa tạo</h2><p className="gv-t2">Mật khẩu chỉ hiện ở đây một lần. Tải về và gửi riêng cho từng em.</p></div><button type="button" className="gv-btn is-main is-sm" onClick={taiBangMk}><Download size={14} />Tải CSV</button></div>
+            <div className="overflow-x-auto"><table className="gv-table min-w-[520px]"><thead><tr><th>Mã</th><th>Họ tên</th><th>Email</th><th>Mật khẩu</th></tr></thead>
+              <tbody>{moi.map((m) => <tr key={`${m.ma}-${m.mat_khau_ban_dau}`}><td>{m.ma}</td><td>{m.ho_ten}</td><td>{m.email}</td><td className="font-mono font-bold">{m.mat_khau_ban_dau}</td></tr>)}</tbody></table></div>
+          </section>)}
+
+          <details className="gv-card px-[22px] py-4">
+            <summary className="cursor-pointer text-[16px] font-bold">Nâng cao: chế độ lớp và dữ liệu nghiên cứu</summary>
+            <p className="mb-3 mt-2 text-[13px] text-ink-soft">Lớp đối chứng chỉ thu bài, không mở gợi ý, không nhận câu gợi mở hay đề xuất của hệ thống. Chỉ đổi chế độ trước khi lớp bắt đầu học, đổi giữa chừng sẽ làm sai so sánh.</p>
             <div className="flex flex-wrap items-center gap-3">
               <label className="text-[13px] font-semibold" htmlFor="che-do-lop">Chế độ</label>
               <select id="che-do-lop" className={O} value={lopChon.che_do ?? 'THUC_NGHIEM'} disabled={dangLam}
@@ -134,82 +155,18 @@ export function ManF_QuanLyLop() {
               ))}
             </div>
             <p className="mt-2 text-[12px] text-ink-soft">Tệp chỉ có mã nghiên cứu của học sinh, không có họ tên hay email.</p>
-          </Card>
+          </details>
 
-          <Card title={`Học sinh (${hs?.length ?? '…'})`} pad={false}>
-            {hs === null ? <div className="px-4 py-5"><Trong>Đang tải…</Trong></div> : hs.length === 0 ? <div className="px-4 py-5"><Trong>Lớp chưa có học sinh. Thêm ở phần bên dưới.</Trong></div> : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-[13px]">
-                  <thead className="text-[11.5px] uppercase tracking-wide text-ink-soft"><tr><th className="px-4 py-2">Mã</th><th className="px-2 py-2">Họ tên</th><th className="px-2 py-2">Email đăng nhập</th><th className="px-2 py-2">Trạng thái</th><th className="px-4 py-2 text-right">Thao tác</th></tr></thead>
-                  <tbody>
-                    {hs.map((h) => (
-                      <tr key={h.ma} className="border-t border-line">
-                        <td className="px-4 py-2 font-mono text-[12.5px]">{h.ma}</td>
-                        <td className="px-2 py-2 font-semibold text-ink">{h.ho_ten}</td>
-                        <td className="px-2 py-2 text-ink-soft">{h.email ?? '—'}</td>
-                        <td className="px-2 py-2">{h.dang_hoat_dong ? <Chip tone="green">Hoạt động</Chip> : <Chip tone="slate">Đã khoá</Chip>}</td>
-                        <td className="px-4 py-2">
-                          <div className="flex justify-end gap-1.5">
-                            <Nut nho disabled={dangLam} onClick={() => { if (window.confirm(`Cấp mật khẩu mới cho ${h.ho_ten}? Mật khẩu cũ sẽ không dùng được nữa.`)) void suaEm(h.ma, { dat_lai_mat_khau: true }, (d) => { setMoi((cu) => [{ ma: h.ma, ho_ten: h.ho_ten, email: h.email ?? '', mat_khau_ban_dau: String(d.mat_khau_moi) }, ...cu]); return `Đã cấp mật khẩu mới cho ${h.ho_ten}. Mật khẩu chỉ hiện một lần.` }) }}><KeyRound size={13} />Mật khẩu mới</Nut>
-                            <Nut nho bien={h.dang_hoat_dong ? 'nguy' : 'phu'} disabled={dangLam} onClick={() => void suaEm(h.ma, { dang_hoat_dong: !h.dang_hoat_dong }, () => h.dang_hoat_dong ? `Đã khoá tài khoản ${h.ho_ten}.` : `Đã mở lại tài khoản ${h.ho_ten}.`)}>
-                              {h.dang_hoat_dong ? <><Lock size={13} />Khoá</> : <><LockOpen size={13} />Mở</>}
-                            </Nut>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
-
-          {moi.length > 0 && (
-            <Card title="Tài khoản vừa tạo" sub="Mật khẩu chỉ hiện ở đây một lần. Tải về và gửi riêng cho từng em."
-              action={<Nut nho bien="chinh" onClick={taiBangMk}><Download size={13} />Tải CSV</Nut>} tone="sand">
-              <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-left text-[13px]">
-                <thead className="text-[11.5px] uppercase tracking-wide text-ink-soft"><tr><th className="py-1 pr-3">Mã</th><th className="pr-3">Họ tên</th><th className="pr-3">Email</th><th>Mật khẩu</th></tr></thead>
-                <tbody>{moi.map((m) => <tr key={`${m.ma}-${m.mat_khau_ban_dau}`} className="border-t border-line/60"><td className="py-1.5 pr-3 font-mono">{m.ma}</td><td className="pr-3">{m.ho_ten}</td><td className="pr-3">{m.email}</td><td className="font-mono font-bold">{m.mat_khau_ban_dau}</td></tr>)}</tbody>
-              </table></div>
-            </Card>
-          )}
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card title="Thêm một em" icon={<UserPlus size={16} />}>
-              <form onSubmit={themMot} className="space-y-3">
-                <Truong nhan="Họ tên"><input className={O} value={hoTen} onChange={(e) => setHoTen(e.target.value)} required /></Truong>
-                <Truong nhan="Email đăng nhập (bỏ trống để hệ thống tự đặt)"><input className={O} type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Truong>
-                <Nut bien="chinh" type="submit" disabled={dangLam || !hoTen.trim()}>Thêm học sinh</Nut>
-              </form>
-            </Card>
-            <Card title="Dán danh sách lớp" sub="Mỗi dòng một em: Họ tên, email. Dán thẳng từ Excel được.">
-              <form onSubmit={themDan} className="space-y-3">
-                <textarea className={`${O} h-[118px] font-mono`} value={dan} onChange={(e) => setDan(e.target.value)} placeholder={'Nguyễn Văn A, a@truong.edu.vn\nTrần Thị B'} />
-                <div className="flex items-center gap-3">
-                  <Nut bien="chinh" type="submit" disabled={dangLam || dsDan.length === 0}>Thêm {dsDan.length || ''} học sinh</Nut>
-                  <span className="text-[12px] text-ink-soft">Có dòng lỗi thì chưa thêm em nào.</span>
-                </div>
-              </form>
-            </Card>
-          </div>
-
-          {laQuanTri && (
-            <Card title="Giáo viên phụ trách lớp này" sub="Chỉ quản trị viên gán được. Giáo viên chỉ thấy học sinh của lớp mình được gán.">
-              {gv.length === 0 ? <Trong>Chưa có giáo viên nào.</Trong> : (
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {gv.map((g) => (
-                    <li key={g.id}><label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-slate-50">
-                      <input type="checkbox" checked={g.lop.includes(chon)} disabled={dangLam} onChange={(e) => void ganGv(g.id, e.target.checked)} />
-                      <span className="text-[13px] font-semibold text-ink">{g.ho_ten}</span><span className="text-[12px] text-ink-soft">{g.email}</span>
-                    </label></li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          )}
-          <KhoiLuuY>Khoá tài khoản chỉ chặn đăng nhập; bài đã nộp của em vẫn được giữ nguyên.</KhoiLuuY>
-        </div>
-      )}
+        {laQuanTri && (
+          <section className="gv-card grid gap-3 px-[22px] py-5">
+            <div><h2 className="text-[17px] font-bold">Giáo viên phụ trách lớp này</h2><p className="gv-t2">Chỉ quản trị viên gán được. Giáo viên chỉ thấy học sinh của lớp mình được gán.</p></div>
+            {gv.length === 0 ? <Trong>Chưa có giáo viên nào.</Trong> : (
+              <ul className="grid gap-2 sm:grid-cols-2">{gv.map((g) => (
+                <li key={g.id}><label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 hover:bg-slate-50">
+                  <input type="checkbox" checked={g.lop.includes(chon)} disabled={dangLam} onChange={(e) => void ganGv(g.id, e.target.checked)} />
+                  <span className="text-[14px] font-semibold">{g.ho_ten}</span><span className="gv-t2">{g.email}</span></label></li>))}</ul>)}
+          </section>)}
+      </>}
     </div>
   )
 }

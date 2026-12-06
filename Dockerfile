@@ -7,6 +7,7 @@ RUN npm ci
 
 COPY tsconfig.json vite.config.ts index.html giaovien.html ./
 COPY src ./src
+COPY public ./public
 RUN npm run build
 
 # ── Giai đoạn 2: phục vụ tĩnh ─────────────────────────────────────────────

@@ -29,8 +29,8 @@ Giáo viên chấm 12 chỉ báo lõi theo mức M1–M4 trên bài nộp nhiệ
 
 ## Cách hoạt động
 
-1. Mở hồ sơ em ở màn [Học sinh](../tien-do-lop/README.md#hồ-sơ-em), tab **Chấm chỉ báo** (G19: không còn màn "Chấm" riêng; đường dẫn cũ `/giaovien/cham` mở tab Chờ chấm của [Cần xử lý](../duyet-bai/README.md)). Tab hiện từng hợp phần với các chỉ báo. Thẻ "Điểm theo chặng" (mức từng chỉ báo, điểm chặng, luỹ kế, điểm chủ đề khi đủ 12) ở tab Tổng quan; lộ trình ở tab Lộ trình cá nhân.
-   - Đi từ hàng chờ chấm ([Cần xử lý](../duyet-bai/README.md) hoặc [Hôm nay](../hom-nay/README.md)) thì chỉ báo đó mở sẵn. "Em trước / Em sau" để chấm lần lượt cả lớp.
+1. Chấm ở màn [Bài học](../bai-hoc/README.md) của lớp (G20): chọn bài, bấm "Chấm" ở dòng em; khung chấm hiện bài của em và các mục (chỉ báo) của bài đó, gọi bằng tên thường (mã chỉ báo chỉ hiện ở chế độ nghiên cứu). "Lưu và sang em tiếp" để chấm lần lượt. Đường dẫn cũ `/giaovien/cham` mở Bài học.
+   - Trang chủ, Tổng quan lớp, Học sinh và Kết quả phần chỉ dẫn tới đúng bài (lọc "Cần cô" hoặc mở sẵn em). Điểm theo phần xem ở màn [Học sinh](../hoc-sinh/README.md) và Kết quả phần; lộ trình ở tab Bài luyện thêm của hồ sơ em.
 2. Mở một chỉ báo: đọc bài nộp của nhiệm vụ mang chỉ báo (có cả bản cũ và nhận xét duyệt), chọn mức, ghi lí do, lưu.
 3. Chỉ chấm được trên **bản mới nhất**; chấm trên bản cũ bị từ chối. Chấm lại là dòng mới trỏ về lần chấm trước; lịch sử giữ đủ.
 
@@ -38,7 +38,7 @@ Giáo viên chấm 12 chỉ báo lõi theo mức M1–M4 trên bài nộp nhiệ
 
 - **Danh mục**: 18 bài luyện, mỗi bài gắn một chỉ báo và mức phù hợp (1 hoặc 2), nơi làm, thời lượng. Phiên bản `luat-lo-trinh-v0.1`.
 - **Sinh đề xuất** (nút "Đề xuất lộ trình"): xét chỉ báo đã chấm ở mức 1–2; mỗi chỉ báo lấy bài luyện đúng chỉ báo và đúng mức, không có thì lấy bài đầu của chỉ báo; xếp mức thấp trước, cùng mức thì chỉ báo có hỗ trợ trước; tối đa 5 bài. Chưa có chỉ báo nào ở mức 1–2 thì không sinh được.
-- **Xác nhận**: giáo viên bỏ bớt bài (giữ ít nhất một) rồi xác nhận; mỗi bản đề xuất chỉ xác nhận một lần. Học sinh chỉ thấy bản xác nhận mới nhất, làm ở màn [Em ở đâu](../../hoc-sinh/em-o-dau/README.md).
+- **Xác nhận**: giáo viên bỏ bớt bài (giữ ít nhất một) rồi xác nhận; mỗi bản đề xuất chỉ xác nhận một lần. Học sinh chỉ thấy bản xác nhận mới nhất, làm ở màn [Kết quả của em](../../hoc-sinh/ket-qua-cua-em/README.md).
 
 ## Giao diện
 
@@ -47,7 +47,7 @@ Dùng [thiết kế giao diện chung](../../../modules/web/README.md#thiết-k�
 ## Vị trí
 
 - `server/src/chi-bao.mjs`, `danh-gia.mjs` (chấm, trạng thái), `nhiem-vu.mjs` (danh mục bài luyện), `lo-trinh.mjs`, `luat-chot.mjs` (điểm chặng).
-- Giao diện `src/components/hoso/` (`ChamChiBao.tsx` chấm và điểm theo chặng, `HoSoHocSinh.tsx` hồ sơ em, `ChiBaoUi.tsx`, `LoTrinhGv.tsx`, `hoSo.ts`); hàng chờ chấm ở `src/screens/ManM_DuyetBai.tsx`, đếm ở `server/src/viec-can-lam.mjs`.
+- Giao diện `src/components/gv/KhungXuLy.tsx` (chấm và duyệt một em ở Bài học), `src/screens/ManP_BaiHoc.tsx`, `src/components/hoso/` (`HoSoHocSinh.tsx`, `ChiBaoUi.tsx`, `LoTrinhGv.tsx`, `hoSo.ts`); danh sách em theo bài và việc chờ ở `server/src/lop-gv.mjs`, `viec-can-lam.mjs`.
 - Bảng `danh_gia_nv`, `lo_trinh`, `lo_trinh_muc` (chỉ thêm). Nơi đổi luật: [module luật](../../../modules/luat/README.md).
 
 ## Giới hạn hiện tại

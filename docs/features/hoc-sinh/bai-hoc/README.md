@@ -35,11 +35,12 @@ Thời lượng là ước tính theo nguyên mẫu, dùng để tính lúc mở
 
 - **Em thấy một nhiệm vụ khi**:
   - em đã từng bắt đầu, lưu nháp hoặc nộp nhiệm vụ đó; **hoặc**
-  - cả ba điều kiện cùng đúng: cô đã [mở bài](../../giao-vien/lo-trinh-bai/README.md#mở-bài-cho-lớp) cho lớp, chặng của bài đã mở cho em ([chốt chặng](../../giao-vien/chot-chang/README.md)), và bài trước cần duyệt đã được cô duyệt.
+  - cả ba điều kiện cùng đúng: cô đã [mở bài](../../giao-vien/bai-hoc/README.md#mở-bài-cho-lớp) cho lớp, chặng của bài đã mở cho em ([chốt chặng](../../giao-vien/chot-chang/README.md)), và bài trước cần duyệt đã được cô duyệt.
 
   Máy chủ lọc: danh mục, tiến độ và tổng quan của em chỉ chứa nhiệm vụ em thấy, không có danh sách chặng; mọi đường vào một nhiệm vụ em chưa thấy trả 404 như thể không tồn tại.
 
-- **Màn và bước**: mỗi nhiệm vụ là chuỗi màn, gom thành vài bước hiện trên thanh bước. Một màn gồm các khối: ô nhập (chữ, số, chọn, bảng lần thử, ảnh, khung vẽ), chữ, nhắc, hình, xem lại bài trước, gợi mở, gợi ý, kết quả tự kiểm, bản của bạn để góp ý, phần cô chốt, so sánh hai lần thử.
+- **Màn và bước**: mỗi nhiệm vụ là chuỗi màn, gom thành vài bước hiện trên thanh bước. Một màn gồm các khối: ô nhập (chữ, số, chọn, bảng lần thử, ảnh, khung vẽ), chữ, nhắc, hình, video, xem lại bài trước, gợi mở, gợi ý, kết quả tự kiểm, bản của bạn để góp ý, phần cô chốt, so sánh hai lần thử.
+- **Video**: khối `video` phát tệp do cô cung cấp (NV01 mở đầu bằng video, tệp tạm ở `public/video/`). Chưa có tệp thì hiện khung chờ, không chặn em đi tiếp.
 - **Trạng thái nhiệm vụ**: `CHUA_NOP` (chưa làm / đang làm), `DA_NOP` (không cần duyệt), `CHO_DUYET`, `DA_DUYET`, `CAN_SUA`.
 - **Tự kiểm** (NV02, NV04): câu trắc nghiệm máy chủ chấm; thứ tự lựa chọn được xáo cố định theo từng học sinh. Tự kiểm không tính điểm.
 - **Góp ý bạn** (NV06, NV09, NV12): em xem sản phẩm ẩn tên của một bạn cùng lớp và góp ý; bạn đó thấy góp ý ở màn sau. Sản phẩm là bài nộp mới nhất, chưa nộp thì lấy mốc; riêng NV06 luôn dùng bản vẽ lần 1.
@@ -50,31 +51,34 @@ Thời lượng là ước tính theo nguyên mẫu, dùng để tính lúc mở
 
 **Danh sách**
 - Lần đầu vào, em làm [khảo sát](../khao-sat/README.md) trước khi thấy danh sách.
-- Thẻ đầu trang chào em, ghi thử thách, "Việc của em" kèm nút rộng cả màn (Bắt đầu / Làm tiếp / Sửa theo nhận xét) và mức gợi ý của em. Không có việc nào thì thẻ ghi: chưa có bài nào (cô sẽ mở ở tiết học), bài nào đang chờ cô duyệt, hoặc em đã làm xong các bài đang mở.
-- **Bài đang mở**: các bài em thấy mà chưa xong (chưa làm, đang làm, chờ duyệt, cần sửa).
-- **Đã làm (n)**: các bài đã nộp hoặc đã được duyệt, gập lại, mở ra để xem lại.
-- Mỗi bài một dòng chạm được cả dòng: tên, mã, nơi làm, thời lượng, cần cô duyệt, chip tự làm / có gợi ý, trạng thái.
-- Không có thanh chặng, tên chặng, bài sắp tới hay tổng số bài.
+- Lời chào một dòng (tên gọi, chủ đề, lớp). Khung **Việc tiếp theo của em**: ảnh thu nhỏ, tên bài, "Bài 3 · Trên lớp · khoảng 45 phút", nút rộng cả màn (Bắt đầu / Làm tiếp / Sửa theo nhận xét) và mức gợi ý của em. Không có việc nào thì thẻ ghi: chưa có bài nào (cô sẽ mở ở tiết học), bài nào đang chờ cô duyệt, hoặc em đã làm xong các bài đang mở.
+- **Cần để ý** (khung vàng, khi có; chuyển từ "Em ở đâu") và một dòng tím báo "Khi bí, em có thể xin gợi ý trong bài" với liên kết sang Hướng dẫn (không có ở lớp đối chứng).
+- **Bài khác cô đã mở**: các bài em thấy mà chưa xong, **không lặp** bài ở khung Việc tiếp theo.
+- **Đã làm (n)**: các bài đã nộp hoặc đã được duyệt, gập lại, ghi "n/m bài · xem lại"; mở bài đã làm thấy "Em đã nộp bài", nhận xét của cô và **Cô chấm bài này** (mức, lời cô ghi), bài em đã nộp gập lại.
+- **Bài luyện thêm cô giao** (khi cô đã xác nhận lộ trình; chuyển từ "Em ở đâu"): bấm một dòng mở ô viết bài làm ngay dưới.
+- Mỗi bài một dòng cao tối thiểu 68px, cả dòng chạm được: tên, "Ở nhà · 20 phút". Chỉ có nhãn khi trạng thái khác thường: Đang làm dở, Chờ cô duyệt, Cô nhắc sửa.
+- Không có thanh chặng, tên chặng, bài sắp tới hay tổng số bài; không hiện mã NV.
 
 **Làm một nhiệm vụ**
 1. Mở nhiệm vụ: máy chủ kiểm em thấy được nhiệm vụ (xem trên) và đã làm khảo sát.
 2. Lần đầu mở ghi sự kiện bắt đầu (mốc tính thời gian cho [gợi ý](goi-y.md)).
-3. Em gõ: sau 1,2 giây ngừng gõ, nháp lưu lên máy chủ và hiện "Đã tự lưu hh:mm". Mất mạng thì hiện "chưa lưu được"; mở lại vào đúng màn đang làm.
+3. Em gõ: sau 1,2 giây ngừng gõ, nháp lưu lên máy chủ và hiện "đã tự lưu hh:mm" ở đầu bài. Mất mạng thì hiện "chưa lưu được"; mở lại vào đúng màn đang làm.
 4. Qua màn khoá: câu trả lời của màn đó thành mốc, không sửa được nữa (trừ khi cô yêu cầu sửa cả bài).
 5. Màn cuối nộp bài. Nộp lại tạo bản mới; bấm gửi hai lần không tạo bản trùng. Ảnh tự thu nhỏ cạnh dài còn 1000 px; mỗi ảnh tối đa 450 KB, mỗi bài 4 MB (JPEG/PNG/WebP).
 6. Nhiệm vụ cần duyệt chuyển "Chờ cô duyệt"; khi đó và khi đã duyệt thì không nộp lại được. Cô yêu cầu sửa thì em sửa và nộp bản mới.
-7. Thanh nút Quay lại / đi tiếp dính đáy màn hình, ngay trên thanh tab. Nút "Danh sách" (hoặc chạm lại tab Bài học) về danh sách.
+7. Khi làm bài, ẩn thanh logo và thanh tab. Đầu bài dính trên: nút ←, "Bài 3 · tên bài", "Bước n/N · tên bước", "đã tự lưu", thanh tiến độ. Thanh đáy chỉ còn hai nút: "Quay lại" và nút chính ("Sang bước n →", bước cuối "Nộp bài"). Nhãn có mã NV trong nội dung bài (ví dụ "Dự đoán của em ở NV1") được đổi thành "bài 1" khi hiển thị.
+8. **Gợi ý**: bước có gợi ý hiện một dòng "Bí ý? Khoảng n phút nữa em có thể xin một câu gợi ý"; tới lúc thì thành nút "Xin một câu gợi ý". Gợi ý hiện trong khung tím kèm "Gợi ý là câu hỏi, không phải đáp án. Không bị trừ điểm" và nút "Xin thêm một gợi ý".
 
 ## Vị trí
 
 - Nội dung từng nhiệm vụ: `server/src/nv-man.mjs`. Luật làm bài, lưu, nộp: `server/src/nv.mjs`. Góp ý bạn: `server/src/lop-nv.mjs`.
-- Giao diện: `src/screens/ManI_BaiHoc.tsx` (danh sách), `src/components/hs/Wizard.tsx` (làm từng màn), `O.tsx` (ô nhập), `SoDo.tsx` (khung vẽ).
+- Giao diện: `src/screens/ManI_BaiHoc.tsx` (danh sách), `src/components/hs/Wizard.tsx` (làm từng màn, xem lại bài đã nộp), `O.tsx` (ô nhập), `SoDo.tsx` (khung vẽ).
 - Bảng `nv_nhap`, `nv_moc`, `nv_nop`, `nv_su_kien`, `nv_gop_y`. Code: [module API](../../../modules/api/README.md), [module web](../../../modules/web/README.md), [module luật](../../../modules/luat/README.md).
 
 ## Quan hệ với chức năng khác
 
-- Giáo viên theo dõi ở [Tiến độ lớp](../../giao-vien/tien-do-lop/README.md), duyệt ở [Duyệt bài](../../giao-vien/duyet-bai/README.md), chấm chỉ báo trên bài nộp ở [Chấm](../../giao-vien/cham/README.md).
-- Giáo viên [mở bài cho lớp](../../giao-vien/lo-trinh-bai/README.md#mở-bài-cho-lớp); [Chốt chặng](../../giao-vien/chot-chang/README.md) quyết định chặng nào mở cho từng em, và dùng tự kiểm NV02 lần đầu, giả thuyết NV01 cho chốt nhanh.
+- Giáo viên theo dõi ở [Tiến độ lớp](../../giao-vien/hoc-sinh/README.md), duyệt ở [Duyệt bài](../../giao-vien/duyet-bai/README.md), chấm chỉ báo trên bài nộp ở [Chấm](../../giao-vien/cham/README.md).
+- Giáo viên [mở bài cho lớp](../../giao-vien/bai-hoc/README.md#mở-bài-cho-lớp); [Chốt chặng](../../giao-vien/chot-chang/README.md) quyết định chặng nào mở cho từng em, và dùng tự kiểm NV02 lần đầu, giả thuyết NV01 cho chốt nhanh.
 - [Lớp đối chứng](../../giao-vien/lop-hoc/README.md) làm cùng nhiệm vụ nhưng không có gợi ý, câu nhắc tự kiểm và đề xuất NV10.
 
 ## Giới hạn hiện tại
@@ -84,7 +88,7 @@ Thời lượng là ước tính theo nguyên mẫu, dùng để tính lúc mở
 - Dùng chung máy phải bấm đăng xuất.
 - Nhánh giáo viên chọn ở chốt chưa làm thay đổi nhiệm vụ của em.
 - Danh sách không tự cập nhật khi cô vừa mở bài; em chạm lại tab Bài học hoặc tải lại trang.
-- Màn [Em ở đâu](../em-o-dau/README.md) vẫn hiện 12 chỉ báo kèm mã nhiệm vụ mang minh chứng, nên em có thể đoán mã các bài sau (không có tên bài).
+- Mục "Cô nhận xét" ở [Kết quả của em](../ket-qua-cua-em/README.md) ghi bài mang minh chứng của mục đã chấm, nên em có thể đoán một bài sau (không có tên bài).
 - Cần cô Phương rà soát trước khi dạy: 5 câu tự kiểm NV04, rubric NV09/NV12 (bản nháp), các câu gợi ý, hình minh hoạ. Mọi nhiệm vụ đang là cá nhân, chưa có phần nộp chung của nhóm.
 
 ## Tài liệu trong thư mục này

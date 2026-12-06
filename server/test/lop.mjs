@@ -73,6 +73,17 @@ try {
   assert.deepEqual(me.data.user.cac_lop.map((l) => l.id), ['10A1', 'LOP10A2', 'LOP10A2-2'])
   console.log('PASS: tạo lớp, mã tự sinh/trùng/hợp lệ, giáo viên tự được gán.')
 
+  // 2b. G22: tên trường và chế độ lớp khi tạo; sửa tên trường; chế độ sai bị từ chối; lớp cũ không có trường vẫn hợp lệ.
+  const lt = await req('POST', '/api/lop', gv, { ten: 'Lớp 10A3', nam_hoc: '2025–2026', truong: '  THPT Mẫu  ', che_do: 'DOI_CHUNG' })
+  assert.equal(lt.status, 201); assert.equal(lt.data.lop.truong, 'THPT Mẫu'); assert.equal(lt.data.lop.che_do, 'DOI_CHUNG')
+  assert.equal((await req('POST', '/api/lop', gv, { ten: 'Lớp 10A4', nam_hoc: 'y', che_do: 'KHAC' })).status, 400)
+  assert.equal(l2.data.lop.truong, null); assert.equal(l2.data.lop.che_do, 'THUC_NGHIEM')
+  const ds = (await req('GET', '/api/lop', gv)).data.lop
+  assert.equal(ds.find((l) => l.id === 'LOP10A3').truong, 'THPT Mẫu'); assert.equal(ds.find((l) => l.id === '10A1').truong, null)
+  const sua = await req('PATCH', '/api/lop/LOP10A3', gv, { truong: 'THPT Mẫu 2' })
+  assert.equal(sua.data.lop.truong, 'THPT Mẫu 2'); assert.equal(sua.data.lop.ten, 'Lớp 10A3')
+  console.log('PASS: tạo lớp có tên trường, chế độ; sửa tên trường; chế độ sai 400.')
+
   // 3. Thêm học sinh hàng loạt: dòng lỗi → không thêm em nào; hợp lệ → tạo đủ, mã nối tiếp, đăng nhập được.
   const loi = await req('POST', '/api/lop/LOP10A2/hoc-sinh', gv, { danh_sach: [{ ho_ten: 'Nguyễn Văn A' }, { ho_ten: '' }, { ho_ten: 'B', email: 'sai-email' }] })
   assert.equal(loi.status, 400); assert.equal(loi.data.loi.length, 2)
@@ -92,7 +103,7 @@ try {
 
   // 4. Học sinh mới làm khảo sát và nộp NV01 được (hoc_sinh có thật) và chỉ nằm trong lớp mới. Cô đã mở NV01 cho lớp (G17).
   await db.query("INSERT INTO mo_bai (lop_id, ma_nv, mo) SELECT lop_id, 'NV01', true FROM hoc_sinh WHERE ma = $1", [tuSinh.ma])
-  const ks = Object.fromEntries(['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31'].map((k) => [k, 5]))
+  const ks = Object.fromEntries(['q12','q20','q21','q10','q23'].map((k) => [k, 2]))
   assert.equal((await req('POST', '/api/khao-sat', hs2, { tra_loi: ks })).status, 201)
   assert.equal((await req('POST', '/api/nv/NV01/nop', hs2, { du_lieu: { du_doan_mau: 'A – Mẫu phẳng', du_doan_li_do: 'a', qs_a: 'a', qs_b: 'b', doi_chieu: 'c', van_de: 'a', rb_nhip: 'a', rb_tru: 'b', rb_vat_lieu: 'c', gia_thuyet: 'c', tu_tin_truoc: 3, giu_sua: 'Giữ cách giải thích ban đầu', li_do_giu_sua: 'x', tu_tin_sau: 3 } })).status, 201)
   assert.equal((await req('GET', '/api/lop/10A1/hoc-sinh', gv)).data.hoc_sinh.some((h) => h.ma === 'HS0849'), false)
