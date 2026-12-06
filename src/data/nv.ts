@@ -73,8 +73,27 @@ export const layTongQuan = (): Promise<TongQuan> => request('/api/tong-quan/cua-
 export interface HsTienDo { ma: string; ho_ten: string; nhom: string | null; nv: DongTienDo[]; khao_sat: { muc: MucHoTro } | null }
 export const layTienDoLop = (): Promise<{ nv: { ma: string; ten: string; can_gv_duyet: boolean; mo: boolean }[]; hoc_sinh: HsTienDo[] }> => request('/api/gv/nv/tien-do')
 /** G17: giáo viên mở từng nhiệm vụ cho lớp đang chọn. */
-export interface BaiMo { ma: string; ten: string; noi_lam: string; phut: number; can_gv_duyet: boolean; mo: boolean; thoi_diem: string | null; so_hs: number; so_thay: number; so_da_nop: number }
-export const layMoBai = (): Promise<{ bai: BaiMo[]; tiep: string | null; so_dang_mo: number }> => request('/api/gv/mo-bai')
+export interface BaiMo { ma: string; ten: string; noi_lam: string; phut: number; can_gv_duyet: boolean; chang: number | null; mo: boolean; thoi_diem: string | null; so_hs: number; so_thay: number; so_da_nop: number }
+export type MaChot = 'NHANH' | 'C1' | 'C2' | 'C3' | 'CUOI'
+/** Một chốt của lớp: đã chốt bao nhiêu em, bao nhiêu em đã nộp nhiệm vụ mốc mà chưa được chốt. */
+export interface ChotLop { chot: MaChot; ten: string; nv_moc: string; so_da_chot: number; so_toi_luc: number }
+export interface ChangLop { so: number; ten: string; nv: string[]; chot: MaChot; mo_ca_lop: boolean; so_em_mo: number }
+export interface LopTt { id: string; ten: string; che_do: 'THUC_NGHIEM' | 'DOI_CHUNG' }
+export interface DuLieuMoBai { bai: BaiMo[]; tiep: string | null; so_dang_mo: number; lop: LopTt | null; si_so: number; chang: ChangLop[]; ap_dung_chot: boolean; chot: ChotLop[] }
+export const layMoBai = (): Promise<DuLieuMoBai> => request('/api/gv/mo-bai')
+
+/** G19 — việc cần làm ở lớp đang chọn (trang Hôm nay, hàng chờ chấm, số đếm trên menu). */
+export interface ViecCanLam {
+  lop: LopTt; si_so: number
+  cho_duyet: { id: string; ma_hs: string; ho_ten: string; ma_nv: string; thoi_diem: string; nop_lai: boolean }[]
+  cho_cham: { ma_hs: string; ho_ten: string; chi_bao: string; ma_nv: string; cham_lai: boolean }[]
+  bai_mo: { so_dang_mo: number; tong: number; tiep: { ma: string; ten: string } | null }
+  ap_dung_chot: boolean; chot: ChotLop[]; chang_da_mo: number[]
+}
+export const layViecCanLam = (): Promise<ViecCanLam> => request('/api/gv/viec-can-lam')
+/** Gọi sau khi duyệt, chấm, chốt hay mở bài để số đếm trên menu cập nhật. */
+export const SU_KIEN_VIEC_DOI = 'sdt:viec-doi'
+export const baoViecDoi = () => window.dispatchEvent(new Event(SU_KIEN_VIEC_DOI))
 export const ghiMoBai = (ma_nv: string, mo: boolean): Promise<{ ok: true; ma_nv: string; mo: boolean; da_co: boolean }> => request('/api/gv/mo-bai', { method: 'POST', body: JSON.stringify({ ma_nv, mo }) })
 export interface BaiChoDuyet { id: string; ma_hs: string; ho_ten: string; nhom: string | null; ma_nv: string; du_lieu: DuLieu; anh: AnhNop[]; thoi_diem: string; thay_the_cho: string | null }
 export const layHangChoDuyet = (): Promise<{ hang: BaiChoDuyet[] }> => request('/api/gv/nv/hang-cho')

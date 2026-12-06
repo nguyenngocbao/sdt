@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Download, KeyRound, Lock, LockOpen, Plus, UserPlus } from 'lucide-react'
+import { Download, KeyRound, Lock, LockOpen, UserPlus } from 'lucide-react'
 import { PageHead } from '../components/layout/PageHead'
 import { Card, Chip, KhoiLuuY, MaMan, Nut, Trong } from '../components/ui/Ui'
+import { useApp } from '../lib/store'
 import { request, useAuth, type LopTom } from '../lib/auth'
 import { taiVe, taoCSV } from '../lib/csv'
 
@@ -23,11 +24,13 @@ export function docDanhSach(van_ban: string): { ho_ten: string; email?: string }
     .filter((x, i) => !(i === 0 && /^(họ\s*(và\s*)?tên|ho\s*ten|name)$/i.test(x.ho_ten)))
 }
 
+/** G19 — "Cài đặt lớp": thông tin, chế độ, xuất dữ liệu và tài khoản học sinh của lớp đang chọn. Tạo lớp và đổi lớp ở "Lớp của tôi". */
 export function ManF_QuanLyLop() {
-  const { user, lop_dang_chon, doi_lop, lam_moi_lop } = useAuth()
+  const { d } = useApp()
+  const { user, lop_dang_chon, lam_moi_lop } = useAuth()
   const laQuanTri = user?.vai_tro === 'QUAN_TRI'
   const [lop, setLop] = useState<LopTom[] | null>(null)
-  const [chon, setChon] = useState(lop_dang_chon)
+  const chon = lop_dang_chon
   const [hs, setHs] = useState<HocSinhLop[] | null>(null)
   const [gv, setGv] = useState<GiaoVienTom[]>([])
   const [loi, setLoi] = useState('')
@@ -35,9 +38,6 @@ export function ManF_QuanLyLop() {
   const [bao, setBao] = useState('')
   const [moi, setMoi] = useState<TaiKhoanMoi[]>([])
   const [dangLam, setDangLam] = useState(false)
-  const [moForm, setMoForm] = useState(false)
-  const [tenLop, setTenLop] = useState('')
-  const [namHoc, setNamHoc] = useState('2025–2026')
   const [suaTen, setSuaTen] = useState('')
   const [suaNam, setSuaNam] = useState('')
   const [hoTen, setHoTen] = useState('')
@@ -74,10 +74,6 @@ export function ManF_QuanLyLop() {
     await Promise.all([taiHs(chon), taiLop(), lam_moi_lop()])
   }
 
-  const taoLop = (e: FormEvent) => { e.preventDefault(); void lam(async () => {
-    const d = await request('/api/lop', { method: 'POST', body: JSON.stringify({ ten: tenLop, nam_hoc: namHoc }) })
-    await lam_moi_lop(); setTenLop(''); setMoForm(false); doi_lop(d.lop.id)
-  }) }
   const luuLop = (e: FormEvent) => { e.preventDefault(); void lam(async () => {
     await request(`/api/lop/${encodeURIComponent(chon)}`, { method: 'PATCH', body: JSON.stringify({ ten: suaTen, nam_hoc: suaNam }) })
     setBao('Đã lưu thông tin lớp.'); await Promise.all([taiLop(), lam_moi_lop()])
@@ -99,8 +95,7 @@ export function ManF_QuanLyLop() {
 
   return (
     <div className="sdt-classes-page">
-      <PageHead crumbs={['Lớp học', 'Quản lý lớp']} title={<><MaMan ma="F" />Quản lý lớp và học sinh</>} sub="Tạo lớp, thêm học sinh, cấp lại mật khẩu"
-        right={<Nut bien="chinh" onClick={() => setMoForm((v) => !v)}><Plus size={15} />Tạo lớp mới</Nut>} />
+      <PageHead crumbs={['Cài đặt lớp']} title={<><MaMan ma="F" />Cài đặt {lop?.find((l) => l.id === chon)?.ten ?? 'lớp'}</>} sub="Thông tin và chế độ lớp, tài khoản học sinh, xuất dữ liệu nghiên cứu. Đổi lớp ở ô chọn lớp trên đầu trang, tạo lớp mới ở “Lớp của tôi”." />
       {loi && <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">{loi}</p>}
       {loiDong.length > 0 && (
         <ul className="mb-3 list-disc space-y-0.5 rounded-lg bg-amber-50 py-2 pl-7 pr-3 text-[13px] text-amber-900">
@@ -109,24 +104,10 @@ export function ManF_QuanLyLop() {
       )}
       {bao && <p role="status" className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{bao}</p>}
 
-      {moForm && (
-        <Card title="Lớp mới" sub="Bạn sẽ được gán làm giáo viên của lớp này." className="mb-4">
-          <form onSubmit={taoLop} className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
-            <Truong nhan="Tên lớp"><input className={O} value={tenLop} onChange={(e) => setTenLop(e.target.value)} placeholder="Ví dụ: Lớp 10A2" required /></Truong>
-            <Truong nhan="Năm học"><input className={O} value={namHoc} onChange={(e) => setNamHoc(e.target.value)} required /></Truong>
-            <Nut bien="chinh" type="submit" disabled={dangLam || !tenLop.trim()}>Tạo lớp</Nut>
-          </form>
-        </Card>
+      {lop !== null && !lopChon && (
+        <Trong>Chưa có lớp đang chọn. <button type="button" className="font-semibold text-brand-700 underline" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'K' })}>Mở “Lớp của tôi”</button> để tạo hoặc chọn lớp.</Trong>
       )}
-
-      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Chọn lớp">
-        {lop === null ? <Trong>Đang tải…</Trong> : lop.length === 0 ? <Trong>Bạn chưa phụ trách lớp nào. Bấm “Tạo lớp mới” để bắt đầu.</Trong> : lop.map((l) => (
-          <button key={l.id} role="tab" aria-selected={l.id === chon} onClick={() => setChon(l.id)}
-            className={`rounded-xl px-3.5 py-2 text-left text-[13px] font-semibold ring-1 transition ${l.id === chon ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-slate-300 hover:bg-slate-50'}`}>
-            {l.ten}<span className={`ml-2 text-[11.5px] font-medium ${l.id === chon ? 'text-white/80' : 'text-ink-soft'}`}>{l.so_hoc_sinh} em</span>
-          </button>
-        ))}
-      </div>
+      {lop === null && <Trong>Đang tải…</Trong>}
 
       {lopChon && (
         <div className="space-y-4">
