@@ -51,7 +51,7 @@ Màn nào thuộc chức năng nào: bảng trong [AGENTS.md](../../../AGENTS.md
 - Cổng giáo viên (G20) theo bản thiết kế FE đã duyệt: thông số (cỡ chữ, chiều cao thanh trên 64px, thanh bên 208px, nút 44/36px, nhãn 26px, dòng 60px, bảng 54px, màu) nằm ở `src/styles/giao-vien.css` (lớp `gv-*`, trong `@layer components` để lớp tiện ích Tailwind như `hidden lg:flex` vẫn thắng). Đổi giao diện giáo viên: sửa và duyệt bản thiết kế trước, rồi sửa CSS cho khớp; màn giáo viên không dùng `PageHead` (không tiêu đề lớn, không đường dẫn).
 - `Shell.tsx`: hai tầng menu. Ngoài lớp: không thanh bên; thanh trên có logo, Trang chủ, Hướng dẫn, tài khoản. Trong lớp (`MAN_TRONG_LOP`): thanh trên "← Tất cả lớp", tên lớp 20px có ▾ mở danh sách lớp để đổi, sĩ số; thanh bên 208px chỉ 4 mục (Tổng quan, Bài học, Học sinh, Cài đặt lớp), mục đang chọn nền xanh nhạt có vạch trái, số việc vàng ở mục Bài học (cùng cách đếm với thẻ lớp ở Trang chủ). Dưới 1024px thanh bên thành menu ☰ có "← Tất cả lớp". Không có ô tìm kiếm hay nút thông báo chưa có dữ liệu.
 - Bảng rộng giữ cuộn ngang trong vùng riêng, không làm tràn trang. Bảng tiến độ giữ cố định cột tên khi cuộn; form và hộp thoại giữ tên trường và callback nghiệp vụ.
-- Học sinh: khảo sát có thanh tiến độ theo số câu đã chọn, tổng quan có số liệu tóm tắt từ API, hướng dẫn chia thẻ và đánh số bước. Không đổi thuật toán, phiên, phân quyền hoặc quy tắc mở bài.
+- Học sinh: khảo sát dạng trò chuyện 5 câu (G24), tổng quan có số liệu tóm tắt từ API, hướng dẫn chia thẻ và đánh số bước. Không đổi thuật toán, phiên, phân quyền hoặc quy tắc mở bài.
 
 ### Phần riêng của cổng học sinh
 
@@ -62,3 +62,7 @@ Màn nào thuộc chức năng nào: bảng trong [AGENTS.md](../../../AGENTS.md
 ## Kiểm tra
 
 `npm run build` (typecheck và build hai cổng). Xem giao diện: [phát triển](../../development.md#chạy).
+
+## Thư viện đọc và ghi Excel (G23)
+
+`read-excel-file` và `write-excel-file` dùng cho popup Nhập học sinh từ Excel (đọc `.xlsx`, tạo file mẫu). Cả hai được nạp động (`import()`) khi giáo viên mở popup nên không làm nặng các màn khác. `.csv` đọc bằng bộ tách riêng trong `src/lib/nhapHocSinh.ts`, không cần thư viện.

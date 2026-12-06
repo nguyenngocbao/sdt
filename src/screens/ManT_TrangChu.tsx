@@ -1,27 +1,22 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Trong } from '../components/ui/Ui'
-import { request, useAuth } from '../lib/auth'
+import { PopupTaoLop } from '../components/gv/PopupTaoLop'
+import { useAuth } from '../lib/auth'
 import { useApp, type ManHinh } from '../lib/store'
 import { layTrangChu, tenBai, TEN_KET_QUA, type LopTrangChu, type ViecTrangChu } from '../data/nv'
 
 /** G20 — Màn 1 của bản thiết kế: lời chào, thẻ các lớp, việc cần làm của mọi lớp (gấp nhất lên trước). */
 export function ManT_TrangChu() {
   const { d } = useApp()
-  const { user, doi_lop, lam_moi_lop } = useAuth()
+  const { user, doi_lop } = useAuth()
   const [x, setX] = useState<{ lop: LopTrangChu[]; viec: ViecTrangChu[] } | null>(null)
   const [loi, setLoi] = useState('')
   const [moForm, setMoForm] = useState(false)
-  const [ten, setTen] = useState(''); const [nam, setNam] = useState('2025–2026'); const [dang, setDang] = useState(false)
   const tai = useCallback(() => { layTrangChu().then(setX).catch((e: Error) => setLoi(e.message)) }, [])
   useEffect(tai, [tai])
 
   const vao = (lopId: string, man: ManHinh = 'O', tham_so?: Record<string, string>) => { doi_lop(lopId); d({ kieu: 'DOI_MAN_HINH', man_hinh: man, tham_so }) }
-  const tao = async (e: FormEvent) => {
-    e.preventDefault(); setDang(true); setLoi('')
-    try { const r = await request('/api/lop', { method: 'POST', body: JSON.stringify({ ten, nam_hoc: nam }) }); await lam_moi_lop(); vao(r.lop.id, 'F') }
-    catch (er) { setLoi((er as Error).message) } finally { setDang(false) }
-  }
   const laGv = user?.vai_tro === 'GIAO_VIEN'
 
   return (
@@ -31,15 +26,10 @@ export function ManT_TrangChu() {
           <h1 className="gv-h1">Chào {laGv ? 'cô ' : ''}{user?.ho_ten}</h1>
           {x && <p className="gv-sub mt-1">{x.lop.length} lớp · {x.viec.length ? `${x.viec.length} việc đang chờ${laGv ? ' cô' : ''}` : 'không có việc đang chờ'}</p>}
         </div>
-        <button type="button" className="gv-btn" onClick={() => setMoForm((v) => !v)}><Plus size={16} />Tạo lớp mới</button>
+        <button type="button" className="gv-btn" onClick={() => setMoForm(true)}><Plus size={16} />Tạo lớp mới</button>
       </div>
       {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
-      {moForm && (
-        <form onSubmit={(e) => void tao(e)} className="gv-card grid gap-3 p-5 sm:grid-cols-[1fr_200px_auto] sm:items-end">
-          <label className="grid gap-1"><span className="gv-label">Tên lớp</span><input id="ten-lop-moi" className="gv-input" value={ten} onChange={(e) => setTen(e.target.value)} placeholder="Lớp 10A2" required /></label>
-          <label className="grid gap-1"><span className="gv-label">Năm học</span><input id="nam-hoc-moi" className="gv-input" value={nam} onChange={(e) => setNam(e.target.value)} required /></label>
-          <button type="submit" className="gv-btn is-main" disabled={dang || !ten.trim()}>Tạo lớp</button>
-        </form>)}
+      {moForm && <PopupTaoLop dong={() => setMoForm(false)} taoXong={(id) => { setMoForm(false); vao(id, 'F') }} />}
 
       {!x ? <Trong>Đang tải…</Trong> : <>
         <section className="grid gap-3">

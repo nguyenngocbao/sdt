@@ -32,8 +32,8 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 
 | Phương thức | Đường dẫn | Ai | Việc | Chức năng |
 |---|---|---|---|---|
-| GET | `/api/khao-sat` | HS, GV, QT | Câu hỏi, thang; HS kèm bản đã làm | [Khảo sát][ks] |
-| POST | `/api/khao-sat` | HS | `{ tra_loi: { q1: 1–7, … } }` | [Khảo sát][ks] |
+| GET | `/api/khao-sat` | HS, GV, QT | 5 câu kèm 4 đáp án mỗi câu (không có điểm); HS kèm bản đã làm | [Khảo sát][ks] |
+| POST | `/api/khao-sat` | HS | `{ tra_loi: { q12: 0–3, … } }` (chỉ số đáp án) | [Khảo sát][ks] |
 | GET | `/api/nv/danh-muc` | HS, GV, QT | Danh mục NV (HS: chỉ NV em thấy; GV, QT: đủ 13), hợp phần, ngưỡng gợi ý | [Bài học][bh] |
 | GET | `/api/nv/cua-toi` | HS | Tiến độ các NV em thấy, khảo sát, mức hỗ trợ (không có danh sách chặng) | [Bài học][bh] |
 | GET | `/api/nv/:ma` | HS | Chi tiết một NV cho em: màn, nháp, mốc, bài nộp, gợi ý, góp ý | [Bài học][bh] |
@@ -84,8 +84,8 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 | Phương thức | Đường dẫn | Ai | Việc | Chức năng |
 |---|---|---|---|---|
 | GET | `/api/lop` | GV, QT | Các lớp của tôi (QT: mọi lớp) | [Lớp học][lh] |
-| POST | `/api/lop` | GV, QT | `{ ten, nam_hoc, id? }` | [Lớp học][lh] |
-| PATCH | `/api/lop/:id` | GV phụ trách, QT | `{ ten?, nam_hoc?, che_do? }` | [Lớp học][lh] |
+| POST | `/api/lop` | GV, QT | `{ ten, nam_hoc, truong?, che_do?, id? }` | [Lớp học][lh] |
+| PATCH | `/api/lop/:id` | GV phụ trách, QT | `{ ten?, nam_hoc?, truong?, che_do? }` | [Lớp học][lh] |
 | GET | `/api/lop/:id/hoc-sinh` | GV phụ trách, QT | Danh sách học sinh | [Lớp học][lh] |
 | POST | `/api/lop/:id/hoc-sinh` | GV phụ trách, QT | `{ danh_sach: [{ ho_ten, email?, mat_khau? }] }`; mã `HS<số>` tự sinh | [Lớp học][lh] |
 | PATCH | `/api/hoc-sinh/:ma` | GV phụ trách, QT | `{ ho_ten?, lop_id?, dang_hoat_dong?, dat_lai_mat_khau?, mat_khau? }` | [Lớp học][lh] |

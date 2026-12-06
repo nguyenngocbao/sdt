@@ -80,7 +80,7 @@ export async function chayKiemThu(ten, thucThi, envThem = {}, { moTatCa = true }
       assert.equal(response.status, 200)
       return response.headers.get('set-cookie').split(';')[0]
     }
-    const KS = Object.fromEntries(['q1','q16','q22','q24','q4','q10','q17','q23','q26','q27','q5','q6','q12','q15','q20','q21','q29','q31'].map((k) => [k, 5]))
+    const KS = Object.fromEntries(['q12', 'q20', 'q21', 'q10', 'q23'].map((k) => [k, 2]))
     const khaoSat = async (cookie) => { const r = await request('/api/khao-sat', cookie, { tra_loi: KS }); assert.equal(r.response.status, 201, JSON.stringify(r.data)); return r.data }
     let dem = 0
     /** Nộp một nhiệm vụ NV với dữ liệu hợp lệ tối thiểu (lấy từ danh mục); trả bài nộp. */

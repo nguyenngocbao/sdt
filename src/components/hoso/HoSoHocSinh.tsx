@@ -52,7 +52,7 @@ export function HoSoHocSinh({ em, ds, dm, tab, doiEm, doiTab, dong }: {
           {ct.tong_quan.canh_bao.map((c, k) => <p key={k} className="gv-note vang">{c.noi_dung}</p>)}
           <div className="grid items-center gap-3 rounded-xl bg-[#f5f8f2] p-3 sm:grid-cols-[200px_1fr]">
             <Radar truc={ct.tong_quan.truc} size={190} />
-            <p className="gv-t2">{ct.tien_do.khao_sat ? <>Khảo sát đầu bài (trên 7): tự tin học {ct.tien_do.khao_sat.diem.tu_hieu_qua}, muốn hiểu sâu {ct.tien_do.khao_sat.diem.muc_tieu_noi_tai}, thấy chủ đề có giá trị {ct.tien_do.khao_sat.diem.gia_tri}. {TEN_MUC_HO_TRO[ct.tien_do.muc_ho_tro.muc]}.</> : 'Em chưa làm khảo sát đầu bài.'}</p>
+            <p className="gv-t2">{ct.tien_do.khao_sat ? <>Khảo sát đầu bài (trên 7): tự tin học {ct.tien_do.khao_sat.diem.tu_hieu_qua}, thấy chủ đề có giá trị {ct.tien_do.khao_sat.diem.gia_tri}{ct.tien_do.khao_sat.diem.muc_tieu_noi_tai !== undefined ? <>, muốn hiểu sâu {ct.tien_do.khao_sat.diem.muc_tieu_noi_tai}</> : null}. {TEN_MUC_HO_TRO[ct.tien_do.muc_ho_tro.muc]}.</> : 'Em chưa làm khảo sát đầu bài.'}</p>
           </div>
         </>}
       </>}

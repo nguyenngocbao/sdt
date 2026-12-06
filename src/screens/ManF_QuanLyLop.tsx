@@ -4,6 +4,7 @@ import { Trong } from '../components/ui/Ui'
 import { useApp } from '../lib/store'
 import { request, useAuth, type LopTom } from '../lib/auth'
 import { taiVe, taoCSV } from '../lib/csv'
+import { PopupNhapExcel, type LoiGhi } from '../components/gv/PopupNhapExcel'
 
 interface HocSinhLop { ma: string; ho_ten: string; email: string | null; dang_hoat_dong: boolean }
 interface GiaoVienTom { id: string; ho_ten: string; email: string; dang_hoat_dong: boolean; lop: string[] }
@@ -11,13 +12,6 @@ interface TaiKhoanMoi { ma: string; ho_ten: string; email: string; mat_khau_ban_
 interface DongLoi { dong: number; loi: string }
 
 const O = 'gv-input max-w-[360px]'
-
-/** Mỗi dòng: "Họ tên, email" (email có thể bỏ trống). Tab, dấu phẩy hoặc chấm phẩy đều được — dán thẳng từ Excel. */
-export function docDanhSach(van_ban: string): { ho_ten: string; email?: string }[] {
-  return van_ban.split(/\r?\n/).map((d) => d.trim()).filter(Boolean)
-    .map((d) => { const [ten, email] = d.split(/\t|;|,/).map((x) => x.trim()); return { ho_ten: ten, ...(email ? { email } : {}) } })
-    .filter((x, i) => !(i === 0 && /^(họ\s*(và\s*)?tên|ho\s*ten|name)$/i.test(x.ho_ten)))
-}
 
 /** G19 — "Cài đặt lớp": thông tin, chế độ, xuất dữ liệu và tài khoản học sinh của lớp đang chọn. Tạo lớp và đổi lớp ở "Lớp của tôi". */
 export function ManF_QuanLyLop() {
@@ -35,10 +29,10 @@ export function ManF_QuanLyLop() {
   const [dangLam, setDangLam] = useState(false)
   const [suaTen, setSuaTen] = useState('')
   const [suaNam, setSuaNam] = useState('')
+  const [suaTruong, setSuaTruong] = useState('')
   const [hoTen, setHoTen] = useState('')
   const [email, setEmail] = useState('')
-  const [dan, setDan] = useState('')
-  const [moThem, setMoThem] = useState<'mot' | 'dan' | null>(null)
+  const [moThem, setMoThem] = useState<'mot' | 'excel' | null>(null)
 
   const taiLop = useCallback(async () => { setLop((await request('/api/lop')).lop) }, [])
   const taiHs = useCallback(async (id: string) => {
@@ -50,7 +44,7 @@ export function ManF_QuanLyLop() {
   useEffect(() => { if (laQuanTri) request('/api/giao-vien').then((d) => setGv(d.giao_vien)).catch(() => undefined) }, [laQuanTri])
 
   const lopChon = lop?.find((l) => l.id === chon)
-  useEffect(() => { setSuaTen(lopChon?.ten ?? ''); setSuaNam(lopChon?.nam_hoc ?? '') }, [lopChon?.id, lopChon?.ten, lopChon?.nam_hoc])
+  useEffect(() => { setSuaTen(lopChon?.ten ?? ''); setSuaNam(lopChon?.nam_hoc ?? ''); setSuaTruong(lopChon?.truong ?? '') }, [lopChon?.id, lopChon?.ten, lopChon?.nam_hoc, lopChon?.truong])
 
   /** Chạy một thao tác ghi: khoá nút, gom lỗi một chỗ, tải lại danh sách khi xong. */
   async function lam(viec: () => Promise<void>) {
@@ -64,18 +58,17 @@ export function ManF_QuanLyLop() {
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-lop-id': chon }, body: JSON.stringify({ danh_sach: ds }),
     })
     const d = await r.json().catch(() => ({}))
-    if (!r.ok) { setLoiDong(d.loi ?? []); throw new Error(d.message ?? 'Không thêm được học sinh.') }
+    if (!r.ok) { setLoiDong(d.loi ?? []); throw Object.assign(new Error(d.message ?? 'Không thêm được học sinh.'), { loi: d.loi ?? [] }) as LoiGhi }
     setMoi((cu) => [...d.da_tao, ...cu])
     setBao(`Đã thêm ${d.da_tao.length} học sinh. Hãy tải bảng mật khẩu ngay — mật khẩu chỉ hiện một lần.`)
     await Promise.all([taiHs(chon), taiLop(), lam_moi_lop()])
   }
 
   const luuLop = (e: FormEvent) => { e.preventDefault(); void lam(async () => {
-    await request(`/api/lop/${encodeURIComponent(chon)}`, { method: 'PATCH', body: JSON.stringify({ ten: suaTen, nam_hoc: suaNam }) })
+    await request(`/api/lop/${encodeURIComponent(chon)}`, { method: 'PATCH', body: JSON.stringify({ ten: suaTen, nam_hoc: suaNam, truong: suaTruong }) })
     setBao('Đã lưu thông tin lớp.'); await Promise.all([taiLop(), lam_moi_lop()])
   }) }
   const themMot = (e: FormEvent) => { e.preventDefault(); void lam(async () => { await ghiDanhSach([{ ho_ten: hoTen, ...(email.trim() ? { email: email.trim() } : {}) }]); setHoTen(''); setEmail('') }) }
-  const themDan = (e: FormEvent) => { e.preventDefault(); void lam(async () => { await ghiDanhSach(docDanhSach(dan)); setDan('') }) }
   const suaEm = (ma: string, phan: Record<string, unknown>, thongBao: (d: Record<string, unknown>) => string) => lam(async () => {
     const d = await request(`/api/hoc-sinh/${encodeURIComponent(ma)}`, { method: 'PATCH', body: JSON.stringify(phan) })
     setBao(thongBao(d)); await taiHs(chon)
@@ -87,7 +80,6 @@ export function ManF_QuanLyLop() {
     setGv((await request('/api/giao-vien')).giao_vien); await lam_moi_lop()
   })
   const taiBangMk = () => taiVe(`tai-khoan-moi-${chon}.csv`, taoCSV(['Mã', 'Họ tên', 'Email', 'Mật khẩu ban đầu'], moi.map((m) => [m.ma, m.ho_ten, m.email, m.mat_khau_ban_dau])))
-  const dsDan = docDanhSach(dan)
 
   return (
     <div className="grid max-w-[920px] gap-[22px]">
@@ -100,10 +92,11 @@ export function ManF_QuanLyLop() {
       {lopChon && <>
         <section className="gv-card grid gap-3 px-[22px] py-5">
           <h2 className="text-[17px] font-bold">Thông tin lớp</h2>
-          <form onSubmit={luuLop} className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
+          <form onSubmit={luuLop} className="grid gap-3 sm:grid-cols-[1.4fr_1fr_160px_auto] sm:items-end">
+            <label className="grid gap-1"><span className="gv-t2">Tên trường</span><input id="sua-truong" className="gv-input" value={suaTruong} onChange={(e) => setSuaTruong(e.target.value)} placeholder="Chưa ghi tên trường" /></label>
             <label className="grid gap-1"><span className="gv-t2">Tên lớp</span><input id="sua-ten-lop" className="gv-input" value={suaTen} onChange={(e) => setSuaTen(e.target.value)} required /></label>
             <label className="grid gap-1"><span className="gv-t2">Năm học</span><input id="sua-nam-hoc" className="gv-input" value={suaNam} onChange={(e) => setSuaNam(e.target.value)} required /></label>
-            <button type="submit" className="gv-btn" disabled={dangLam || (suaTen === lopChon.ten && suaNam === lopChon.nam_hoc)}>Lưu</button>
+            <button type="submit" className="gv-btn" disabled={dangLam || (suaTen === lopChon.ten && suaNam === lopChon.nam_hoc && suaTruong === (lopChon.truong ?? ''))}>Lưu</button>
           </form>
         </section>
 
@@ -111,7 +104,7 @@ export function ManF_QuanLyLop() {
           <div className="flex flex-wrap items-center gap-2.5 px-[18px] py-4">
             <h2 className="flex-1 text-[17px] font-bold">Học sinh ({hs?.length ?? '…'})</h2>
             <button type="button" className="gv-btn is-sm" aria-expanded={moThem === 'mot'} onClick={() => setMoThem((v) => (v === 'mot' ? null : 'mot'))}>Thêm một em</button>
-            <button type="button" className="gv-btn is-sm" aria-expanded={moThem === 'dan'} onClick={() => setMoThem((v) => (v === 'dan' ? null : 'dan'))}>Dán danh sách từ Excel</button>
+            <button type="button" className="gv-btn is-sm" onClick={() => setMoThem('excel')}>Nhập từ Excel</button>
           </div>
           {moThem === 'mot' && (
             <form onSubmit={themMot} className="grid gap-3 border-t border-line px-[18px] py-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
@@ -119,13 +112,7 @@ export function ManF_QuanLyLop() {
               <label className="grid gap-1"><span className="gv-t2">Email đăng nhập (bỏ trống để hệ thống tự đặt)</span><input id="them-email" className="gv-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
               <button type="submit" className="gv-btn is-main" disabled={dangLam || !hoTen.trim()}>Thêm học sinh</button>
             </form>)}
-          {moThem === 'dan' && (
-            <form onSubmit={themDan} className="grid gap-3 border-t border-line px-[18px] py-4">
-              <label className="grid gap-1"><span className="gv-t2">Mỗi dòng một em: Họ tên, email. Dán thẳng từ Excel được.</span>
-                <textarea id="dan-danh-sach" className="gv-input h-[118px] font-mono" value={dan} onChange={(e) => setDan(e.target.value)} placeholder={'Nguyễn Văn A, a@truong.edu.vn\nTrần Thị B'} /></label>
-              <div className="flex flex-wrap items-center gap-3"><button type="submit" className="gv-btn is-main" disabled={dangLam || dsDan.length === 0}>Thêm {dsDan.length || ''} học sinh</button><span className="gv-t2">Có dòng lỗi thì chưa thêm em nào.</span></div>
-            </form>)}
-          {hs === null ? <div className="px-[18px] py-5"><Trong>Đang tải…</Trong></div> : hs.length === 0 ? <div className="border-t border-line px-[18px] py-5 gv-t2">Lớp chưa có học sinh. Bấm “Thêm một em” hoặc “Dán danh sách từ Excel”.</div> : (
+          {hs === null ? <div className="px-[18px] py-5"><Trong>Đang tải…</Trong></div> : hs.length === 0 ? <div className="border-t border-line px-[18px] py-5 gv-t2">Lớp chưa có học sinh. Bấm “Thêm một em” hoặc “Nhập từ Excel”.</div> : (
             <div className="overflow-x-auto border-t border-line">
               <table className="gv-table min-w-[640px]">
                 <thead><tr><th>Mã</th><th>Họ tên</th><th>Email đăng nhập</th><th>Trạng thái</th><th></th></tr></thead>
@@ -141,6 +128,8 @@ export function ManF_QuanLyLop() {
               </table>
             </div>)}
         </section>
+
+        {moThem === 'excel' && <PopupNhapExcel dong={() => setMoThem(null)} ghi={async (ds) => { try { await ghiDanhSach(ds) } catch (e) { setLoiDong([]); throw e } }} />}
 
         {moi.length > 0 && (
           <section className="gv-card grid gap-3 px-[22px] py-5" style={{ background: '#fffaf0' }}>

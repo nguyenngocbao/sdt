@@ -20,7 +20,7 @@ Trả lời hai câu hỏi đầu tiên của giáo viên: mình đang dạy nh�
   | 5 | Thêm học sinh | Lớp chưa có em | Cài đặt lớp |
 
 - **Số việc trên thẻ lớp** = số dòng việc của lớp đó (cùng cách đếm với dòng tóm tắt đầu trang).
-- **Tạo lớp mới**: tên và năm học; tạo xong chọn lớp mới và mở Cài đặt lớp để thêm học sinh.
+- **Tạo lớp mới** (G22): bấm thì mở popup (máy tính giữa màn 480px, điện thoại tấm trượt từ đáy) gồm Tên trường, Năm học (mặc định năm học hiện tại), Lớp, mục gập Nâng cao (chế độ lớp, mặc định Thực nghiệm). Tạo xong mở Cài đặt lớp của lớp mới để thêm học sinh.
 - Vào lớp = chọn lớp đó làm lớp đang làm việc (gửi `x-lop-id` cho mọi API của lớp).
 
 ## Vị trí

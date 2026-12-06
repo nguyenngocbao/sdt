@@ -38,7 +38,7 @@ export interface ChiTietNv {
   gop_y: Record<string, string>[]; cong_bo: { ket_luan: string; du_doan: { mau: string; li_do: string }[] } | null
   goi_y: { bat: boolean; muc: MucHoTro; sau_phut: number; da_xin: number; bat_dau: string | null; toi_da: number }
 }
-export interface KhaoSatDe { phien_ban: string; cau: { id: string; thang: string; nd: string }[]; thang_con: Record<string, string>; thang_diem: { min: number; max: number; nhan_min: string; nhan_max: string }; da_lam?: KhaoSatDaLam | null }
+export interface KhaoSatDe { phien_ban: string; cau: { id: string; thang: string; nd: string; dap_an: string[] }[]; thang_con: Record<string, string>; da_lam?: KhaoSatDaLam | null }
 export interface TongQuan {
   truc: { ma: string; ten: string; ti_le_ai: number | null; tien_do: number; muc_gv: number | null; so_chi_bao_cham: number }[]
   khao_sat: KhaoSatDaLam | null; muc_ho_tro: { muc: MucHoTro; ly_do: string[] }

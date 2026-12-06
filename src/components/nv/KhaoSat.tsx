@@ -1,49 +1,98 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Trong } from '../ui/Ui'
 import { useApp } from '../../lib/store'
+import { useAuth } from '../../lib/auth'
 import { layKhaoSat, nopKhaoSat, type KhaoSatDe } from '../../data/nv'
 
+type Tin = { ai: 'bot' | 'em'; chu: string; hoi?: boolean }
+const tenGoi = (ho_ten: string) => ho_ten.split(' ').slice(-2).join(' ')
+const GIAM_CHUYEN_DONG = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const CHO = () => (GIAM_CHUYEN_DONG() ? 0 : 650)
+
 /**
- * Khảo sát đầu vào 18 câu (thang động cơ MSLQ, Pintrich và cs., 1991; thang Likert 1–7). Làm một lần trước bài đầu; kết quả chỉ để chọn mức gợi ý ban đầu.
- * G21 (bản thiết kế Màn 2): thanh tiến độ dính trên cùng, mỗi câu một thẻ, 7 ô cao 44px một hàng, thanh đáy một nút; ẩn thanh tab đáy.
+ * Khảo sát đầu vào dạng trò chuyện (G24, bản thiết kế “trò chuyện, đáp án theo từng câu”): 5 câu, mỗi câu 4 đáp án viết riêng.
+ * “Bạn đồng hành” hỏi bằng bong bóng; em chọn một đáp án ở khung dưới rồi Gửi; câu trả lời thành bong bóng của em. Làm một lần trước bài đầu.
+ * Điểm ngầm của đáp án nằm ở máy chủ (không có trong dữ liệu gửi xuống). Kết quả chỉ để chọn mức gợi ý ban đầu.
  */
 export function KhaoSat({ xong }: { xong: () => void }) {
   const { d } = useApp()
+  const { user } = useAuth()
   const [de, setDe] = useState<KhaoSatDe | null>(null)
+  const [tin, setTin] = useState<Tin[]>([])
+  const [go, setGo] = useState(true)
+  const [buoc, setBuoc] = useState(0)
+  const [chon, setChon] = useState<number | null>(null)
   const [tl, setTl] = useState<Record<string, number>>({})
+  const [het, setHet] = useState(false)
   const [loi, setLoi] = useState(''); const [dang, setDang] = useState(false)
+  const cuoi = useRef<HTMLDivElement>(null)
+  const dock = useRef<HTMLDivElement>(null)
+  const [cao, setCao] = useState(0)
+  const batDau = useRef(false)
+  const con = useRef(true)
+
   useEffect(() => { layKhaoSat().then(setDe).catch((e: Error) => setLoi(e.message)) }, [])
   useEffect(() => { d({ kieu: 'TOAN_MAN', che_do: 'khao_sat' }); return () => d({ kieu: 'TOAN_MAN', che_do: null }) }, [d])
+  useEffect(() => { con.current = true; return () => { con.current = false } }, [])
+  useEffect(() => { setCao(dock.current && getComputedStyle(dock.current).position === 'fixed' ? dock.current.offsetHeight : 0) }, [tin, go, het, chon])
+  useEffect(() => { cuoi.current?.scrollIntoView({ block: 'end', behavior: GIAM_CHUYEN_DONG() ? 'auto' : 'smooth' }) }, [tin, go, het, cao])
+
+  const sau = (ms: number, f: () => void) => { window.setTimeout(() => { if (con.current) f() }, ms) }
+  /** Bot “gõ” rồi mới hiện tin kế tiếp. */
+  const noi = (t: Tin[], roi?: () => void) => {
+    setGo(true)
+    sau(CHO(), () => { setTin((x) => [...x, t[0]]); if (t.length > 1) noi(t.slice(1), roi); else { setGo(false); roi?.() } })
+  }
+  const tong = de?.cau.length ?? 5
+  const hoi = (i: number, d0: KhaoSatDe) => ({ ai: 'bot' as const, hoi: true, chu: `Câu ${i + 1}/${tong}. ${d0.cau[i].nd}` })
+
+  // Lời chào rồi câu 1
+  useEffect(() => {
+    if (!de || batDau.current) return
+    batDau.current = true
+    const ten = tenGoi(user?.ho_ten ?? '')
+    noi([{ ai: 'bot', chu: `Chào ${ten || 'em'}! Trước khi vào bài, mình hỏi nhanh ${de.cau.length} câu nhé. Không có đúng sai đâu, em cứ chọn đáp án giống mình nhất.` }, hoi(0, de)])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [de])
+
   if (!de) return <Trong>{loi || 'Đang tải khảo sát…'}</Trong>
-  const tong = de.cau.length
-  const daTraLoi = de.cau.filter((c) => tl[c.id]).length
-  const con = tong - daTraLoi
-  const gui = async () => { setDang(true); try { await nopKhaoSat(tl); xong() } catch (e) { setLoi((e as Error).message) } finally { setDang(false) } }
-  const bac = Array.from({ length: de.thang_diem.max - de.thang_diem.min + 1 }, (_, i) => i + de.thang_diem.min)
+  const cau = de.cau[buoc]
+
+  const gui = async () => {
+    if (chon === null || go || dang) return
+    const moi = { ...tl, [cau.id]: chon }
+    setTl(moi); setTin((x) => [...x, { ai: 'em', chu: cau.dap_an[chon] }]); setChon(null)
+    if (buoc + 1 < de.cau.length) { setBuoc(buoc + 1); noi([hoi(buoc + 1, de)]); return }
+    setDang(true); setLoi('')
+    try { await nopKhaoSat(moi); noi([{ ai: 'bot', chu: `Cảm ơn ${tenGoi(user?.ho_ten ?? '') || 'em'}! Mình biết em một chút rồi. Vào bài học thôi.` }], () => setHet(true)) }
+    catch (e) { setLoi((e as Error).message); setTin((x) => x.slice(0, -1)); setTl((x) => { const y = { ...x }; delete y[cau.id]; return y }); setChon(chon) }
+    finally { setDang(false) }
+  }
+
   return (
     <>
-      <div className="sticky z-20 -mx-4 grid gap-1.5 border-b border-line bg-white px-4 py-2.5 md:mx-0 md:rounded-2xl md:border" style={{ top: 'calc(56px + env(safe-area-inset-top))' }}>
-        <div className="flex items-baseline text-[14px]"><b>Em thấy mình thế nào?</b><span className="hs-t2 ml-auto tabular-nums">{daTraLoi}/{tong} câu</span></div>
-        <div className="hs-bar" role="progressbar" aria-label="Tiến độ khảo sát" aria-valuenow={daTraLoi} aria-valuemin={0} aria-valuemax={tong}><i style={{ width: `${tong ? (daTraLoi / tong) * 100 : 0}%` }} /></div>
+      <div className="hs-chat" role="log" aria-live="polite" aria-label="Cuộc trò chuyện khảo sát">
+        {tin.map((t, i) => t.ai === 'bot'
+          ? <div key={i} className="hs-hang"><div className={`hs-avt ${tin[i - 1]?.ai === 'bot' ? 'is-an' : ''}`} aria-hidden /><div className={`hs-bong ${t.hoi ? 'is-hoi' : ''}`}>{t.chu}</div></div>
+          : <div key={i} className="hs-hang is-em"><div className="hs-bong is-em">{t.chu}</div></div>)}
+        {go && <div className="hs-hang" aria-hidden><div className={`hs-avt ${tin[tin.length - 1]?.ai === 'bot' ? 'is-an' : ''}`} /><div className="hs-bong hs-go"><i /><i /><i /></div></div>}
+        <div ref={cuoi} style={{ height: cao }} aria-hidden />
       </div>
-      <p className="hs-t2">Không có đúng sai và không tính điểm. Chọn mức gần với em nhất: {de.thang_diem.min} là {de.thang_diem.nhan_min.toLowerCase()}, {de.thang_diem.max} là {de.thang_diem.nhan_max.toLowerCase()}.</p>
-      <ol className="grid gap-3">
-        {de.cau.map((c, i) => (
-          <li key={c.id} className="hs-card p-4">
-            <fieldset className="grid gap-2.5">
-              <legend className="mb-2.5 text-[16px] font-semibold leading-snug">{i + 1}. {c.nd}</legend>
-              <div className="hs-scale" style={{ gridTemplateColumns: `repeat(${bac.length}, minmax(0, 1fr))` }} role="radiogroup">
-                {bac.map((b) => (
-                  <label key={b} className={tl[c.id] === b ? 'on' : ''}>
-                    <input type="radio" name={c.id} value={b} checked={tl[c.id] === b} onChange={() => setTl((x) => ({ ...x, [c.id]: b }))} className="sr-only" />{b}
-                  </label>))}
-              </div>
-            </fieldset>
-          </li>))}
-      </ol>
       {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
-      <div className="hs-dock">
-        <button type="button" className={`hs-btn ${con > 0 ? 'is-off' : ''}`} disabled={con > 0 || dang} onClick={gui}>{dang ? 'Đang gửi…' : con > 0 ? `Còn ${con} câu` : 'Xong, vào bài học'}</button>
+      <div className="hs-dock is-chat" ref={dock}>
+        {het ? <>
+          <button type="button" className="hs-btn" onClick={xong}>Vào bài học →</button>
+          <p className="hs-t3 text-center">Em có thể cuộn lên xem lại câu trả lời</p>
+        </> : <>
+          <fieldset className="hs-dapan" disabled={go || dang}>
+            <legend className="sr-only">Đáp án câu {buoc + 1}</legend>
+            {cau.dap_an.map((t, i) => (
+              <label key={`${cau.id}-${i}`} className={chon === i ? 'on' : ''}>
+                <input type="radio" name={cau.id} className="sr-only" checked={chon === i} onChange={() => setChon(i)} />{t}
+              </label>))}
+          </fieldset>
+          <button type="button" className={`hs-btn ${chon === null || go ? 'is-off' : ''}`} disabled={chon === null || go || dang} onClick={() => void gui()}>{dang ? 'Đang gửi…' : 'Gửi'}</button>
+        </>}
       </div>
     </>
   )

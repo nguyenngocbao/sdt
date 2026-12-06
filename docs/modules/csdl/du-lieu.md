@@ -8,7 +8,7 @@ Schema do Flyway quản lý trong `server/db/migrations/V<n>__<mo_ta>.sql`; cộ
 
 | Bảng | Migration | Chỉ thêm | Nội dung | Feature |
 |---|---|---|---|---|
-| `lop_hoc` | V1, V9 | | Lớp, năm học, chế độ `THUC_NGHIEM`/`DOI_CHUNG` | [Lớp học](../../features/giao-vien/lop-hoc/README.md) |
+| `lop_hoc` | V1, V9, V10 | | Lớp, năm học, tên trường (V10, không vào CSV xuất), chế độ `THUC_NGHIEM`/`DOI_CHUNG` | [Lớp học](../../features/giao-vien/lop-hoc/README.md) |
 | `nguoi_dung` | V1 | | Tài khoản, vai trò, mật khẩu băm, cờ hoạt động | [Đăng nhập](../../features/chung/dang-nhap/README.md), [Quản trị](../../features/quan-tri/README.md) |
 | `nhat_ky_kiem_toan` | V1 | | Ai làm gì, lúc nào (đăng nhập, duyệt, chốt, sửa học sinh…) | [Module API](../api/README.md) |
 | `hoc_sinh` | V2, V10 | | Mã học sinh, họ tên, lớp, nhóm | [Lớp học](../../features/giao-vien/lop-hoc/README.md) |
