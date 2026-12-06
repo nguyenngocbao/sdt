@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, Lightbulb, Check, Lock, Film } from 'lucide-react'
 import { batDauNv, guiGopY, layChiTietNv, luuMoc, luuNhap, nopNv, xinGoiY, tenBaiHs, type Anh, type ChiTietNv, type DuLieu, type GiaTri, type Khoi, type Man, type NvDanhMuc, type TruongNv } from '../../data/nv'
 import { Trong } from '../ui/Ui'
@@ -24,6 +24,14 @@ const thieu = (man: Man, dl: DuLieu, anh: Anh) => man.khoi.find((b) => {
   if (b.loai === 'bang') return !Array.isArray(v) || !v.length || v.some((d) => b.cot!.some((c) => !c.tuy_chon && d[c.khoa] === undefined))
   return v === undefined || String(v).trim() === ''
 }) as TruongNv | undefined
+
+const batBuoc = (t: TruongNv, dl: DuLieu) => !t.tuy_chon && dangCan(t, dl)
+const daDien = (t: TruongNv, dl: DuLieu, anh: Anh) => {
+  if (t.loai === 'anh') return !!anh[t.khoa]?.length
+  const v = dl[t.khoa]
+  if (t.loai === 'bang') return Array.isArray(v) && v.length > 0
+  return v !== undefined && String(v).trim() !== ''
+}
 
 const TONE = { xanh: 'border-brand-200 bg-brand-50 text-brand-800', vang: 'border-amber-200 bg-amber-50 text-amber-900', do: 'border-rose-200 bg-rose-50 text-rose-800', tim: 'border-violet-200 bg-violet-50 text-violet-900' }
 
@@ -138,20 +146,21 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
   }
 
   const buocN = man ? man.buoc : 0
+  const soMan = nv.man.length
   const dauTrang = (conBuoc: boolean) => (
     <div className="hs-wtop">
       <div className="flex items-center gap-2 lg:gap-3.5">
         <button onClick={dong} aria-label="Về danh sách bài" className="hs-wback"><ArrowLeft size={22} /></button>
         <h1 className="hs-wtitle">{tenBaiHs(nv.ma)} · {nv.ten}</h1>
-        {conBuoc && mayTinh && <span className="hs-t3 shrink-0" role="status">Bước {buocN + 1}/{nv.buoc.length}{luuLuc && ` · đã tự lưu ${luuLuc}`}</span>}
+        {conBuoc && mayTinh && <span className="hs-t3 shrink-0" role="status">Bước {buocN + 1}/{nv.buoc.length} · Màn {i + 1}/{soMan}{luuLuc && ` · đã tự lưu ${luuLuc}`}</span>}
       </div>
       {conBuoc && !mayTinh && <>
-        <div className="flex items-baseline px-1 text-[13px] text-ink-soft"><b className="text-ink">Bước {buocN + 1}/{nv.buoc.length} · {nv.buoc[buocN] ?? man.tieu_de}</b><span className="ml-auto" role="status">{luuLuc && `đã tự lưu ${luuLuc}`}</span></div>
-        <div className="hs-bar mx-1" role="progressbar" aria-valuenow={buocN + 1} aria-valuemin={1} aria-valuemax={nv.buoc.length}><i style={{ width: `${((buocN + 1) / nv.buoc.length) * 100}%` }} /></div>
+        <div className="flex items-baseline px-1 text-[13px] text-ink-soft"><b className="text-ink">Bước {buocN + 1}/{nv.buoc.length} · {thuong(nv.buoc[buocN] ?? man.tieu_de)} · Màn {i + 1}/{soMan}</b><span className="ml-auto" role="status">{luuLuc && `đã tự lưu ${luuLuc}`}</span></div>
+        <div className="hs-bar mx-1" role="progressbar" aria-label="Tiến độ theo màn" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={soMan}><i style={{ width: `${((i + 1) / soMan) * 100}%` }} /></div>
       </>}
       {conBuoc && mayTinh && (
         <ol className="hs-steps" aria-label="Các bước của bài">
-          {nv.buoc.map((ten, k) => <li key={k} className={k < buocN ? 'is-xong' : k === buocN ? 'is-nay' : ''} aria-current={k === buocN ? 'step' : undefined}>{k + 1} · {ten}</li>)}
+          {nv.buoc.map((ten, k) => <li key={k} className={k < buocN ? 'is-xong' : k === buocN ? 'is-nay' : ''} aria-current={k === buocN ? 'step' : undefined}>{k + 1} · {thuong(ten)}</li>)}
         </ol>)}
     </div>)
 
@@ -258,6 +267,30 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
   }
 
   const coAi = man.ai && !man.khoi.some((b) => b.k === 'ai')
+  /** Gom các ô liền nhau cùng nhãn `nhom` thành một thẻ có tiêu đề và đếm ô; khối khác giữ nguyên. */
+  const veKhoiGom = (khoi: Khoi[]) => {
+    const out: { b: Khoi; node: ReactNode }[] = []
+    for (let j = 0; j < khoi.length; j++) {
+      const b = khoi[j]
+      if (b.k === 'truong' && b.nhom && dangCan(b, dl)) {
+        const ds: Extract<Khoi, { k: 'truong' }>[] = []; let e = j
+        while (e < khoi.length) { const x = khoi[e]; if (x.k !== 'truong' || x.nhom !== b.nhom) break; ds.push(x); e++ }
+        const can = ds.filter((t) => batBuoc(t, dl)); const xong = can.filter((t) => daDien(t, dl, anh)).length
+        out.push({ b, node: (
+          <section key={`nhom${j}`} className="hs-nhom">
+            <div className="hs-nhom-h"><h3>{b.nhom}</h3>{can.length > 0 && <span className={`hs-cnt ${xong === can.length ? 'is-du' : ''}`}>{xong}/{can.length}</span>}</div>
+            <div className="hs-nhom-b">{ds.map((t) => veKhoi(t, j))}</div>
+          </section>) })
+        j = e - 1; continue
+      }
+      const node = veKhoi(b, j)
+      if (node !== null && node !== undefined) out.push({ b, node })
+    }
+    return out
+  }
+  const canTrang = man.khoi.filter((b): b is Extract<Khoi, { k: 'truong' }> => b.k === 'truong' && batBuoc(b, dl))
+  const conThieu = canTrang.filter((t) => !daDien(t, dl, anh)).length
+  const coNhom = man.khoi.some((b) => b.k === 'truong' && !!b.nhom)
   const goiYRoi = goiY.length > 0 && !man.ai && !man.khoi.some((b) => b.k === 'ai') && (
     <div className="grid gap-2.5 rounded-2xl border border-[#ddd0f3] bg-[#f3edfb] p-3.5"><p className="flex items-center gap-2 font-bold text-[#5b3aa6]"><Lightbulb size={18} />Gợi ý cho em</p>
       {goiY.map((g) => <p key={g} className="rounded-xl bg-white p-3 text-[15px] text-[#3b2470]">{g}</p>)}<p className="text-[13px] text-[#5b3aa6]">Gợi ý là câu hỏi, không phải đáp án. Không bị trừ điểm.</p></div>)
@@ -265,14 +298,15 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
   const loiTin = loi && <p role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[14px] text-rose-800">{loi}</p>
   const nutBuoc = (
     <div className="hs-dock">
+      {conThieu > 0 && <p className="hs-t3 hidden lg:block" role="status">Còn {conThieu} ô chưa điền.</p>}
       <div className="grid grid-cols-[1fr_2fr] gap-2">
         <button type="button" className={`hs-btn is-line is-sm ${i === 0 ? 'is-off' : ''}`} disabled={i === 0 || dang} onClick={() => setI(i - 1)}>Quay lại</button>
-        <button type="button" className="hs-btn is-sm" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nop ? 'Nộp bài' : `Sang bước ${i + 2} →`}</button>
+        <button type="button" className="hs-btn is-sm" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nop ? 'Nộp bài' : man.khoa ? 'Lưu & tiếp tục →' : 'Tiếp tục →'}</button>
       </div>
     </div>)
 
   // Máy tính: đọc bên trái, làm bên phải. Nhỏ hơn: một cột theo đúng thứ tự khối gốc.
-  const tuyen = man.khoi.map((b, j) => ({ b, node: veKhoi(b, j) })).filter((x) => x.node !== null && x.node !== undefined)
+  const tuyen = veKhoiGom(man.khoi)
   const traiNode = tuyen.filter((x) => !KHOI_LAM.has(x.b.k)).map((x) => x.node)
   const phaiNode = [...tuyen.filter((x) => KHOI_LAM.has(x.b.k)).map((x) => x.node), coAi ? veKhoi({ k: 'ai', nhan: 'Xin một câu gợi ý' }, 999) : null]
   const coPhai = phaiNode.some(Boolean) || !!goiYRoi
@@ -282,7 +316,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
     <>
       {dauTrang(true)}
       {mayTinh ? (
-        <div className={`hs-work ${kieu}`} key={i}>
+        <div className={`hs-work ${kieu} ${coNhom ? 'has-nhom' : ''}`} key={i}>
           <div className="hs-doc">
             <h2 className="hs-q">{thuong(man.tieu_de)}</h2>
             {traiNode}
@@ -291,7 +325,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
           </div>
           <aside className="hs-lam" aria-label="Phần em làm">
             {coPhai && <>
-              <div className="hs-ch hs-lam-ch"><h2 className="hs-h2">Câu trả lời của em</h2></div>
+              {!coNhom && <div className="hs-ch hs-lam-ch"><h2 className="hs-h2">Câu trả lời của em</h2>{canTrang.length >= 3 && <span className={`hs-cnt ${conThieu === 0 ? 'is-du' : ''}`}>Đã điền {canTrang.length - conThieu}/{canTrang.length}</span>}</div>}
               <div className="hs-lam-body">{phaiNode}{goiYRoi}{chanTin}{loiTin}</div>
             </>}
             {nutBuoc}
@@ -301,7 +335,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
         <>
           <div className="grid gap-3.5" key={i}>
             <h2 className="hs-q">{thuong(man.tieu_de)}</h2>
-            {man.khoi.map(veKhoi)}
+            {veKhoiGom(man.khoi).map((x) => x.node)}
             {coAi && veKhoi({ k: 'ai', nhan: 'Xin một câu gợi ý' }, 999)}
             {chanTin}
             {goiYRoi}
