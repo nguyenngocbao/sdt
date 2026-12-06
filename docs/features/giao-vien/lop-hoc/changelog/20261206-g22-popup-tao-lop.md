@@ -4,7 +4,7 @@
 
 - Trang chủ giáo viên: bấm "Tạo lớp mới" mở popup thay cho form chèn giữa trang. Ô: Tên trường (chọn hoặc gõ, gợi ý trường cô đã dùng), Năm học (danh sách, mặc định năm học hiện tại theo lịch tháng 8), Lớp, mục gập Nâng cao (chế độ lớp). Thêm học sinh vẫn làm sau ở Cài đặt lớp.
 - Cài đặt lớp: thêm ô Tên trường ở Thông tin lớp để sửa.
-- Máy chủ: migration `V10__truong_cua_lop.sql` thêm cột `lop_hoc.truong`; `POST /api/lop` nhận `truong`, `che_do`; `PATCH /api/lop/:id` nhận `truong`; danh sách lớp trả `truong`.
+- Máy chủ: migration `V17__truong_cua_lop.sql` thêm cột `lop_hoc.truong`; `POST /api/lop` nhận `truong`, `che_do`; `PATCH /api/lop/:id` nhận `truong`; danh sách lớp trả `truong`.
 - Giao diện: `src/components/gv/PopupTaoLop.tsx`, CSS `gv-dim`, `gv-dlg`, `gv-menu`, `gv-seg` trong `src/styles/giao-vien.css`.
 
 ## Vì sao
