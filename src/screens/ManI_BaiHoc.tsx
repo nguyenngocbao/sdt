@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, ChevronRight, Lightbulb, Plus } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Lightbulb, Plus } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { Trong } from '../components/ui/Ui'
 import { KhaoSat } from '../components/nv/KhaoSat'
@@ -62,44 +62,51 @@ export function ManI_BaiHoc() {
     <li key={n.ma}><button type="button" onClick={() => setMo(n.ma)} className="hs-li">
       <span className={`hs-num ${daXongNv(x) ? 'ok' : ''}`}>{daXongNv(x) ? <Check size={18} /> : n.ma.replace('NV', '').replace(/^0/, '')}</span>
       <span className="min-w-0 flex-1"><span className="ten block">{n.ten}</span><span className="hs-t3 block">{n.noi_lam} · {n.phut} phút</span>{nhan(x)}</span>
-      <ChevronRight size={18} className="shrink-0 text-ink-mute" />
+      <ArrowRight size={18} className="hs-arr shrink-0" aria-hidden="true" />
     </button></li>)
 
   return (
     <>
-      <div><h1 className="hs-h1">Chào {tenGoi(user.ho_ten)}</h1><p className="hs-t2">{CHU_DE_TRIEN_KHAI} · Lớp {user.lop_id}</p></div>
+      <div><p className="hs-eyebrow">{CHU_DE_TRIEN_KHAI} · Lớp {user.lop_id}</p><h1 className="hs-h1 mt-3">Chào <em>{tenGoi(user.ho_ten)}</em></h1></div>
 
-      <section className="hs-card overflow-hidden md:grid md:grid-cols-[260px_1fr]" aria-label="Việc tiếp theo của em">
-        <div className="h-[120px] bg-cover bg-center md:h-auto" style={{ backgroundImage: `url(${anhCau})` }} role="img" aria-label="Mô hình cầu giấy trên hai điểm tựa" />
-        <div className="grid content-center gap-2.5 p-4 md:p-[22px]">
+      <section className="hs-hero" aria-label="Việc tiếp theo của em">
+        <div className="hs-hero-img" style={{ backgroundImage: `url(${anhCau})` }} role="img" aria-label="Mô hình cầu giấy trên hai điểm tựa" />
+        <div className="hs-hero-tx">
           {tiep ? <>
-            <span className="hs-pill xanh w-max">Việc tiếp theo của em</span>
-            <h2 className="hs-title md:text-[24px]">{tiep.n.ten}</h2>
-            <p className="hs-t2">{tenBaiHs(tiep.n.ma)} · {tiep.n.noi_lam} · khoảng {tiep.n.phut} phút</p>
-            <button type="button" onClick={() => setMo(tiep.n.ma)} className="hs-btn md:is-auto md:w-[260px]">{tiep.x.trang_thai === 'CAN_SUA' ? 'Sửa theo nhận xét của cô' : tiep.x.dang_lam ? `Làm tiếp ${tenBaiHs(tiep.n.ma).toLowerCase()}` : `Bắt đầu ${tenBaiHs(tiep.n.ma).toLowerCase()}`} →</button>
+            <span className="hs-chip">Việc tiếp theo của em</span>
+            <h2 className="hs-hero-title">{tiep.n.ten}</h2>
+            <p className="hs-hero-meta">{tenBaiHs(tiep.n.ma)} · {tiep.n.noi_lam} · khoảng {tiep.n.phut} phút</p>
+            <button type="button" onClick={() => setMo(tiep.n.ma)} className="hs-btn is-hero">{tiep.x.trang_thai === 'CAN_SUA' ? 'Sửa theo nhận xét của cô' : tiep.x.dang_lam ? `Làm tiếp ${tenBaiHs(tiep.n.ma).toLowerCase()}` : `Bắt đầu ${tenBaiHs(tiep.n.ma).toLowerCase()}`}<span className="hs-chip-mui"><ArrowRight size={18} aria-hidden="true" /></span></button>
           </> : <>
-            <span className="hs-pill xanh w-max">Việc tiếp theo của em</span>
+            <span className="hs-chip">Việc tiếp theo của em</span>
             <p className="text-[16px]" role="status">{loiCho}</p>
           </>}
         </div>
       </section>
 
-      {canYNghi.map((c, i) => <p key={i} className="hs-note-vang"><b>Cần để ý:</b> {c.noi_dung}</p>)}
-
-      {td.goi_y_bat && <p className="hs-note-tim"><Lightbulb size={18} className="mt-0.5 shrink-0" aria-hidden="true" /><span>Khi bí, em có thể xin gợi ý trong bài. <button type="button" className="font-semibold underline underline-offset-2" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'H' })}>Cách dùng gợi ý</button></span></p>}
-
-      {khac.length > 0 && <section className="grid gap-2.5"><h2 className="hs-h2">Bài khác cô đã mở</h2><ul className="hs-card overflow-hidden">{khac.map(dongNv)}</ul></section>}
+      {(canYNghi.length > 0 || td.goi_y_bat || khac.length > 0) && (
+        <div className={`hs-cols ${canYNghi.length > 0 || td.goi_y_bat ? '' : 'is-mot'}`}>
+          {(canYNghi.length > 0 || td.goi_y_bat) && (
+            <div className="hs-phu">
+              {canYNghi.length > 0 && (
+                <section className="hs-card overflow-hidden"><div className="hs-ch"><h2 className="hs-h2">Cần để ý</h2></div>
+                  {canYNghi.map((c, i) => <div key={i} className="hs-can"><i aria-hidden="true" /><p>{c.noi_dung}</p></div>)}
+                </section>)}
+              {td.goi_y_bat && <p className="hs-note-tim"><span className="hs-ico"><Lightbulb size={18} aria-hidden="true" /></span><span>Khi bí, em có thể xin gợi ý trong bài. <button type="button" className="font-semibold underline underline-offset-2" onClick={() => d({ kieu: 'DOI_MAN_HINH', man_hinh: 'H' })}>Cách dùng gợi ý</button></span></p>}
+            </div>)}
+          {khac.length > 0 && <section className="hs-card overflow-hidden"><div className="hs-ch"><h2 className="hs-h2">Bài khác cô đã mở</h2></div><ul>{khac.map(dongNv)}</ul></section>}
+        </div>)}
 
       {viecLuyen.length > 0 && (
-        <section className="grid gap-2.5"><h2 className="hs-h2">Bài luyện thêm cô giao</h2>
-          <ul className="hs-card overflow-hidden">{viecLuyen.map((m) => (
+        <section className="hs-card overflow-hidden"><div className="hs-ch"><h2 className="hs-h2">Bài luyện thêm cô giao</h2></div>
+          <ul>{viecLuyen.map((m) => (
             <li key={m.nhiem_vu_id}>
               <button type="button" className="hs-li" aria-expanded={moLuyen === m.nhiem_vu_id} onClick={() => setMoLuyen((x) => (x === m.nhiem_vu_id ? null : m.nhiem_vu_id))}>
                 <span className="hs-num tim"><Plus size={18} /></span>
                 <span className="min-w-0 flex-1"><span className="ten block">{m.tieu_de}</span><span className="hs-t3 block">{m.noi_lam === 'O_NHA' ? 'Ở nhà' : 'Trên lớp'} · {m.phut} phút</span></span>
                 <ChevronRight size={18} className={`shrink-0 text-ink-mute transition ${moLuyen === m.nhiem_vu_id ? 'rotate-90' : ''}`} />
               </button>
-              {moLuyen === m.nhiem_vu_id && <div className="border-t border-line p-3"><ol><ViecLoTrinh m={m} xong={tai} /></ol></div>}
+              {moLuyen === m.nhiem_vu_id && <div className="border-t border-[var(--hs-hair2)] p-3"><ol><ViecLoTrinh m={m} xong={tai} /></ol></div>}
             </li>))}</ul></section>)}
 
       {daLam.length > 0 && (
@@ -108,7 +115,7 @@ export function ManI_BaiHoc() {
             <Check size={18} className="shrink-0 text-brand-600" /><b className="flex-1 text-[16px]">Đã làm ({daLam.length})</b>
             <span className="hs-t3">{daLam.length}/{cuaEm.length} bài · xem lại</span><ChevronRight size={16} className="shrink-0 text-ink-mute transition group-open:rotate-90" />
           </summary>
-          <ul className="border-t border-line">{daLam.map(dongNv)}</ul>
+          <ul className="border-t border-[var(--hs-hair2)]">{daLam.map(dongNv)}</ul>
         </details>)}
     </>
   )

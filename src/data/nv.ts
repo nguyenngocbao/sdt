@@ -4,7 +4,7 @@ import { request } from '../lib/auth'
 
 export type KieuTruong = 'van_ban' | 'so' | 'chon' | 'anh' | 'bang'
 export interface CotBang { khoa: string; nhan: string; loai: 'so' | 'chon' | 'van_ban'; max?: number; lua_chon?: string[]; tuy_chon?: boolean }
-export interface TruongNv { khoa: string; nhan: string; loai: KieuTruong; kieu?: 'radio' | 'tich' | 'thang' | 'muc' | 'the'; toi_da?: number; dong?: number; goi?: string; min?: number; max?: number; lua_chon?: string[]; toi_da_anh?: number; tuy_chon?: boolean; ve?: boolean; cot?: CotBang[]; canh_bao_tren?: number; tu_kiem?: boolean; neu?: { khoa: string; bang?: string; khac?: string } }
+export interface TruongNv { khoa: string; nhan: string; loai: KieuTruong; kieu?: 'radio' | 'tich' | 'thang' | 'muc' | 'the'; toi_da?: number; dong?: number; goi?: string; min?: number; max?: number; lua_chon?: string[]; toi_da_anh?: number; tuy_chon?: boolean; ve?: boolean; cot?: CotBang[]; canh_bao_tren?: number; tu_kiem?: boolean; nhom?: string; neu?: { khoa: string; bang?: string; khac?: string } }
 export type Khoi =
   | ({ k: 'truong' } & TruongNv)
   | { k: 'chu'; nd: string } | { k: 'nhac'; nd: string; tone: 'xanh' | 'vang' | 'do' | 'tim' } | { k: 'hinh'; ten: string[] } | { k: 'video'; nguon: string | null; mo_ta: string }

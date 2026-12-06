@@ -102,8 +102,8 @@ function TaiKhoan({ goiYTen }: { goiYTen: boolean }) {
   const ten = user?.ho_ten ?? ''
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setMo((v) => !v)} aria-label={`Tài khoản: ${ten}`} aria-haspopup="dialog" aria-expanded={mo} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100">
-        <Avatar ten={ten} size={36} tone="navy" />
+      <button onClick={() => setMo((v) => !v)} aria-label={`Tài khoản: ${ten}`} aria-haspopup="dialog" aria-expanded={mo} className="gv-acc flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 hover:bg-[var(--hs-tint)]">
+        <Avatar ten={ten} size={40} tone="navy" />
         {goiYTen && <span className="hidden text-left leading-tight md:block"><span className="block text-[14px] font-bold text-ink">{ten}</span><span className="block text-[12.5px] text-brand-700">{user ? TEN_VAI_TRO[user.vai_tro] : ''}</span></span>}
         <ChevronDown size={16} className="text-ink-mute" />
       </button>
@@ -164,8 +164,8 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
 
       {trongLop ? (
-        <div className="flex min-h-[calc(100vh-64px)]">
-          <aside className="gv-side sticky top-16 hidden h-[calc(100vh-64px)] lg:flex"><MenuLop viec={viec} /></aside>
+        <div className="flex min-h-[calc(100vh-68px)]">
+          <aside className="gv-side sticky top-[68px] hidden h-[calc(100vh-68px)] lg:flex"><MenuLop viec={viec} /></aside>
           <main className="gv-main">{children}</main>
         </div>
       ) : (

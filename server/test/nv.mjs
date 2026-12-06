@@ -61,7 +61,7 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
   const tk = { tk1: 'Độ võng', tk2: 'Võng, gập, lệch', tk3: 'Giữ cùng giấy, nhịp, cách đặt tải' }
   assert.equal((await request('/api/nv/NV02', hs)).data.tu_kiem, null)
   assert.ok(!JSON.stringify(dm.data).includes('"dung"'), 'danh mục không chứa đáp án')
-  assert.equal((await request('/api/nv/NV02/moc', hs, { man: 5, du_lieu: tk })).response.status, 201)
+  assert.equal((await request('/api/nv/NV02/moc', hs, { man: 2, du_lieu: tk })).response.status, 201)
   const kq = (await request('/api/nv/NV02', hs)).data.tu_kiem
   assert.equal(kq.so_dung, 2); assert.equal(kq.cau[0].dung, false); assert.ok(kq.cau[0].goi_y)
   console.log('PASS: tự kiểm chấm ở máy chủ sau khi lưu câu trả lời đầu.')
