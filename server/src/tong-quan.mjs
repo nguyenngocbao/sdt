@@ -2,6 +2,8 @@
 import { trangThaiChiBao } from './danh-gia.mjs'
 import { HOP_PHAN_NV, NV_DANH_MUC, chamTuKiem, tienDoCuaEm } from './nv.mjs'
 
+/** Học sinh và giáo viên gọi "Bài 2", không gọi mã NV02 (cùng cách gọi ở giao diện: tenBai trong src/data/nv.ts). */
+const tenBai = (ma) => `Bài ${ma.replace(/^NV0?/, '')}`
 const XONG = new Set(['DA_NOP', 'DA_DUYET', 'CHO_DUYET'])   // đã nộp (kể cả đang chờ cô duyệt)
 
 /** opts.choHocSinh: chỉ tính trên nhiệm vụ em thấy được (G17), để màn của em không lộ lộ trình. Giáo viên nhận đủ. */
@@ -25,22 +27,22 @@ export async function tongQuan(db, maHs, { choHocSinh = false } = {}) {
   const coHoTro = daNop.filter((x) => x.ho_tro === 'CO_HO_TRO').length
   const canhBao = []
   if (!td.khao_sat) canhBao.push({ loai: 'KHAO_SAT', muc: 'nhac', noi_dung: 'Em chưa làm khảo sát đầu vào. Làm xong, hệ thống sẽ chọn mức gợi ý phù hợp hơn với em.' })
-  for (const x of td.nv) if (x.trang_thai === 'CAN_SUA') canhBao.push({ loai: 'CAN_SUA', muc: 'can_lam', ma_nv: x.ma, noi_dung: `${x.ma}: cô đề nghị em sửa lại. ${x.nhan_xet ?? ''}`.trim() })
+  for (const x of td.nv) if (x.trang_thai === 'CAN_SUA') canhBao.push({ loai: 'CAN_SUA', muc: 'can_lam', ma_nv: x.ma, noi_dung: `${tenBai(x.ma)}: cô đề nghị em sửa lại. ${x.nhan_xet ?? ''}`.trim() })
   const i = td.nv.map((x) => XONG.has(x.trang_thai))
   const cuoi = i.lastIndexOf(true)
-  for (let k = 0; k < cuoi; k++) if (!i[k]) canhBao.push({ loai: 'BO_SOT', muc: 'nhac', ma_nv: td.nv[k].ma, noi_dung: `${td.nv[k].ma} chưa nộp trong khi em đã làm các nhiệm vụ sau nó.` })
+  for (let k = 0; k < cuoi; k++) if (!i[k]) canhBao.push({ loai: 'BO_SOT', muc: 'nhac', ma_nv: td.nv[k].ma, noi_dung: `${tenBai(td.nv[k].ma)} chưa nộp trong khi em đã làm các nhiệm vụ sau nó.` })
   if (daNop.length >= 4 && coHoTro / daNop.length >= 0.7) canhBao.push({ loai: 'NHIEU_GOI_Y', muc: 'nhac', noi_dung: 'Phần lớn nhiệm vụ gần đây em dùng gợi ý. Lần sau thử tự làm một lượt trước khi mở gợi ý, em sẽ thấy mình làm được nhiều hơn mình nghĩ.' })
   const { rows } = await db.query(`SELECT DISTINCT ON (ma_nv) ma_nv, thoi_gian_giay, du_lieu FROM nv_nop WHERE ma_hs = $1 ORDER BY ma_nv, id DESC`, [maHs])
   for (const r of rows) {
     const n = NV_DANH_MUC.find((x) => x.ma === r.ma_nv)
     // Nộp nhanh hơn 1/5 thời lượng dự kiến: dấu hiệu làm lướt (chỉ là gợi ý để xem lại, không phải kết luận).
-    if (n && r.thoi_gian_giay !== null && r.thoi_gian_giay < n.phut * 12) canhBao.push({ loai: 'LAM_NHANH', muc: 'nhac', ma_nv: n.ma, noi_dung: `${n.ma}: em nộp nhanh hơn nhiều so với thời lượng dự kiến (${n.phut} phút). Em xem lại phần giải thích nhé.` })
+    if (n && r.thoi_gian_giay !== null && r.thoi_gian_giay < n.phut * 12) canhBao.push({ loai: 'LAM_NHANH', muc: 'nhac', ma_nv: n.ma, noi_dung: `${tenBai(n.ma)}: em nộp nhanh hơn nhiều so với thời lượng dự kiến (${n.phut} phút). Em xem lại phần giải thích nhé.` })
   }
   const { rows: moc } = await db.query('SELECT ma_nv, man, du_lieu FROM nv_moc WHERE ma_hs = $1', [maHs])
   const nv02 = moc.find((x) => x.ma_nv === 'NV02' && x.du_lieu.tk1 !== undefined)
   const tk = nv02 && chamTuKiem('NV02', nv02.du_lieu)
   const tuTin = rows.find((r) => r.ma_nv === 'NV01')?.du_lieu?.tu_tin_sau
-  if (tk && tuTin >= 4 && tk.so_dung <= 1) canhBao.push({ loai: 'TU_TIN_LECH', muc: 'nhac', ma_nv: 'NV02', noi_dung: `Ở NV01 em tự tin ${tuTin}/5 nhưng tự kiểm NV02 đúng ${tk.so_dung}/${tk.tong}. Em nên xem lại phần gợi mở của NV02.` })
+  if (tk && tuTin >= 4 && tk.so_dung <= 1) canhBao.push({ loai: 'TU_TIN_LECH', muc: 'nhac', ma_nv: 'NV02', noi_dung: `Ở Bài 1 em tự tin ${tuTin}/5 nhưng tự kiểm Bài 2 đúng ${tk.so_dung}/${tk.tong}. Em nên xem lại phần gợi mở của Bài 2.` })
   const canCaiThien = cb.filter((c) => c.muc !== null && c.muc <= 2).sort((a, b) => a.muc - b.muc).slice(0, 3).map((c) => ({ chi_bao: c.chi_bao, muc: c.muc, li_do: c.li_do }))
   const tiep = td.nv.find((x) => x.trang_thai === 'CAN_SUA') ?? td.nv.find((x) => x.trang_thai === 'CHUA_NOP') ?? null
   return {

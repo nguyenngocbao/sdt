@@ -1,35 +1,28 @@
-/* Hình minh hoạ vẽ bằng mã: hai trụ và một mặt cầu giấy (phẳng, gấp nếp, ống, hộp, giàn). */
+/* Ảnh cầu giấy trong bài làm (G27). Ảnh minh họa do AI tạo (xem docs/modules/web/README.md), WebP 1200×800 tỉ lệ 3:2.
+ * Tên hình do máy chủ gửi (server/src/nv-man.mjs). Hình nhỏ "_mau" dùng lại ảnh của hình lớn cùng mẫu. */
+const ANH = {
+  phang: new URL('../../assets/hinh/cau-phang.webp', import.meta.url).href,
+  gap: new URL('../../assets/hinh/cau-gap.webp', import.meta.url).href,
+  phang_tai: new URL('../../assets/hinh/cau-phang-tai.webp', import.meta.url).href,
+  gap_tai: new URL('../../assets/hinh/cau-gap-tai.webp', import.meta.url).href,
+  ong: new URL('../../assets/hinh/cau-ong.webp', import.meta.url).href,
+  hop: new URL('../../assets/hinh/cau-hop.webp', import.meta.url).href,
+  gian: new URL('../../assets/hinh/cau-gian.webp', import.meta.url).href,
+} as const
+const GOC: Record<string, keyof typeof ANH> = { phang_mau: 'phang', gap_mau: 'gap', ong_mau: 'ong', hop_mau: 'hop' }
+
 const TEN: Record<string, string> = {
   phang: 'Mẫu A · giấy phẳng', gap: 'Mẫu B · giấy gấp nếp', phang_tai: 'Mẫu phẳng khi đặt tải', gap_tai: 'Mẫu gấp nếp khi đặt tải',
   phang_mau: 'Phẳng', gap_mau: 'Gấp nếp', ong: 'Cuộn ống', hop: 'Tiết diện hộp', ong_mau: 'Ống', hop_mau: 'Hộp', gian: 'Cầu giàn giấy',
 }
 
-function MatCau({ ten }: { ten: string }) {
-  const giay = { fill: '#fffdf4', stroke: '#9a8f6a', strokeWidth: 1.4, strokeLinejoin: 'round' as const }
-  if (ten.startsWith('phang')) return ten === 'phang_tai'
-    ? <path d="M18 44 Q80 82 142 44 L142 48 Q80 88 18 48 Z" {...giay} />
-    : <path d="M18 42 H142 V47 H18 Z" {...giay} />
-  if (ten.startsWith('gap')) {
-    const vong = ten === 'gap_tai' ? 5 : 0
-    const d = Array.from({ length: 13 }, (_, i) => { const x = 18 + i * (124 / 12); return `${x},${(i % 2 ? 34 : 46) + Math.sin((i / 12) * Math.PI) * vong}` }).join(' ')
-    return <polyline points={d} fill="none" stroke="#8a7f58" strokeWidth="3" strokeLinejoin="round" />
-  }
-  if (ten.startsWith('ong')) return <g {...giay}>{[34, 46].map((y) => <rect key={y} x="18" y={y - 6} width="124" height="11" rx="5.5" />)}</g>
-  if (ten.startsWith('hop')) return <g {...giay}><path d="M18 30 H136 L142 36 H24 Z" /><path d="M24 36 H142 V49 H24 Z" /><path d="M18 30 L24 36 V49 L18 43 Z" /></g>
-  return <g stroke="#8a7f58" strokeWidth="2.5" fill="none" strokeLinejoin="round"><path d="M18 46 H142 M38 22 H122 M18 46 L38 22 L59 46 L80 22 L101 46 L122 22 L142 46" /></g>
-}
-
 export function HinhCau({ ten }: { ten: string }) {
-  const tai = ten.endsWith('_tai')
+  const goc = (GOC[ten] ?? ten) as keyof typeof ANH
+  const ten_hien = TEN[ten] ?? ten
   return (
-    <figure className="m-0 rounded-xl border border-line bg-gradient-to-b from-sky to-white p-2">
-      <svg viewBox="0 0 160 96" width="100%" role="img" aria-label={TEN[ten] ?? ten}>
-        <rect x="8" y="48" width="22" height="34" rx="3" fill="#c9a97a" /><rect x="130" y="48" width="22" height="34" rx="3" fill="#c9a97a" />
-        <rect x="0" y="82" width="160" height="6" fill="#dfe8df" />
-        <MatCau ten={ten} />
-        {tai && <g><rect x="68" y={ten === 'phang_tai' ? 40 : 24} width="24" height="18" rx="3" fill="#475569" /><text x="80" y={ten === 'phang_tai' ? 52 : 36} textAnchor="middle" fontSize="8" fill="#fff">tải</text></g>}
-      </svg>
-      <figcaption className="text-center text-[11px] font-semibold text-ink-soft">{TEN[ten] ?? ten}</figcaption>
+    <figure className="hs-fig">
+      <img src={ANH[goc]} width={1200} height={800} loading="lazy" decoding="async" alt={ten_hien} />
+      <figcaption>{ten_hien}</figcaption>
     </figure>
   )
 }

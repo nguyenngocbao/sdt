@@ -27,6 +27,16 @@ const thieu = (man: Man, dl: DuLieu, anh: Anh) => man.khoi.find((b) => {
 
 const TONE = { xanh: 'border-brand-200 bg-brand-50 text-brand-800', vang: 'border-amber-200 bg-amber-50 text-amber-900', do: 'border-rose-200 bg-rose-50 text-rose-800', tim: 'border-violet-200 bg-violet-50 text-violet-900' }
 
+/** Máy tính (từ 1024px): màn làm bài chia hai cột đọc / làm. Nhỏ hơn: giữ một cột theo thứ tự khối gốc. */
+function useMayTinh() {
+  const q = '(min-width: 1024px)'
+  const [v, setV] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => { const m = window.matchMedia(q); const f = () => setV(m.matches); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  return v
+}
+/** Khối để em làm (nhập, chọn, xin gợi ý) nằm ở cột phải; mọi khối còn lại để đọc / xem nằm ở cột trái. */
+const KHOI_LAM = new Set(['truong', 'goi_mo', 'ai', 'de_xuat'])
+
 /** Khung phát video của nhiệm vụ. Chưa có tệp hoặc tệp không phát được thì hiện khung chờ, em vẫn đi tiếp. Không dùng thẻ figure (CSS chung đã gán nền và padding). */
 function VideoNv({ nguon, moTa }: { nguon: string | null; moTa: string }) {
   const [hong, setHong] = useState(false)
@@ -43,6 +53,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
   const { d: dispatch } = useApp()
   const [hs, setHs] = useState<HoSo | null>(null)
   const [bay, setBay] = useState(() => Date.now())
+  const mayTinh = useMayTinh()
   useEffect(() => { dispatch({ kieu: 'TOAN_MAN', che_do: 'lam_bai' }); return () => dispatch({ kieu: 'TOAN_MAN', che_do: null }) }, [dispatch])
   useEffect(() => { const t = setInterval(() => setBay(Date.now()), 30_000); return () => clearInterval(t) }, [])
   useEffect(() => { layHoSoCuaToi().then(setHs).catch(() => undefined) }, [ma])
@@ -128,15 +139,20 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
 
   const buocN = man ? man.buoc : 0
   const dauTrang = (conBuoc: boolean) => (
-    <div className="sticky top-0 z-30 -mx-4 -mt-4 grid gap-1.5 border-b border-line bg-white px-3 pb-2.5 pt-[calc(8px+env(safe-area-inset-top))] md:mx-0 md:mt-0 md:rounded-2xl md:border">
-      <div className="flex items-center gap-2">
-        <button onClick={dong} aria-label="Về danh sách bài" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-brand-700 hover:bg-brand-50"><ArrowLeft size={22} /></button>
-        <h1 className="min-w-0 flex-1 truncate text-[16px] font-bold">{tenBaiHs(nv.ma)} · {nv.ten}</h1>
+    <div className="hs-wtop">
+      <div className="flex items-center gap-2 lg:gap-3.5">
+        <button onClick={dong} aria-label="Về danh sách bài" className="hs-wback"><ArrowLeft size={22} /></button>
+        <h1 className="hs-wtitle">{tenBaiHs(nv.ma)} · {nv.ten}</h1>
+        {conBuoc && mayTinh && <span className="hs-t3 shrink-0" role="status">Bước {buocN + 1}/{nv.buoc.length}{luuLuc && ` · đã tự lưu ${luuLuc}`}</span>}
       </div>
-      {conBuoc && <>
+      {conBuoc && !mayTinh && <>
         <div className="flex items-baseline px-1 text-[13px] text-ink-soft"><b className="text-ink">Bước {buocN + 1}/{nv.buoc.length} · {nv.buoc[buocN] ?? man.tieu_de}</b><span className="ml-auto" role="status">{luuLuc && `đã tự lưu ${luuLuc}`}</span></div>
         <div className="hs-bar mx-1" role="progressbar" aria-valuenow={buocN + 1} aria-valuemin={1} aria-valuemax={nv.buoc.length}><i style={{ width: `${((buocN + 1) / nv.buoc.length) * 100}%` }} /></div>
       </>}
+      {conBuoc && mayTinh && (
+        <ol className="hs-steps" aria-label="Các bước của bài">
+          {nv.buoc.map((ten, k) => <li key={k} className={k < buocN ? 'is-xong' : k === buocN ? 'is-nay' : ''} aria-current={k === buocN ? 'step' : undefined}>{k + 1} · {ten}</li>)}
+        </ol>)}
     </div>)
 
   if (ct.chua_mo) return (
@@ -177,9 +193,9 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
   const veKhoi = (b: Khoi, j: number) => {
     switch (b.k) {
       case 'truong': return dangCan(b, dl) ? <ONhap key={b.khoa} t={b} dl={dl} anh={anh} khoa={khoaSan.has(b.khoa)} dat={(v) => dat(b.khoa, v)} datAnh={(a) => datAnh(b.khoa, a)} baoLoi={setLoi} /> : null
-      case 'chu': return <p key={j} className="text-[16px]">{thuong(b.nd)}</p>
-      case 'nhac': return <p key={j} className={`rounded-xl border px-3.5 py-2.5 text-[14px] ${TONE[b.tone]}`}>{thuong(b.nd)}</p>
-      case 'hinh': return <div key={j} className={`grid gap-2 ${b.ten.length > 2 ? 'grid-cols-2 sm:grid-cols-4' : b.ten.length === 2 ? 'grid-cols-2' : 'mx-auto max-w-xs'}`}>{b.ten.map((t) => <HinhCau key={t} ten={t} />)}</div>
+      case 'chu': return <p key={j} className="text-[16px] lg:text-[18px]">{thuong(b.nd)}</p>
+      case 'nhac': return <p key={j} className={`rounded-xl border px-3.5 py-2.5 text-[14px] lg:text-[16px] ${TONE[b.tone]}`}>{thuong(b.nd)}</p>
+      case 'hinh': return <div key={j} className={`hs-hinh ${b.ten.length > 2 ? 'is-4' : b.ten.length === 2 ? 'is-2' : 'is-1'}`}>{b.ten.map((t) => <HinhCau key={t} ten={t} />)}</div>
       case 'video': return <VideoNv key={j} nguon={b.nguon} moTa={b.mo_ta} />
       case 'xem': {
         const nguon = b.ma ? ct.lien_quan[b.ma] : { du_lieu: dl, anh: anhRa(anh) }
@@ -242,25 +258,57 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
   }
 
   const coAi = man.ai && !man.khoi.some((b) => b.k === 'ai')
+  const goiYRoi = goiY.length > 0 && !man.ai && !man.khoi.some((b) => b.k === 'ai') && (
+    <div className="grid gap-2.5 rounded-2xl border border-[#ddd0f3] bg-[#f3edfb] p-3.5"><p className="flex items-center gap-2 font-bold text-[#5b3aa6]"><Lightbulb size={18} />Gợi ý cho em</p>
+      {goiY.map((g) => <p key={g} className="rounded-xl bg-white p-3 text-[15px] text-[#3b2470]">{g}</p>)}<p className="text-[13px] text-[#5b3aa6]">Gợi ý là câu hỏi, không phải đáp án. Không bị trừ điểm.</p></div>)
+  const chanTin = man.chan && <p className="hs-t2 flex items-center gap-1.5"><Lock size={13} />{man.chan}</p>
+  const loiTin = loi && <p role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[14px] text-rose-800">{loi}</p>
+  const nutBuoc = (
+    <div className="hs-dock">
+      <div className="grid grid-cols-[1fr_2fr] gap-2">
+        <button type="button" className={`hs-btn is-line is-sm ${i === 0 ? 'is-off' : ''}`} disabled={i === 0 || dang} onClick={() => setI(i - 1)}>Quay lại</button>
+        <button type="button" className="hs-btn is-sm" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nop ? 'Nộp bài' : `Sang bước ${i + 2} →`}</button>
+      </div>
+    </div>)
+
+  // Máy tính: đọc bên trái, làm bên phải. Nhỏ hơn: một cột theo đúng thứ tự khối gốc.
+  const tuyen = man.khoi.map((b, j) => ({ b, node: veKhoi(b, j) })).filter((x) => x.node !== null && x.node !== undefined)
+  const traiNode = tuyen.filter((x) => !KHOI_LAM.has(x.b.k)).map((x) => x.node)
+  const phaiNode = [...tuyen.filter((x) => KHOI_LAM.has(x.b.k)).map((x) => x.node), coAi ? veKhoi({ k: 'ai', nhan: 'Xin một câu gợi ý' }, 999) : null]
+  const coPhai = phaiNode.some(Boolean) || !!goiYRoi
+  const coTrai = traiNode.length > 0
+  const kieu = coPhai && coTrai ? 'is-hai' : coPhai ? 'is-phai' : 'is-trai'
   return (
     <>
       {dauTrang(true)}
-      <div className="grid gap-3.5" key={i}>
-        <h2 className="hs-title">{thuong(man.tieu_de)}</h2>
-        {man.khoi.map(veKhoi)}
-        {coAi && veKhoi({ k: 'ai', nhan: 'Xin một câu gợi ý' }, 999)}
-        {man.chan && <p className="hs-t2 flex items-center gap-1.5"><Lock size={13} />{man.chan}</p>}
-        {goiY.length > 0 && !man.ai && !man.khoi.some((b) => b.k === 'ai') && (
-          <div className="grid gap-2.5 rounded-2xl border border-[#ddd0f3] bg-[#f3edfb] p-3.5"><p className="flex items-center gap-2 font-bold text-[#5b3aa6]"><Lightbulb size={18} />Gợi ý cho em</p>
-            {goiY.map((g) => <p key={g} className="rounded-xl bg-white p-3 text-[15px] text-[#3b2470]">{g}</p>)}<p className="text-[13px] text-[#5b3aa6]">Gợi ý là câu hỏi, không phải đáp án. Không bị trừ điểm.</p></div>)}
-        {loi && <p role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[14px] text-rose-800">{loi}</p>}
-      </div>
-      <div className="hs-dock">
-        <div className="grid grid-cols-[1fr_2fr] gap-2">
-          <button type="button" className={`hs-btn is-line is-sm ${i === 0 ? 'is-off' : ''}`} disabled={i === 0 || dang} onClick={() => setI(i - 1)}>Quay lại</button>
-          <button type="button" className="hs-btn is-sm" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nop ? 'Nộp bài' : `Sang bước ${i + 2} →`}</button>
+      {mayTinh ? (
+        <div className={`hs-work ${kieu}`} key={i}>
+          <div className="hs-doc">
+            <h2 className="hs-q">{thuong(man.tieu_de)}</h2>
+            {traiNode}
+            {!coPhai && chanTin}
+            {!coPhai && loiTin}
+          </div>
+          <aside className="hs-lam" aria-label="Phần em làm">
+            {coPhai && <>
+              <div className="hs-ch hs-lam-ch"><h2 className="hs-h2">Câu trả lời của em</h2></div>
+              <div className="hs-lam-body">{phaiNode}{goiYRoi}{chanTin}{loiTin}</div>
+            </>}
+            {nutBuoc}
+          </aside>
         </div>
-      </div>
+      ) : (
+        <>
+          <div className="grid gap-3.5" key={i}>
+            <h2 className="hs-q">{thuong(man.tieu_de)}</h2>
+            {man.khoi.map(veKhoi)}
+            {coAi && veKhoi({ k: 'ai', nhan: 'Xin một câu gợi ý' }, 999)}
+            {chanTin}
+            {goiYRoi}
+            {loiTin}
+          </div>
+          {nutBuoc}
+        </>)}
       {nhac && (
         <div role="dialog" aria-label="Gợi ý" className="hs-sheet" style={{ bottom: 'var(--chan-duoi)' }}>
           <p className="flex items-center gap-2 text-[16px] font-bold text-[#5b3aa6]"><Lightbulb size={18} />Em cần một gợi ý không?</p>

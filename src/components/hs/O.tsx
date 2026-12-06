@@ -9,19 +9,32 @@ export function ONhap({ t, dl, anh, dat, datAnh, khoa, baoLoi }: { t: TruongNv; 
   const v = dl[t.khoa]
   const [veSoDo, setVeSoDo] = useState(false)
   const id = `o-${t.khoa}`
-  const nhan = <span className="mb-1.5 block text-[16px] font-semibold leading-snug text-ink">{t.nhan}{t.tuy_chon && <span className="ml-1 font-normal text-ink-mute">(không bắt buộc)</span>}</span>
+  const nhan = <span className="mb-1.5 block text-[16px] font-semibold leading-snug text-ink lg:mb-2 lg:text-[18px]">{t.nhan}{t.tuy_chon && <span className="ml-1 font-normal text-ink-mute">(không bắt buộc)</span>}</span>
 
   if (t.loai === 'chon' && t.kieu === 'tich') return (
     <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 text-[16px] text-ink">
       <input type="checkbox" disabled={khoa} checked={v === 'Có'} onChange={(e) => dat(e.target.checked ? 'Có' : undefined)} className="mt-0.5 h-4 w-4 accent-brand-600" />{t.nhan}</label>)
 
-  if (t.loai === 'chon') return (
-    <fieldset disabled={khoa}><legend>{nhan}</legend>
-      <div className={t.kieu === 'muc' ? 'flex flex-wrap gap-1.5' : t.kieu === 'the' ? 'grid gap-2 sm:grid-cols-2' : 'space-y-1.5'}>
-        {t.lua_chon!.map((x) => (
-          <label key={x} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-[16px] transition ${v === x ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800' : 'border-line bg-white text-ink hover:border-brand-400'}`}>
-            <input type="radio" name={id} checked={v === x} onChange={() => dat(x)} className={t.kieu === 'muc' || t.kieu === 'the' ? 'sr-only' : 'accent-brand-600'} />{x}</label>))}
-      </div></fieldset>)
+  if (t.loai === 'chon') {
+    const the = !t.kieu || t.kieu === 'radio'   // đáp án thường: thẻ chọn to, chữ cái A/B nếu đáp án bắt đầu bằng "A – "
+    return (
+      <fieldset disabled={khoa}><legend>{nhan}</legend>
+        <div className={the ? 'hs-opts' : t.kieu === 'muc' ? 'flex flex-wrap gap-1.5' : 'grid gap-2 sm:grid-cols-2'}>
+          {t.lua_chon!.map((x) => {
+            if (the) {
+              const m = /^([A-D])\s*[–-]\s*(.+)$/.exec(x)
+              return (
+                <label key={x} className={`hs-opt ${v === x ? 'is-on' : ''}`}>
+                  <input type="radio" name={id} checked={v === x} onChange={() => dat(x)} className="sr-only" />
+                  {m ? <span className="hs-opt-chip" aria-hidden="true">{m[1]}</span> : <span className="hs-opt-dot" aria-hidden="true" />}
+                  <span className="min-w-0">{m ? m[2] : x}</span></label>)
+            }
+            return (
+              <label key={x} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-[16px] transition ${v === x ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800' : 'border-line bg-white text-ink hover:border-brand-400'}`}>
+                <input type="radio" name={id} checked={v === x} onChange={() => dat(x)} className="sr-only" />{x}</label>)
+          })}
+        </div></fieldset>)
+  }
 
   if (t.loai === 'so' && t.kieu === 'thang') return (
     <fieldset disabled={khoa}><legend>{nhan}</legend>

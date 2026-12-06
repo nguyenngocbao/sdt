@@ -37,7 +37,7 @@ export function ShellHocSinh({ children }: { children: ReactNode }) {
   const laLamBai = s.toan_man === 'lam_bai'
 
   return (
-    <div className={`sdt-app hs-app min-h-full ${s.toan_man ? 'is-toan-man' : ''}`}>
+    <div className={`sdt-app hs-app min-h-full ${s.toan_man ? 'is-toan-man' : ''} ${laLamBai ? 'is-lam-bai' : ''}`}>
       {!laLamBai && (
         <header className="hs-top">
           <div className="hs-top-in">
@@ -45,8 +45,8 @@ export function ShellHocSinh({ children }: { children: ReactNode }) {
             <nav aria-label="Điều hướng chính" className="hs-ttabs">
               {tabs.map(({ man, nhan }) => <button key={man} type="button" aria-current={man === s.man_hinh ? 'page' : undefined} onClick={() => di(man)}>{nhan}</button>)}
             </nav>
-            <button type="button" onClick={() => setMoTaiKhoan(true)} aria-haspopup="dialog" aria-label={`Tài khoản: ${user.ho_ten}`} className="ml-auto flex min-h-11 items-center gap-2 rounded-full px-1 hover:bg-slate-100 md:ml-0">
-              <Avatar ten={user.ho_ten} size={34} /><span className="hidden text-[14px] font-semibold lg:inline">{user.ho_ten}</span>
+            <button type="button" onClick={() => setMoTaiKhoan(true)} aria-haspopup="dialog" aria-label={`Tài khoản: ${user.ho_ten}`} className="hs-acc ml-auto flex min-h-11 items-center gap-2 rounded-full px-1 md:ml-0">
+              <Avatar ten={user.ho_ten} size={40} /><span className="hidden text-[14px] font-semibold lg:inline">{user.ho_ten}</span>
             </button>
           </div>
         </header>)}
