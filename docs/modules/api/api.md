@@ -7,7 +7,7 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 [ks]: ../../features/hoc-sinh/khao-sat/README.md
 [bh]: ../../features/hoc-sinh/bai-hoc/README.md
 [gy]: ../../features/hoc-sinh/bai-hoc/goi-y.md
-[eod]: ../../features/hoc-sinh/em-o-dau/README.md
+[eod]: ../../features/hoc-sinh/ket-qua-cua-em/README.md
 [tdl]: ../../features/giao-vien/hoc-sinh/README.md
 [hn]: ../../features/giao-vien/tong-quan-lop/README.md
 [tc]: ../../features/giao-vien/trang-chu/README.md
@@ -44,10 +44,10 @@ Vai trò: **HS** học sinh, **GV** giáo viên, **QT** quản trị, **—** kh
 | POST | `/api/nv/:ma/goi-y` | HS | Xin gợi ý | [Gợi ý][gy] |
 | GET | `/api/nv/:ma/gop-y` | HS | Sản phẩm ẩn tên của một bạn để góp ý | [Bài học][bh] |
 | POST | `/api/nv/:ma/gop-y` | HS | Gửi góp ý cho bạn | [Bài học][bh] |
-| GET | `/api/tong-quan/cua-toi` | HS | Radar, hỗ trợ, nhắc, điểm chặng đã chốt | [Em ở đâu][eod] |
-| GET | `/api/ho-so/cua-toi` | HS | Trạng thái 12 chỉ báo | [Em ở đâu][eod] |
-| GET | `/api/lo-trinh/cua-toi` | HS | Lộ trình đã xác nhận | [Em ở đâu][eod] |
-| POST | `/api/lo-trinh/bai-lam` | HS | `{ nhiem_vu_id, noi_dung, ma_gui }` | [Em ở đâu][eod] |
+| GET | `/api/tong-quan/cua-toi` | HS | Radar, hỗ trợ, nhắc, điểm chặng đã chốt | [Kết quả của em][eod] |
+| GET | `/api/ho-so/cua-toi` | HS | Trạng thái 12 chỉ báo | [Kết quả của em][eod] |
+| GET | `/api/lo-trinh/cua-toi` | HS | Lộ trình đã xác nhận | [Kết quả của em][eod] |
+| POST | `/api/lo-trinh/bai-lam` | HS | `{ nhiem_vu_id, noi_dung, ma_gui }` | [Kết quả của em][eod] |
 
 `:ma` là `NV01`–`NV12`, `NV11A`, `NV11B`. Nhiệm vụ em chưa thấy được (chưa mở cho lớp, chặng chưa mở, bài trước chưa duyệt) trả `404` ở mọi đường `/api/nv/:ma…`; `danh-muc`, `cua-toi`, `tong-quan` chỉ chứa nhiệm vụ em thấy. Mã lỗi riêng: `412 CAN_KHAO_SAT`, `403 LOP_DOI_CHUNG`, `409 CHUA_THU`, `409 CHUA_DEN_LUC`.
 

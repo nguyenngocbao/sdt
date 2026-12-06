@@ -18,7 +18,7 @@ export function LoTrinhCuaEm() {
   )
 }
 
-function ViecLoTrinh({ m, xong }: { m: NhiemVu; xong: () => void }) {
+export function ViecLoTrinh({ m, xong }: { m: NhiemVu; xong: () => void }) {
   const [chu, setChu] = useState('')
   const [dang, setDang] = useState(false)
   const [loi, setLoi] = useState('')

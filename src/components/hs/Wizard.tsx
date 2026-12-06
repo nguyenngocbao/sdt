@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Lightbulb, CheckCircle2, ChevronRight, Lock } from 'lucide-react'
-import { batDauNv, guiGopY, layChiTietNv, luuMoc, luuNhap, nopNv, xinGoiY, TEN_TRANG_THAI_NV, type Anh, type ChiTietNv, type DuLieu, type GiaTri, type Khoi, type Man, type NvDanhMuc, type TruongNv } from '../../data/nv'
-import { Chip, Nut, Trong } from '../ui/Ui'
+import { ArrowLeft, Lightbulb, Check, Lock } from 'lucide-react'
+import { batDauNv, guiGopY, layChiTietNv, luuMoc, luuNhap, nopNv, xinGoiY, tenBaiHs, type Anh, type ChiTietNv, type DuLieu, type GiaTri, type Khoi, type Man, type NvDanhMuc, type TruongNv } from '../../data/nv'
+import { Trong } from '../ui/Ui'
+import { useApp } from '../../lib/store'
+import { layHoSoCuaToi, tenChiBao, type HoSo } from '../hoso/hoSo'
 import { BaiNopXem } from '../nv/BaiNopXem'
 import { HinhCau } from './HinhCau'
 import { ONhap } from './O'
 
 /* Một nhiệm vụ = chuỗi màn theo nguyên mẫu. Tự lưu nháp; màn "khoá" giữ bản đầu ở máy chủ. */
 const DUNG_LAU_MS = 90_000, HOAN_MS = 5 * 60_000
+
+/** Học sinh thấy "bài 5", không thấy mã NV5 (mã còn nằm trong chữ của bài ở máy chủ). "Bài NV5" → "Bài 5", "NV5" → "bài 5". */
+const thuong = (t: string) => t.replace(/Bài NV0?(\d+[AB]?)/g, 'Bài $1').replace(/NV0?(\d+[AB]?)/g, 'bài $1')
 
 const dangCan = (t: TruongNv, dl: DuLieu) => !t.neu || (t.neu.bang !== undefined ? dl[t.neu.khoa] === t.neu.bang : dl[t.neu.khoa] !== t.neu.khac)
 const anhTu = (ds: { khoa: string; data_url: string }[]) => ds.reduce<Anh>((a, x) => ({ ...a, [x.khoa]: [...(a[x.khoa] ?? []), x.data_url] }), {})
@@ -23,6 +28,12 @@ const thieu = (man: Man, dl: DuLieu, anh: Anh) => man.khoi.find((b) => {
 const TONE = { xanh: 'border-brand-200 bg-brand-50 text-brand-800', vang: 'border-amber-200 bg-amber-50 text-amber-900', do: 'border-rose-200 bg-rose-50 text-rose-800', tim: 'border-violet-200 bg-violet-50 text-violet-900' }
 
 export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; dong: () => void; xong: () => void }) {
+  const { d: dispatch } = useApp()
+  const [hs, setHs] = useState<HoSo | null>(null)
+  const [bay, setBay] = useState(() => Date.now())
+  useEffect(() => { dispatch({ kieu: 'TOAN_MAN', che_do: 'lam_bai' }); return () => dispatch({ kieu: 'TOAN_MAN', che_do: null }) }, [dispatch])
+  useEffect(() => { const t = setInterval(() => setBay(Date.now()), 30_000); return () => clearInterval(t) }, [])
+  useEffect(() => { layHoSoCuaToi().then(setHs).catch(() => undefined) }, [ma])
   const [ct, setCt] = useState<ChiTietNv | null>(null)
   const [i, setI] = useState(0)
   const [dl, setDl] = useState<DuLieu>({}); const [anh, setAnh] = useState<Anh>({})
@@ -103,56 +114,87 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
     } catch (e) { setLoi((e as Error).message) } finally { setDang(false) }
   }
 
-  const dauTrang = (
-    <div className="student-task-heading mb-6 flex items-start gap-2 sm:items-center sm:gap-4">
-      <button onClick={dong} aria-label="Về danh sách nhiệm vụ" className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-brand-700 active:bg-brand-50 sm:ml-0 sm:flex sm:h-auto sm:w-auto sm:gap-1 sm:rounded-lg sm:px-2 sm:py-1.5 sm:text-[13px] sm:font-semibold sm:hover:bg-brand-50"><ArrowLeft size={20} className="sm:h-[15px] sm:w-[15px]" /><span className="hidden sm:inline">Danh sách</span></button>
-      <div className="min-w-0 flex-1 pt-1.5 sm:pt-0"><h1 className="text-[22px] font-extrabold leading-snug text-ink sm:text-[30px]">{nv.ma} · {nv.ten}</h1>
-        <p className="mt-0.5 text-[12px] text-ink-soft sm:text-[11.5px]">{nv.noi_lam} · khoảng {nv.phut} phút · {nv.can_gv_duyet ? 'cô duyệt' : 'tự làm'} · Gợi ý hệ thống: {ct.goi_y.bat ? nv.ai.charAt(0).toLowerCase() + nv.ai.slice(1) : 'không dùng ở lớp này'}</p></div>
+  const buocN = man ? man.buoc : 0
+  const dauTrang = (conBuoc: boolean) => (
+    <div className="sticky top-0 z-30 -mx-4 -mt-4 grid gap-1.5 border-b border-line bg-white px-3 pb-2.5 pt-[calc(8px+env(safe-area-inset-top))] md:mx-0 md:mt-0 md:rounded-2xl md:border">
+      <div className="flex items-center gap-2">
+        <button onClick={dong} aria-label="Về danh sách bài" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-brand-700 hover:bg-brand-50"><ArrowLeft size={22} /></button>
+        <h1 className="min-w-0 flex-1 truncate text-[16px] font-bold">{tenBaiHs(nv.ma)} · {nv.ten}</h1>
+      </div>
+      {conBuoc && <>
+        <div className="flex items-baseline px-1 text-[13px] text-ink-soft"><b className="text-ink">Bước {buocN + 1}/{nv.buoc.length} · {nv.buoc[buocN] ?? man.tieu_de}</b><span className="ml-auto" role="status">{luuLuc && `đã tự lưu ${luuLuc}`}</span></div>
+        <div className="hs-bar mx-1" role="progressbar" aria-valuenow={buocN + 1} aria-valuemin={1} aria-valuemax={nv.buoc.length}><i style={{ width: `${((buocN + 1) / nv.buoc.length) * 100}%` }} /></div>
+      </>}
     </div>)
 
-  if (ct.chua_mo) return <div className="student-wizard mx-auto max-w-4xl">{dauTrang}<div className="card p-6 text-center"><Lock className="mx-auto text-ink-mute" /><p className="mt-2 text-sm text-ink">{ct.chua_mo}</p><Nut className="mt-4" onClick={dong}>Về danh sách</Nut></div></div>
+  if (ct.chua_mo) return (
+    <>{dauTrang(false)}
+      <div className="hs-card grid justify-items-center gap-2 p-6 text-center"><Lock className="text-ink-mute" /><p className="text-[16px]">{ct.chua_mo}</p></div>
+      <div className="hs-dock"><button type="button" className="hs-btn" onClick={dong}>Về danh sách bài</button></div>
+    </>)
 
   if (che !== 'lam') {
-    const b = ct.bai_nop, tt = TEN_TRANG_THAI_NV[ct.trang_thai]
+    const b = ct.bai_nop
     const duocSua = ct.trang_thai === 'CAN_SUA' || (ct.trang_thai === 'DA_NOP' && !nv.can_gv_duyet)
+    const chamBai = (hs?.chi_bao ?? []).filter((o) => o.ma_nv === ma && o.muc !== null && (o.trang_thai === 'DOC_LAP' || o.trang_thai === 'CO_HO_TRO'))
+    const tieuDe = che === 'xong' ? `Em đã nộp ${tenBaiHs(ma).toLowerCase()}` : ct.trang_thai === 'CAN_SUA' ? 'Cô nhắc em sửa bài này' : `${tenBaiHs(ma)} em đã nộp`
+    const mo = ct.trang_thai === 'CHO_DUYET' ? 'Cô sẽ xem bài của em. Cô duyệt xong thì bài tiếp theo mới mở.' : ct.trang_thai === 'CAN_SUA' ? 'Em đọc nhận xét của cô rồi sửa và nộp lại. Bản cũ vẫn được giữ.' : null
     return (
-      <div className="student-wizard mx-auto max-w-4xl">{dauTrang}
-        <div className="card rise p-4 sm:p-5">
-          {che === 'xong' && <div className="mb-4 text-center"><CheckCircle2 size={40} className="mx-auto text-brand-600" /><p className="mt-2 text-[17px] font-extrabold text-ink">Đã nộp bài!</p></div>}
-          <div className="mb-3 flex flex-wrap items-center gap-2"><Chip tone={tt.tone} dot>{tt.nhan}</Chip>{b && <Chip tone={b.so_goi_y > 0 ? 'violet' : 'green'}>{b.so_goi_y > 0 ? `${b.so_goi_y} lần xem gợi ý` : 'Tự làm'}</Chip>}</div>
-          {ct.trang_thai === 'CHO_DUYET' && <p className="mb-3 text-[13px] text-ink-soft">Bài đang chờ cô xem. Cô duyệt xong thì bước tiếp theo mới mở.</p>}
-          {b?.nhan_xet && <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><b>Cô nhận xét:</b> {b.nhan_xet}</p>}
-          {ct.gop_y.length > 0 && <div className="mb-3 rounded-xl bg-violet-50 px-3 py-2 text-[13px] text-violet-900"><b>Bạn góp ý:</b> {ct.gop_y.flatMap((g) => Object.values(g)).join(' · ')}</div>}
-          {b && <BaiNopXem nv={nv} du_lieu={b.du_lieu} anh={b.anh} />}
-          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-            {duocSua && <Nut onClick={() => { maGui.current = `${ma}-${Date.now()}`; setI(0); setChe('lam'); void batDauNv(ma).then(lamMoi) }}>Sửa và nộp bản mới</Nut>}
-            <Nut bien="chinh" onClick={xong}>Về danh sách</Nut>
-          </div>
+      <>{dauTrang(false)}
+        <div className="hs-card grid justify-items-center gap-2.5 p-5 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-[#edf6e7] text-[#176c3e]"><Check size={30} /></span>
+          <b className="text-[20px]">{tieuDe}</b>
+          {mo && <p className="hs-t2">{mo}</p>}
+          {ct.trang_thai === 'CHO_DUYET' && <span className="hs-pill duong">Chờ cô duyệt</span>}
+          {b && b.so_goi_y > 0 && <span className="hs-pill tim">Có xin {b.so_goi_y} gợi ý</span>}
         </div>
-      </div>)
+        {b?.nhan_xet && <p className="hs-note-vang"><b>Cô nhận xét:</b> {b.nhan_xet}</p>}
+        {chamBai.length > 0 && (
+          <div className="hs-card grid gap-2 p-3.5"><b className="text-[15px]">Cô chấm bài này</b>
+            {chamBai.map((o) => <div key={o.chi_bao} className="flex items-start gap-2"><span className={`hs-pill flex-none ${o.muc! >= 3 ? 'xanh' : 'vang'}`}>Mức {o.muc}/4</span><span className="hs-t2">{tenChiBao(o.chi_bao)}{o.li_do ? ` · “${o.li_do}”` : ''}</span></div>)}
+          </div>)}
+        {ct.gop_y.length > 0 && <div className="hs-note-tim"><span><b>Bạn góp ý:</b> {ct.gop_y.flatMap((g) => Object.values(g)).join(' · ')}</span></div>}
+        {b && <details className="hs-card group overflow-hidden"><summary className="flex h-14 cursor-pointer list-none items-center px-4 text-[15px] font-semibold">Bài em đã nộp<span className="hs-t3 ml-auto group-open:hidden">xem ▾</span></summary><div className="border-t border-line p-4"><BaiNopXem nv={nv} du_lieu={b.du_lieu} anh={b.anh} /></div></details>}
+        <div className="hs-dock">
+          {duocSua && <button type="button" className="hs-btn is-line is-sm" onClick={() => { maGui.current = `${ma}-${Date.now()}`; setI(0); setChe('lam'); void batDauNv(ma).then(lamMoi) }}>Sửa và nộp bản mới</button>}
+          <button type="button" className="hs-btn" onClick={xong}>Về danh sách bài</button>
+        </div>
+      </>)
   }
 
   const veKhoi = (b: Khoi, j: number) => {
     switch (b.k) {
       case 'truong': return dangCan(b, dl) ? <ONhap key={b.khoa} t={b} dl={dl} anh={anh} khoa={khoaSan.has(b.khoa)} dat={(v) => dat(b.khoa, v)} datAnh={(a) => datAnh(b.khoa, a)} baoLoi={setLoi} /> : null
-      case 'chu': return <p key={j} className="text-[14px] text-ink">{b.nd}</p>
-      case 'nhac': return <p key={j} className={`rounded-xl border px-3 py-2 text-[12.5px] ${TONE[b.tone]}`}>{b.nd}</p>
+      case 'chu': return <p key={j} className="text-[16px]">{thuong(b.nd)}</p>
+      case 'nhac': return <p key={j} className={`rounded-xl border px-3.5 py-2.5 text-[14px] ${TONE[b.tone]}`}>{thuong(b.nd)}</p>
       case 'hinh': return <div key={j} className={`grid gap-2 ${b.ten.length > 2 ? 'grid-cols-2 sm:grid-cols-4' : b.ten.length === 2 ? 'grid-cols-2' : 'mx-auto max-w-xs'}`}>{b.ten.map((t) => <HinhCau key={t} ten={t} />)}</div>
       case 'xem': {
         const nguon = b.ma ? ct.lien_quan[b.ma] : { du_lieu: dl, anh: anhRa(anh) }
         const dmNguon = b.ma ? dm.find((x) => x.ma === b.ma) : nv
-        return <div key={j} className="student-evidence rounded-xl border border-line bg-slate-50 p-4"><p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-brand-700">{b.nhan}</p>
-          {nguon && dmNguon ? <BaiNopXem nv={dmNguon} du_lieu={nguon.du_lieu} anh={nguon.anh} chi={b.khoa} /> : <p className="text-[12.5px] text-ink-mute">Em chưa nộp {b.ma}.</p>}</div>
+        return <div key={j} className="hs-ev"><p className="hs-lab mb-1.5">{thuong(b.nhan)}</p>
+          {nguon && dmNguon ? <BaiNopXem nv={dmNguon} du_lieu={nguon.du_lieu} anh={nguon.anh} chi={b.khoa} /> : <p className="hs-t3">Em chưa nộp {b.ma ? tenBaiHs(b.ma).toLowerCase() : 'bài này'}.</p>}</div>
       }
       case 'goi_mo': return ct.goi_y.bat && ct.goi_mo ? <div key={j} className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-violet-900"><p className="flex items-center gap-1.5 text-[12px] font-bold"><Lightbulb size={15} />Gợi mở theo bài của em</p><p className="mt-1 text-[14px]">{ct.goi_mo.cau}</p></div> : null
-      case 'ai': return ct.goi_y.bat ? (
-        <div key={j} className="student-hint rounded-xl border border-violet-200 bg-violet-50 p-4 sm:p-5">
-          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-violet-700">Gợi ý hệ thống</p>
-          <button type="button" onClick={xin} className="flex items-center gap-1.5 text-[13px] font-bold text-violet-800"><Lightbulb size={16} />{b.nhan}</button>
-          {goiY.map((g) => <p key={g} className="mt-2 rounded-lg bg-white px-3 py-2 text-[13.5px] text-violet-900">{g}</p>)}
-          {goiYBao && <p role="status" className="mt-1.5 text-[12.5px] text-violet-800">{goiYBao}</p>}
-          <p className="mt-1.5 text-[11px] text-violet-700/80">Gợi ý được soạn sẵn, chỉ hỏi gợi mở, không viết đáp án thay em.</p>
-        </div>) : null
+      case 'ai': {
+        if (!ct.goi_y.bat) return null
+        const denLuc = ct.goi_y.bat_dau ? Date.parse(ct.goi_y.bat_dau) + ct.goi_y.sau_phut * 60_000 : null
+        const phutCon = denLuc ? Math.max(0, Math.ceil((denLuc - bay) / 60_000)) : ct.goi_y.sau_phut
+        if (!goiY.length) return (
+          <div key={j} className="grid gap-1.5">
+            {phutCon > 0
+              ? <p className="text-[13.5px] text-[#5b3aa6]">💡 Bí ý? Khoảng {phutCon} phút nữa em có thể xin một câu gợi ý.</p>
+              : <button type="button" onClick={xin} className="hs-btn is-line is-sm" style={{ color: '#5b3aa6', boxShadow: 'inset 0 0 0 1px #ddd0f3' }}><Lightbulb size={18} />Xin một câu gợi ý</button>}
+            {goiYBao && <p role="status" className="text-[13.5px] text-[#5b3aa6]">{goiYBao}</p>}
+          </div>)
+        return (
+          <div key={j} className="grid gap-2.5 rounded-2xl border border-[#ddd0f3] bg-[#f3edfb] p-3.5">
+            <p className="flex items-center gap-2 font-bold text-[#5b3aa6]"><Lightbulb size={18} />Gợi ý cho em</p>
+            {goiY.map((g) => <p key={g} className="rounded-xl bg-white p-3 text-[15px] text-[#3b2470]">{g}</p>)}
+            <p className="text-[13px] text-[#5b3aa6]">Gợi ý là câu hỏi, không phải đáp án. Không bị trừ điểm.</p>
+            {goiYBao && <p role="status" className="text-[13.5px] text-[#5b3aa6]">{goiYBao}</p>}
+            <button type="button" onClick={xin} className="hs-btn is-line is-sm" style={{ color: '#5b3aa6', boxShadow: 'inset 0 0 0 1px #ddd0f3' }}>Xin thêm một gợi ý</button>
+          </div>)
+      }
       case 'ket_qua_tu_kiem': return ct.tu_kiem ? (
         <div key={j} className="space-y-2"><p className="text-[14px] font-bold text-ink">Em đúng {ct.tu_kiem.so_dung}/{ct.tu_kiem.tong} câu</p>
           {ct.tu_kiem.cau.map((c) => <div key={c.khoa} className={`rounded-xl border px-3 py-2 text-[13px] ${c.dung ? TONE.xanh : TONE.vang}`}><b>{c.dung ? '✓' : '↻ Xem lại:'}</b> {c.cau}{!c.dung && ct.goi_y.bat && <span className="mt-0.5 block">{c.goi_y}</span>}</div>)}</div>) : <p key={j} className="text-[13px] text-ink-mute">Chưa có kết quả tự kiểm.</p>
@@ -186,42 +228,32 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
     }
   }
 
+  const coAi = man.ai && !man.khoi.some((b) => b.k === 'ai')
   return (
-    <div className="student-wizard mx-auto max-w-4xl">
-      {dauTrang}
-      <ol className="student-steps -mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0" aria-label="Các bước">
-        {nv.buoc.map((b, n) => (
-          <li key={b} className="flex items-center gap-1 whitespace-nowrap">
-            <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${n === man.buoc ? 'bg-brand-600 text-white' : n < man.buoc ? 'bg-brand-100 text-brand-800' : 'bg-white text-ink-mute ring-1 ring-line'}`}><b>{n + 1}</b>{b}</span>
-            {n < nv.buoc.length - 1 && <ChevronRight size={13} className="text-ink-mute" />}
-          </li>))}
-      </ol>
-      <section className="card student-task-sheet rise p-5 sm:p-8" key={i}>
-        <header className="mb-4 flex items-start gap-3">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-600 text-[13px] font-extrabold text-white">{String(i + 1).padStart(2, '0')}</span>
-          <div className="flex-1"><h2 className="text-[22px] font-extrabold leading-snug text-ink sm:text-[26px]">{man.tieu_de}</h2><p className="text-[11.5px] text-ink-mute">Màn {i + 1}/{nv.man.length}{man.phut ? ` · ${man.phut.startsWith('phút') ? '' : 'phút '}${man.phut.replace(/ phút$/, '')}` : ''}</p></div>
-        </header>
-        <div className="space-y-4">
-          {man.khoi.map(veKhoi)}
-          {man.ai && !man.khoi.some((b) => b.k === 'ai') && veKhoi({ k: 'ai', nhan: 'Xin một câu gợi mở' }, 999)}
+    <>
+      {dauTrang(true)}
+      <div className="grid gap-3.5" key={i}>
+        <h2 className="hs-title">{thuong(man.tieu_de)}</h2>
+        {man.khoi.map(veKhoi)}
+        {coAi && veKhoi({ k: 'ai', nhan: 'Xin một câu gợi ý' }, 999)}
+        {man.chan && <p className="hs-t2 flex items-center gap-1.5"><Lock size={13} />{man.chan}</p>}
+        {goiY.length > 0 && !man.ai && !man.khoi.some((b) => b.k === 'ai') && (
+          <div className="grid gap-2.5 rounded-2xl border border-[#ddd0f3] bg-[#f3edfb] p-3.5"><p className="flex items-center gap-2 font-bold text-[#5b3aa6]"><Lightbulb size={18} />Gợi ý cho em</p>
+            {goiY.map((g) => <p key={g} className="rounded-xl bg-white p-3 text-[15px] text-[#3b2470]">{g}</p>)}<p className="text-[13px] text-[#5b3aa6]">Gợi ý là câu hỏi, không phải đáp án. Không bị trừ điểm.</p></div>)}
+        {loi && <p role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[14px] text-rose-800">{loi}</p>}
+      </div>
+      <div className="hs-dock">
+        <div className="grid grid-cols-[1fr_2fr] gap-2">
+          <button type="button" className={`hs-btn is-line is-sm ${i === 0 ? 'is-off' : ''}`} disabled={i === 0 || dang} onClick={() => setI(i - 1)}>Quay lại</button>
+          <button type="button" className="hs-btn is-sm" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nop ? 'Nộp bài' : `Sang bước ${i + 2} →`}</button>
         </div>
-        {man.chan && <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-soft"><Lock size={12} />{man.chan}</p>}
-        {loi && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{loi}</p>}
-        {/* Điện thoại: thanh nút dính đáy, ngay trên thanh tab, để em không phải cuộn tìm nút đi tiếp. */}
-        <p className="mt-4 text-center text-[11.5px] text-ink-mute sm:hidden" role="status">{luuLuc && `Đã tự lưu ${luuLuc}`}</p>
-        <div className="sticky z-20 -mx-2 mt-2 flex items-center gap-2 rounded-2xl bg-white/95 p-2 shadow-lg ring-1 ring-line backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:justify-between sm:bg-transparent sm:p-0 sm:shadow-none sm:ring-0" style={{ bottom: 'calc(var(--chan-duoi, 0px) + 0.5rem)' }}>
-          <Nut bien="nhat" disabled={i === 0 || dang} onClick={() => setI(i - 1)}>Quay lại</Nut>
-          <span className="hidden text-[11px] text-ink-mute sm:inline" role="status">{luuLuc && `Đã tự lưu ${luuLuc}`}</span>
-          <Nut bien="chinh" className="flex-1 sm:flex-none" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nut}</Nut>
-        </div>
-      </section>
+      </div>
       {nhac && (
-        <div role="dialog" aria-label="Gợi ý" className="rise fixed inset-x-3 z-40 rounded-2xl border border-violet-200 bg-white p-4 shadow-2xl sm:left-auto sm:right-4 sm:w-72" style={{ bottom: 'calc(var(--chan-duoi, 0px) + 0.75rem)' }}>
-          <p className="flex items-center gap-1.5 text-[13.5px] font-bold text-violet-800"><Lightbulb size={16} />Em cần một gợi ý không?</p>
-          <div className="mt-3 flex gap-2"><Nut bien="chinh" className="flex-1 sm:flex-none" onClick={xin}>Cho em gợi ý</Nut><Nut className="flex-1 sm:flex-none" onClick={() => { hoanDen.current = Date.now() + HOAN_MS; setNhac(false) }}>Em đang suy nghĩ</Nut></div>
-          {!man.khoi.some((b) => b.k === 'ai') && !man.ai && <p className="mt-2 text-[11.5px] text-ink-soft">Gợi ý sẽ hiện ngay dưới đây.</p>}
+        <div role="dialog" aria-label="Gợi ý" className="hs-sheet" style={{ bottom: 'var(--chan-duoi)' }}>
+          <p className="flex items-center gap-2 text-[16px] font-bold text-[#5b3aa6]"><Lightbulb size={18} />Em cần một gợi ý không?</p>
+          <div className="grid grid-cols-2 gap-2"><button type="button" className="hs-btn is-sm" onClick={xin}>Cho em gợi ý</button><button type="button" className="hs-btn is-line is-sm" onClick={() => { hoanDen.current = Date.now() + HOAN_MS; setNhac(false) }}>Em đang suy nghĩ</button></div>
+          {!coAi && !man.khoi.some((b) => b.k === 'ai') && !man.ai && <p className="hs-t3">Gợi ý sẽ hiện ngay phía dưới.</p>}
         </div>)}
-      {goiY.length > 0 && !man.ai && !man.khoi.some((b) => b.k === 'ai') && <div className="mt-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-[13.5px] text-violet-900"><p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-violet-700">Gợi ý hệ thống</p>{goiY.map((g) => <p key={g}>{g}</p>)}</div>}
-    </div>
+    </>
   )
 }

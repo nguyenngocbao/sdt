@@ -34,7 +34,7 @@ Một cookie phiên `sdt_session` ký bằng `SESSION_SECRET`, dùng chung cả 
 2. Học sinh làm [nhiệm vụ](features/hoc-sinh/bai-hoc/README.md) theo từng màn: nháp → mốc → bài nộp; xin [gợi ý](features/hoc-sinh/bai-hoc/goi-y.md) khi đủ điều kiện. Mỗi lần xin gợi ý là một sự kiện, quyết định bối cảnh tự làm hay có hỗ trợ.
 3. Giáo viên [duyệt](features/giao-vien/duyet-bai/README.md) bài cần duyệt (mở nhiệm vụ sau) và [chấm chỉ báo](features/giao-vien/cham/README.md) M1–M4 trên bài nộp.
 4. Từ mức đã chấm: hệ thống đề xuất [lộ trình cá nhân](features/giao-vien/cham/README.md#lộ-trình-cá-nhân) và gợi ý nhánh ở mỗi [chốt chặng](features/giao-vien/chot-chang/README.md); giáo viên xác nhận. Chốt một chặng mở chặng sau cho em đó.
-5. Học sinh xem ["Em ở đâu"](features/hoc-sinh/em-o-dau/README.md): radar 4 hợp phần, điểm các chặng đã chốt, lộ trình được giao.
+5. Học sinh xem ["Kết quả của em"](features/hoc-sinh/ket-qua-cua-em/README.md): radar 4 hợp phần, điểm các chặng đã chốt, lộ trình được giao.
 6. Giáo viên [xuất CSV ẩn danh](features/giao-vien/lop-hoc/README.md#xuất-dữ-liệu-nghiên-cứu) cho nghiên cứu.
 
 [Chế độ lớp](features/giao-vien/lop-hoc/README.md) đối chứng tắt bước gợi ý (2) và chốt nhánh (4) để so sánh với lớp thực nghiệm.

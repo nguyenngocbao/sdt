@@ -143,6 +143,8 @@ export const layBangHocSinh = (): Promise<{ tong_bai: number; hoc_sinh: HsTrongB
 
 /** Tên hiển thị cho giáo viên: "Bài 05" thay cho NV05 (mã NV chỉ hiện ở chế độ nghiên cứu). */
 export const tenBai = (ma: string) => `Bài ${ma.replace(/^NV/, '')}`
+/** Học sinh gọi "Bài 3", không có số 0 đứng đầu và không có mã NV. */
+export const tenBaiHs = (ma: string) => `Bài ${ma.replace(/^NV0?/, '')}`
 /** Tên phần (chặng) theo lời thường. Nguồn là CHANG ở server/src/luat-chot.mjs; giữ khớp khi đổi. */
 export const TEN_PHAN: Record<number, string> = { 1: 'Hiểu vấn đề và kiến thức nền', 2: 'Đề xuất và chọn phương án', 3: 'Chế tạo và thử tải lần 1', 4: 'Cải tiến và báo cáo' }
 /** Mốc chốt theo lời thường: chốt nhanh là "Kiểm tra nhanh" trước bài 03, C1–CUOI là "Kết quả Phần k". */

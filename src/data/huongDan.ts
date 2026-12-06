@@ -10,11 +10,9 @@ export const GIOI_THIEU_Y_COT = {
 
 export const HUONG_DAN: Record<'HOC_SINH' | 'GIAO_VIEN', BuocHuongDan[]> = {
   HOC_SINH: [
-    { so: 1, tieu_de: 'Làm khảo sát 18 câu', noi_dung: 'Trước nhiệm vụ đầu tiên, em trả lời 18 câu ngắn (khoảng 5 phút) về cảm nhận của em với chủ đề này. Không có đúng sai và không tính điểm. Hệ thống dùng nó để chọn lúc mở gợi ý cho em.' },
-    { so: 2, tieu_de: 'Làm bài cô đã mở', noi_dung: 'Ở "Bài học", em thấy các bài cô đã mở cho lớp; bài mới sẽ hiện khi cô mở ở tiết học. Mỗi dòng cho biết làm ở nhà hay trên lớp, mất bao lâu. Mỗi bài đi từng màn, hệ thống tự lưu nháp; câu trả lời đầu ở vài màn được giữ lại để em so sánh. Bài đã nộp nằm ở mục "Đã làm".' },
-    { so: 3, tieu_de: 'Tự thử trước, rồi mới nhận gợi ý', noi_dung: 'Em điền một phần, sau một lúc nút gợi ý sẽ mở. Gợi ý được soạn sẵn và có nhãn "Gợi ý hệ thống". Nhiệm vụ có gợi ý được ghi là "có gợi ý", nhiệm vụ không dùng là "tự làm". Hai cách đều đáng giá.' },
-    { so: 4, tieu_de: 'Nộp bài, cô duyệt ở bốn nhiệm vụ', noi_dung: 'NV06, NV07, NV10 và NV11A cần cô duyệt; bài sau chỉ hiện khi cô đã duyệt. Nếu cô ghi "cần sửa", em đọc nhận xét, sửa rồi nộp lại; bản cũ vẫn được giữ.' },
-    { so: 5, tieu_de: 'Xem "Em đang ở đâu"', noi_dung: 'Ở "Em đang ở đâu", hình mạng nhện cho em thấy mình đã đi tới đâu ở 4 hợp phần, em tự làm bao nhiêu nhiệm vụ, bao nhiêu phần trăm có gợi ý hệ thống, mức thầy cô đã chấm, chỗ nào cần để ý và việc tiếp theo thầy cô giao.' },
+    { so: 1, tieu_de: 'Thử thách: cầu giấy chịu lực', noi_dung: 'Em sẽ thiết kế và làm một cây cầu bằng giấy qua nhiều bài nhỏ. Cô mở từng bài ở mỗi tiết học, em làm bài nào cô đã mở.' },
+    { so: 2, tieu_de: 'Tự làm trước, bí thì xin gợi ý', noi_dung: 'Em cứ thử bằng suy nghĩ của mình. Khi bí, em có thể xin một câu gợi ý: đó là câu hỏi giúp em nghĩ tiếp, không phải đáp án. Xin gợi ý không bị trừ điểm.' },
+    { so: 3, tieu_de: 'Trước bài đầu: 18 câu ngắn', noi_dung: 'Em cho biết cảm nhận của mình về chủ đề, khoảng 5 phút. Không có đúng sai và không tính điểm.' },
   ],
   GIAO_VIEN: [
     { so: 1, tieu_de: 'Trang chủ: các lớp và việc cần làm', noi_dung: 'Vào hệ thống, cô thấy các lớp mình quản lý (đang học tới bài nào, còn mấy việc) và danh sách việc cần làm của mọi lớp, việc gấp nhất lên trước. Bấm vào một việc là tới đúng lớp, đúng bài. Bấm "Vào lớp" để làm việc với một lớp.' },

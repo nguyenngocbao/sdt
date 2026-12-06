@@ -8,7 +8,7 @@ export const MAN_TRONG_LOP: readonly ManHinh[] = ['O', 'P', 'L', 'F']
 /** Đoạn URL của từng màn, nối sau gốc của cổng: /bai-hoc, /giaovien/lop/bai-hoc… */
 export const DUONG_DAN_MAN: Record<ManHinh, string> = {
   I: 'bai-hoc',
-  J: 'tong-quan',
+  J: 'ket-qua',
   T: 'trang-chu',
   O: 'lop',
   P: 'lop/bai-hoc',
@@ -30,6 +30,7 @@ const BI_DANH: Record<string, { man: ManHinh; tham_so?: Record<string, string> }
   'lop-hoc': { man: 'F' },
   'cai-dat-lop': { man: 'F' },
   'lop-cua-toi': { man: 'T' },
+  'tong-quan': { man: 'J' },
 }
 
 /** Tham số trên URL của màn đang mở (?em=…&tab=…). Màn đọc khi dựng; đổi tham số bằng ganThamSo. */
@@ -50,12 +51,15 @@ export interface TrangThaiUng {
   lan: number
   che_do_nghien_cuu: boolean
   toast: { id: number; noi_dung: string } | null
+  /** Cổng học sinh: màn đang chiếm cả khung. 'khao_sat' ẩn thanh tab đáy; 'lam_bai' ẩn cả thanh logo và thanh tab. */
+  toan_man: 'khao_sat' | 'lam_bai' | null
 }
 
 export type HanhDong =
   | { kieu: 'DOI_MAN_HINH'; man_hinh: ManHinh; tham_so?: Record<string, string> }
   | { kieu: 'BAT_CHE_DO_NGHIEN_CUU'; bat: boolean }
   | { kieu: 'TOAST'; noi_dung: string }
+  | { kieu: 'TOAN_MAN'; che_do: 'khao_sat' | 'lam_bai' | null }
 
 interface GiaTri {
   s: TrangThaiUng
@@ -77,7 +81,7 @@ function manTuUrl(goc: string, dsMan: readonly ManHinh[]): ManHinh {
 const urlCuaMan = (goc: string, man: ManHinh) => `${goc}/${DUONG_DAN_MAN[man]}`
 
 export function AppProvider({ goc, dsMan, children }: { goc: string; dsMan: readonly ManHinh[]; children: ReactNode }) {
-  const [s, setS] = useState<TrangThaiUng>(() => ({ man_hinh: manTuUrl(goc, dsMan), lan: 0, che_do_nghien_cuu: false, toast: null }))
+  const [s, setS] = useState<TrangThaiUng>(() => ({ man_hinh: manTuUrl(goc, dsMan), lan: 0, che_do_nghien_cuu: false, toast: null, toan_man: null }))
 
   // URL là nguồn của màn đang mở: chuẩn hoá khi vào, đi theo nút Back/Forward của trình duyệt.
   useEffect(() => {
@@ -103,9 +107,11 @@ export function AppProvider({ goc, dsMan, children }: { goc: string; dsMan: read
     setS((s) => {
       switch (a.kieu) {
         case 'DOI_MAN_HINH':
-          return { ...s, man_hinh: a.man_hinh, lan: s.lan + 1 }
+          return { ...s, man_hinh: a.man_hinh, lan: s.lan + 1, toan_man: null }
         case 'BAT_CHE_DO_NGHIEN_CUU':
           return { ...s, che_do_nghien_cuu: a.bat }
+        case 'TOAN_MAN':
+          return s.toan_man === a.che_do ? s : { ...s, toan_man: a.che_do }
         case 'TOAST':
           return { ...s, toast: { id: (s.toast?.id ?? 0) + 1, noi_dung: a.noi_dung } }
       }

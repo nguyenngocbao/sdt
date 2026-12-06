@@ -25,7 +25,7 @@ Em tự tin thấp cần gợi ý sớm hơn; em tự tin và thấy chủ đề
 
 ## Giao diện
 
-Khối giới thiệu nền xanh nhạt giải thích mục đích; thanh tiến độ cập nhật theo số câu đã chọn. Các câu cách nhau bằng đường phân cách, nút gửi dính phía trên tab đáy trên điện thoại. Giữ đủ 7 mức, nhãn hai đầu, thứ tự câu và điều kiện trả lời đủ.
+Theo bản thiết kế (G21): thanh tiến độ "n/18 câu" dính trên cùng, một dòng nói không có đúng sai và ý nghĩa thang 1–7; mỗi câu một thẻ, chữ 16px, 7 ô mức cao 44px chia đều một hàng; thanh đáy một nút ("Còn n câu" xám khi chưa đủ, "Xong, vào bài học" khi đủ). Ẩn thanh tab đáy trong lúc làm. Giữ đủ 7 mức, nhãn hai đầu, thứ tự câu và điều kiện trả lời đủ.
 
 ## Vị trí
 

@@ -38,7 +38,7 @@ Giáo viên chấm 12 chỉ báo lõi theo mức M1–M4 trên bài nộp nhiệ
 
 - **Danh mục**: 18 bài luyện, mỗi bài gắn một chỉ báo và mức phù hợp (1 hoặc 2), nơi làm, thời lượng. Phiên bản `luat-lo-trinh-v0.1`.
 - **Sinh đề xuất** (nút "Đề xuất lộ trình"): xét chỉ báo đã chấm ở mức 1–2; mỗi chỉ báo lấy bài luyện đúng chỉ báo và đúng mức, không có thì lấy bài đầu của chỉ báo; xếp mức thấp trước, cùng mức thì chỉ báo có hỗ trợ trước; tối đa 5 bài. Chưa có chỉ báo nào ở mức 1–2 thì không sinh được.
-- **Xác nhận**: giáo viên bỏ bớt bài (giữ ít nhất một) rồi xác nhận; mỗi bản đề xuất chỉ xác nhận một lần. Học sinh chỉ thấy bản xác nhận mới nhất, làm ở màn [Em ở đâu](../../hoc-sinh/em-o-dau/README.md).
+- **Xác nhận**: giáo viên bỏ bớt bài (giữ ít nhất một) rồi xác nhận; mỗi bản đề xuất chỉ xác nhận một lần. Học sinh chỉ thấy bản xác nhận mới nhất, làm ở màn [Kết quả của em](../../hoc-sinh/ket-qua-cua-em/README.md).
 
 ## Giao diện
 

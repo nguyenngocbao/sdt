@@ -13,7 +13,7 @@ Bảng cả lớp và hồ sơ từng em: em học thế nào, cô cần làm g�
 
 | Tab | Nội dung |
 |---|---|
-| Tổng quan | Điểm 4 phần, điểm cả bài (hoặc tạm tính), **Cô cần làm với em** (mỗi bài chờ duyệt / chờ chấm là một liên kết sang đúng bài ở [Bài học](../bai-hoc/README.md)), lời nhắc giống [Em ở đâu](../../hoc-sinh/em-o-dau/README.md), radar 4 hợp phần, điểm khảo sát đầu bài |
+| Tổng quan | Điểm 4 phần, điểm cả bài (hoặc tạm tính), **Cô cần làm với em** (mỗi bài chờ duyệt / chờ chấm là một liên kết sang đúng bài ở [Bài học](../bai-hoc/README.md)), lời nhắc giống [Kết quả của em](../../hoc-sinh/ket-qua-cua-em/README.md), radar 4 hợp phần, điểm khảo sát đầu bài |
 | Bài đã làm | Bài nộp mới nhất theo bài, có gợi ý hay tự làm, nhận xét duyệt, bản đầu em đã khoá, góp ý giữa các em |
 | Bài luyện thêm | Đề xuất, bỏ bớt, xác nhận [lộ trình cá nhân](../cham/README.md#lộ-trình-cá-nhân) |
 

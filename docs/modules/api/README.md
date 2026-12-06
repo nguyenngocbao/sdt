@@ -15,7 +15,7 @@ Máy chủ Node thuần (`node:http`, không framework) trong `server/src/`, m�
 | `viec-can-lam.mjs`, `lop-gv.mjs` | Chỉ đọc cho cổng giáo viên: việc cần làm của một lớp; trang chủ mọi lớp, danh sách em theo bài, bảng học sinh |
 | `khao-sat.mjs` | Câu hỏi và chấm khảo sát |
 | `chi-bao.mjs`, `danh-gia.mjs` | 12 chỉ báo ↔ nhiệm vụ; chấm và trạng thái chỉ báo |
-| `tong-quan.mjs` | Dữ liệu "Em ở đâu" |
+| `tong-quan.mjs` | Dữ liệu "Kết quả của em" |
 | `nhiem-vu.mjs`, `lo-trinh.mjs` | Danh mục bài luyện; sinh, xác nhận, nộp lộ trình |
 | `luat-chot.mjs`, `chot.mjs`, `chang.mjs` | Luật chốt và điểm; màn chốt; chặng và bài nào mở cho ai |
 | `xuat.mjs` | Xuất CSV |
