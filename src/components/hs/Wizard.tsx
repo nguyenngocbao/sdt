@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Lightbulb, Check, Lock } from 'lucide-react'
+import { ArrowLeft, Lightbulb, Check, Lock, Film } from 'lucide-react'
 import { batDauNv, guiGopY, layChiTietNv, luuMoc, luuNhap, nopNv, xinGoiY, tenBaiHs, type Anh, type ChiTietNv, type DuLieu, type GiaTri, type Khoi, type Man, type NvDanhMuc, type TruongNv } from '../../data/nv'
 import { Trong } from '../ui/Ui'
 import { useApp } from '../../lib/store'
@@ -26,6 +26,18 @@ const thieu = (man: Man, dl: DuLieu, anh: Anh) => man.khoi.find((b) => {
 }) as TruongNv | undefined
 
 const TONE = { xanh: 'border-brand-200 bg-brand-50 text-brand-800', vang: 'border-amber-200 bg-amber-50 text-amber-900', do: 'border-rose-200 bg-rose-50 text-rose-800', tim: 'border-violet-200 bg-violet-50 text-violet-900' }
+
+/** Khung phát video của nhiệm vụ. Chưa có tệp hoặc tệp không phát được thì hiện khung chờ, em vẫn đi tiếp. Không dùng thẻ figure (CSS chung đã gán nền và padding). */
+function VideoNv({ nguon, moTa }: { nguon: string | null; moTa: string }) {
+  const [hong, setHong] = useState(false)
+  return (
+    <div>
+      {nguon && !hong
+        ? <video controls playsInline preload="metadata" aria-label={moTa} src={nguon} onError={() => setHong(true)} className="hs-video" />
+        : <div className="hs-video is-trong"><div><Film size={36} className="mx-auto" aria-hidden="true" /><p className="mt-1.5 text-[16px] font-bold">Video đang được chuẩn bị</p><p className="hs-t2">Em có thể sang bước tiếp theo.</p></div></div>}
+      <p className="hs-t3 mx-1 mt-2">{moTa}</p>
+    </div>)
+}
 
 export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; dong: () => void; xong: () => void }) {
   const { d: dispatch } = useApp()
@@ -168,6 +180,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       case 'chu': return <p key={j} className="text-[16px]">{thuong(b.nd)}</p>
       case 'nhac': return <p key={j} className={`rounded-xl border px-3.5 py-2.5 text-[14px] ${TONE[b.tone]}`}>{thuong(b.nd)}</p>
       case 'hinh': return <div key={j} className={`grid gap-2 ${b.ten.length > 2 ? 'grid-cols-2 sm:grid-cols-4' : b.ten.length === 2 ? 'grid-cols-2' : 'mx-auto max-w-xs'}`}>{b.ten.map((t) => <HinhCau key={t} ten={t} />)}</div>
+      case 'video': return <VideoNv key={j} nguon={b.nguon} moTa={b.mo_ta} />
       case 'xem': {
         const nguon = b.ma ? ct.lien_quan[b.ma] : { du_lieu: dl, anh: anhRa(anh) }
         const dmNguon = b.ma ? dm.find((x) => x.ma === b.ma) : nv

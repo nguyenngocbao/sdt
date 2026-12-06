@@ -36,11 +36,11 @@ await chayKiemThu('12 nhiệm vụ, khảo sát, duyệt giáo viên (G10)', asy
 
   // NV01: mốc giữ bản đầu, gợi mở riêng, nháp tự lưu
   const m01 = await mau(hs, 'NV01')
-  assert.equal((await request('/api/nv/NV01/nhap', hs, { man: 1, du_lieu: { qs_a: 'đang gõ' }, anh: {} }, 'PUT')).response.status, 200)
+  assert.equal((await request('/api/nv/NV01/nhap', hs, { man: 2, du_lieu: { qs_a: 'đang gõ' }, anh: {} }, 'PUT')).response.status, 200)
   assert.equal((await request('/api/nv/NV01', hs)).data.nhap.du_lieu.qs_a, 'đang gõ')
-  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 2, du_lieu: {} })).response.status, 400, 'mốc phải đủ ô của màn')
-  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 2, du_lieu: { gia_thuyet: 'Do hình dạng gấp nếp', tu_tin_truoc: 5 } })).response.status, 201)
-  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 2, du_lieu: { gia_thuyet: 'đổi ý', tu_tin_truoc: 1 } })).data.moc.du_lieu.gia_thuyet, 'Do hình dạng gấp nếp', 'bản đầu không bị ghi đè')
+  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 3, du_lieu: {} })).response.status, 400, 'mốc phải đủ ô của màn')
+  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 3, du_lieu: { gia_thuyet: 'Do hình dạng gấp nếp', tu_tin_truoc: 5 } })).response.status, 201)
+  assert.equal((await request('/api/nv/NV01/moc', hs, { man: 3, du_lieu: { gia_thuyet: 'đổi ý', tu_tin_truoc: 1 } })).data.moc.du_lieu.gia_thuyet, 'Do hình dạng gấp nếp', 'bản đầu không bị ghi đè')
   assert.equal((await request('/api/nv/NV01', hs)).data.goi_mo.cau, 'Hai mẫu có dùng cùng lượng giấy không?')
   const nv01 = { du_lieu: { ...m01.du_lieu, gia_thuyet: 'đổi ý' }, anh: {}, ma_gui: 'gui-nv01-0001' }
   assert.equal((await request('/api/nv/NV01/nop', hs, { ...nv01, du_lieu: { ...nv01.du_lieu, tu_tin_sau: 9 } })).response.status, 400)

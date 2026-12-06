@@ -39,7 +39,8 @@ Thời lượng là ước tính theo nguyên mẫu, dùng để tính lúc mở
 
   Máy chủ lọc: danh mục, tiến độ và tổng quan của em chỉ chứa nhiệm vụ em thấy, không có danh sách chặng; mọi đường vào một nhiệm vụ em chưa thấy trả 404 như thể không tồn tại.
 
-- **Màn và bước**: mỗi nhiệm vụ là chuỗi màn, gom thành vài bước hiện trên thanh bước. Một màn gồm các khối: ô nhập (chữ, số, chọn, bảng lần thử, ảnh, khung vẽ), chữ, nhắc, hình, xem lại bài trước, gợi mở, gợi ý, kết quả tự kiểm, bản của bạn để góp ý, phần cô chốt, so sánh hai lần thử.
+- **Màn và bước**: mỗi nhiệm vụ là chuỗi màn, gom thành vài bước hiện trên thanh bước. Một màn gồm các khối: ô nhập (chữ, số, chọn, bảng lần thử, ảnh, khung vẽ), chữ, nhắc, hình, video, xem lại bài trước, gợi mở, gợi ý, kết quả tự kiểm, bản của bạn để góp ý, phần cô chốt, so sánh hai lần thử.
+- **Video**: khối `video` phát tệp do cô cung cấp (NV01 mở đầu bằng video, tệp tạm ở `public/video/`). Chưa có tệp thì hiện khung chờ, không chặn em đi tiếp.
 - **Trạng thái nhiệm vụ**: `CHUA_NOP` (chưa làm / đang làm), `DA_NOP` (không cần duyệt), `CHO_DUYET`, `DA_DUYET`, `CAN_SUA`.
 - **Tự kiểm** (NV02, NV04): câu trắc nghiệm máy chủ chấm; thứ tự lựa chọn được xáo cố định theo từng học sinh. Tự kiểm không tính điểm.
 - **Góp ý bạn** (NV06, NV09, NV12): em xem sản phẩm ẩn tên của một bạn cùng lớp và góp ý; bạn đó thấy góp ý ở màn sau. Sản phẩm là bài nộp mới nhất, chưa nộp thì lấy mốc; riêng NV06 luôn dùng bản vẽ lần 1.

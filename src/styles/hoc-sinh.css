@@ -67,6 +67,10 @@
 .hs-num.tim { background: #f3edfb; color: #5b3aa6; }
 .hs-li .ten { font-weight: 600; font-size: 16px; line-height: 1.35; }
 
+/* Video nhiệm vụ: 16:9, rộng hết cột, bo 20px, không padding */
+.hs-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; border: 1px solid var(--sdt-border); background: #0f1e16; object-fit: contain; }
+.hs-video.is-trong { display: grid; place-items: center; text-align: center; background: #ecf7ef; border-color: #bfe3c9; color: #145334; }
+
 /* Ô nhập, thanh dính, tấm trượt */
 .hs-field { width: 100%; min-height: 112px; border-radius: 14px; border: 1px solid #cfd9c8; background: #fffefa; padding: 12px 14px; font-size: 16px; color: var(--sdt-text); }
 .hs-ev { background: #f5f8f2; border-radius: 14px; padding: 14px; font-size: 15px; }

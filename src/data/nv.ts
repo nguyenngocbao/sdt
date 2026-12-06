@@ -7,7 +7,7 @@ export interface CotBang { khoa: string; nhan: string; loai: 'so' | 'chon' | 'va
 export interface TruongNv { khoa: string; nhan: string; loai: KieuTruong; kieu?: 'radio' | 'tich' | 'thang' | 'muc' | 'the'; toi_da?: number; dong?: number; goi?: string; min?: number; max?: number; lua_chon?: string[]; toi_da_anh?: number; tuy_chon?: boolean; ve?: boolean; cot?: CotBang[]; canh_bao_tren?: number; tu_kiem?: boolean; neu?: { khoa: string; bang?: string; khac?: string } }
 export type Khoi =
   | ({ k: 'truong' } & TruongNv)
-  | { k: 'chu'; nd: string } | { k: 'nhac'; nd: string; tone: 'xanh' | 'vang' | 'do' | 'tim' } | { k: 'hinh'; ten: string[] }
+  | { k: 'chu'; nd: string } | { k: 'nhac'; nd: string; tone: 'xanh' | 'vang' | 'do' | 'tim' } | { k: 'hinh'; ten: string[] } | { k: 'video'; nguon: string | null; mo_ta: string }
   | { k: 'xem'; nhan: string; ma: string | null; khoa: string[] } | { k: 'ai'; nhan: string }
   | { k: 'ban_hoc'; o: [string, string][]; rubric?: boolean }
   | { k: 'goi_mo' | 'ket_qua_tu_kiem' | 'chot' | 'hai_du_doan' | 'gop_y_nhan' | 'so_sanh_lan' | 'tong_hop' | 'de_xuat' | 'phan_hoi_gv' }
