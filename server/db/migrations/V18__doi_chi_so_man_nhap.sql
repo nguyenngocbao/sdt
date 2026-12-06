@@ -1,0 +1,13 @@
+-- G30: gộp màn của NV02, NV03, NV04, NV06, NV07, NV08, NV10 (81 → 69 màn). Bản nháp nv_nhap.man là chỉ số màn hiện tại của em,
+-- nên đổi theo chỉ số mới để em đang làm dở mở đúng màn (dữ liệu đã nhập không đổi).
+-- Mốc nv_moc là bảng chỉ-thêm (có RULE chặn sửa): không đổi, màn khoá giữ khoá cũ bằng thuộc tính `moc` trong server/src/nv-man.mjs.
+UPDATE nv_nhap SET man = CASE ma_nv
+  WHEN 'NV02' THEN CASE man WHEN 0 THEN 0 WHEN 1 THEN 1 WHEN 2 THEN 1 WHEN 3 THEN 1 WHEN 4 THEN 1 WHEN 5 THEN 2 WHEN 6 THEN 3 WHEN 7 THEN 4 ELSE man END
+  WHEN 'NV03' THEN CASE man WHEN 3 THEN 2 WHEN 4 THEN 3 ELSE man END
+  WHEN 'NV04' THEN CASE man WHEN 0 THEN 0 WHEN 1 THEN 1 WHEN 2 THEN 1 WHEN 3 THEN 1 WHEN 4 THEN 1 WHEN 5 THEN 1 WHEN 6 THEN 2 WHEN 7 THEN 3 WHEN 8 THEN 4 WHEN 9 THEN 5 ELSE man END
+  WHEN 'NV06' THEN CASE man WHEN 0 THEN 0 WHEN 1 THEN 0 WHEN 2 THEN 1 WHEN 3 THEN 2 WHEN 4 THEN 3 WHEN 5 THEN 4 WHEN 6 THEN 5 ELSE man END
+  WHEN 'NV07' THEN CASE man WHEN 2 THEN 1 WHEN 3 THEN 2 WHEN 4 THEN 3 WHEN 5 THEN 4 ELSE man END
+  WHEN 'NV08' THEN CASE man WHEN 0 THEN 0 WHEN 1 THEN 0 WHEN 2 THEN 1 WHEN 3 THEN 2 WHEN 4 THEN 3 WHEN 5 THEN 4 ELSE man END
+  WHEN 'NV10' THEN CASE man WHEN 2 THEN 1 WHEN 3 THEN 2 WHEN 4 THEN 3 ELSE man END
+  ELSE man END
+WHERE ma_nv IN ('NV02','NV03','NV04','NV06','NV07','NV08','NV10');

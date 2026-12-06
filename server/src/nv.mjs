@@ -95,6 +95,8 @@ export async function mocCuaEm(db, maHs, ma) {
   const { rows } = await db.query('SELECT man, du_lieu, anh, thoi_diem FROM nv_moc WHERE ma_hs = $1 AND ma_nv = $2 ORDER BY man', [maHs, ma])
   return rows
 }
+/** Khoá lưu mốc của một màn: mặc định là chỉ số màn; `man.moc` giữ khoá cũ khi gộp màn (G30) để mốc đã lưu vẫn khớp. */
+export const khoaMoc = (n, i) => n.man[i].moc ?? i
 // NV04 khoá luôn 5 câu tự kiểm ở các màn trước, vì phản hồi chỉ mở sau lần gửi này.
 export const khoaCuaMan = (n, i) => [...n.man[i].khoi.filter((b) => b.k === 'truong'), ...(n.ma === 'NV04' ? n.truong.filter((t) => t.tu_kiem) : [])].map((b) => b.khoa)
 /** Giá trị ở mốc luôn thắng giá trị gửi sau: bản đầu không sửa được. */
@@ -114,15 +116,16 @@ export async function luuMoc(db, user, ma, input) {
   if (!Number.isInteger(i) || !n.man[i]?.khoa) return { code: 400, data: { message: 'Màn này không có mốc cần lưu.' } }
   const chan = await chanMo(db, user.hoc_sinh_id, n)
   if (chan) return chan
-  const cu = (await mocCuaEm(db, user.hoc_sinh_id, ma)).find((x) => x.man === i)
+  const kM = khoaMoc(n, i)
+  const cu = (await mocCuaEm(db, user.hoc_sinh_id, ma)).find((x) => x.man === kM)
   if (cu) return { code: 200, data: { ok: true, da_co: true, moc: cu } }
   const chiKhoa = new Set(khoaCuaMan(n, i))
   const k = kiemBaiNop(n, input, { chiKhoa })
   if (k.loi) return { code: 400, data: { message: k.loi, khoa: k.khoa } }
   // Bảng có RULE chỉ-thêm nên không dùng được ON CONFLICT; trùng khoá = đã có mốc.
-  try { await db.query('INSERT INTO nv_moc (ma_hs, ma_nv, man, du_lieu, anh) VALUES ($1,$2,$3,$4,$5)', [user.hoc_sinh_id, ma, i, k.du_lieu, JSON.stringify(k.anh)]) }
+  try { await db.query('INSERT INTO nv_moc (ma_hs, ma_nv, man, du_lieu, anh) VALUES ($1,$2,$3,$4,$5)', [user.hoc_sinh_id, ma, kM, k.du_lieu, JSON.stringify(k.anh)]) }
   catch (e) { if (e?.code !== '23505') throw e }
-  return { code: 201, data: { ok: true, moc: (await mocCuaEm(db, user.hoc_sinh_id, ma)).find((x) => x.man === i) } }
+  return { code: 201, data: { ok: true, moc: (await mocCuaEm(db, user.hoc_sinh_id, ma)).find((x) => x.man === kM) } }
 }
 
 /* ── Bản nháp tự lưu ──────────────────────────────────────────────────────── */
@@ -176,7 +179,7 @@ const mocGop = (moc) => moc.reduce((a, x) => ({ ...a, ...x.du_lieu }), {})
 function tuKiemCuaLuot(n, moc, nhap, bai) {
   if (!CAU_TU_KIEM[n.ma]) return null
   const iGui = n.man.findIndex((x) => x.khoa)
-  if (!moc.some((x) => x.man === iGui)) return null
+  if (iGui < 0 || !moc.some((x) => x.man === khoaMoc(n, iGui))) return null
   return chamTuKiem(n.ma, { ...(bai?.du_lieu ?? {}), ...(nhap?.du_lieu ?? {}), ...mocGop(moc) })
 }
 
