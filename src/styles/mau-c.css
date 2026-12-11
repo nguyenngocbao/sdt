@@ -1,0 +1,51 @@
+/* G32 — Mẫu C (xanh đậm), Bảo chọn ngày 11/12/2026.
+   Để ngoài @layer để thắng các lớp trong @layer components và tiện ích Tailwind mà không cần !important. */
+
+/* Gọn: bóng nhẹ, góc 14px, nút không phát sáng */
+.gv-card, .hs-card { border-radius: 14px; box-shadow: 0 1px 2px #0b3d250d; border-color: #e3eadf; }
+.hs-card { box-shadow: 0 1px 2px #0b3d250d, 0 12px 32px -24px #0b3d2540; }
+.gv-k { border-radius: 12px; padding: 18px 20px; }
+.gv-k b { font-size: 34px; color: #0b3d25; }
+.gv-btn.is-main, .hs-btn, .gv-mi[aria-current='page'] { box-shadow: none; }
+.gv-mi[aria-current='page'] { border-radius: 10px; }
+.gv-logo-icon, .hs-logo-icon { box-shadow: none; background: #1f8f52; color: #fff; }
+.gv-row:hover { background: #f4f8f1; }
+.gv-bar { height: 8px; background: #e8f0e3; border-radius: 6px; }
+.gv-bar > i { height: 8px; border-radius: 6px; }
+
+/* Nhịp chữ */
+.gv-sub { font-size: 15px; }
+.gv-h2 { font-size: 20px; }
+.gv-h2::before { height: 20px; width: 5px; background: #176c3e; }
+
+/* Thanh trên cùng màu xanh rừng (cả giáo viên và học sinh) */
+.gv-top, .hs-top { background: #0b3d25; border-bottom: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gv-top > .gv-logo, .hs-top .hs-logo, .gv-top > .gv-back, .gv-top > .gv-meta, .gv-top .gv-cls, .gv-top .gv-help, .gv-top-menu,
+.gv-top .gv-acc, .gv-top .gv-acc *, .hs-top .hs-acc { color: #eef6ea; }
+.gv-top .gv-acc .text-ink-mute, .gv-top > .gv-meta { color: #b9d4c2; }
+.gv-top .gv-tnav, .hs-top .hs-ttabs { background: #ffffff14; border-color: transparent; }
+.gv-top .gv-tnav button, .hs-top .hs-ttabs button { color: #cfe3d4; }
+.gv-top .gv-tnav button[aria-current='page'], .hs-top .hs-ttabs button[aria-current='page'] { background: #eef6ea; color: #0b3d25; box-shadow: none; }
+.gv-top .gv-tnav button:not([aria-current='page']):hover, .hs-top .hs-ttabs button:not([aria-current='page']):hover,
+.gv-top > .gv-back:hover, .gv-top .gv-help:hover, .gv-top .gv-cls:hover, .gv-top-menu:hover, .gv-top .gv-acc:hover { background: #ffffff1a; }
+.gv-top > .gv-vsep { background: #ffffff33; }
+.gv-side { background: #fff; }
+
+/* Trang chủ giáo viên: lời chào trên dải xanh, thẻ lớp 2 cột */
+.gv-chao { background: linear-gradient(135deg, #0e5a37, #06301e); border-radius: 16px; padding: 28px 32px; }
+.gv-chao .gv-h1 { color: #fff; font-size: 40px; letter-spacing: -.045em; }
+.gv-chao .gv-sub { color: #cfe3d4; margin-top: 6px; }
+.gv-chao .gv-btn { background: #fff; color: #0b3d25; border-color: transparent; }
+.gv-lop-luoi .gv-card.p-5 { padding: 24px 28px; }
+.gv-lop-luoi .gv-card h3 { font-size: 24px; letter-spacing: -.03em; }
+.gv-trong-viec { background: #eef6ea; border: 1px dashed #b9d4ae; box-shadow: none; color: #2c5a3f; font-weight: 600; padding: 28px; }
+@media (max-width: 639px) {
+  .gv-chao { padding: 22px 20px; }
+  .gv-chao .gv-h1 { font-size: 30px; }
+}
+.gv-top .gv-tnav button { white-space: nowrap; }
+@media (max-width: 639px) {
+  .gv-top .gv-tnav button { padding-left: 14px; padding-right: 14px; }
+  .gv-chao { flex-direction: column; align-items: stretch; }
+  .gv-chao .gv-btn { justify-content: center; }
+}

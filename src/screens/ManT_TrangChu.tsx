@@ -20,8 +20,8 @@ export function ManT_TrangChu() {
   const laGv = user?.vai_tro === 'GIAO_VIEN'
 
   return (
-    <div className="mx-auto grid max-w-[1120px] gap-7">
-      <div className="flex flex-wrap items-end gap-4">
+    <div className="mx-auto grid max-w-[1120px] gap-9">
+      <div className="gv-chao flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-1">
           <h1 className="gv-h1">Xin chào, {user?.ho_ten}</h1>
           {x && <p className="gv-sub mt-1">{x.lop.length} lớp, {x.viec.length ? `${x.viec.length} việc đang chờ` : 'không có việc đang chờ'}</p>}
@@ -35,11 +35,11 @@ export function ManT_TrangChu() {
         <section className="grid gap-3">
           <h2 className="gv-h2">{laGv ? 'Các lớp đang dạy' : 'Các lớp trong hệ thống'}</h2>
           {x.lop.length === 0 ? <Trong>Chưa có lớp nào. Bấm “Tạo lớp mới” để bắt đầu.</Trong> : (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{x.lop.map((l) => <li key={l.id}><TheLop l={l} vao={() => vao(l.id, l.si_so ? 'O' : 'F')} /></li>)}</ul>)}
+            <ul className="gv-lop-luoi grid gap-4 sm:grid-cols-2">{x.lop.map((l) => <li key={l.id}><TheLop l={l} vao={() => vao(l.id, l.si_so ? 'O' : 'F')} /></li>)}</ul>)}
         </section>
         <section className="grid gap-3">
           <div className="flex items-baseline justify-between gap-3"><h2 className="gv-h2">Việc cần làm</h2><span className="gv-t2">gấp nhất lên trước</span></div>
-          {x.viec.length === 0 ? <div className="gv-card p-5 text-[15px] text-ink-soft">Không có việc nào đang chờ.</div> : (
+          {x.viec.length === 0 ? <div className="gv-card gv-trong-viec p-5 text-[15px]">Không có việc nào đang chờ.</div> : (
             <ul className="gv-card">{x.viec.map((v, i) => <li key={i} className="gv-row"><DongViec v={v} vao={vao} /></li>)}</ul>)}
         </section>
       </>}

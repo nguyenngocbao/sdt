@@ -1,0 +1,53 @@
+/* G33 — Màn làm bài: một khung chung cho mọi màn (đọc bên trái, làm và nút bên phải),
+   trạng thái trống có hướng dẫn, màn tổng hợp chia theo bước. Ngoài @layer để thắng hoc-sinh.css. */
+
+/* Nhãn nhỏ: chữ thường, không viết hoa giãn chữ */
+.hs-lab { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--hs-brand); }
+
+/* Trạng thái trống */
+.hs-trong { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; background: #fff; border: 1px dashed #c6d9bd; border-radius: 14px; }
+.hs-trong-i { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #edf6e7; color: #176c3e; }
+.hs-trong-t { margin: 0; font-size: 16px; font-weight: 700; color: var(--hs-strong); }
+.hs-trong-m { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--hs-muted); max-width: 60ch; }
+.hs-trong-nut { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 6px; padding: 0 2px; font-size: 14px; font-weight: 600; color: #176c3e; }
+.hs-trong-nut:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hs-ev:has(> .hs-trong) { background: none; padding: 0; }
+.hs-ev:has(> .hs-trong) > .hs-lab { margin-bottom: 8px; }
+
+/* Màn tổng hợp: mỗi bước một khối, có nút Sửa quay về bước đó */
+.hs-tong { display: grid; gap: 14px; }
+.hs-tong-b { background: #fff; border: 1px solid var(--hs-hair); border-radius: 14px; padding: 16px 18px 18px; }
+.hs-tong-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.hs-tong-h h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; color: var(--hs-strong); }
+.hs-tong-sua { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #176c3e; background: #edf6e7; }
+.hs-tong-sua:hover { background: #e0efd8; }
+.hs-tong-b dl { display: grid; gap: 12px; }
+.hs-tong-b dl > div { margin: 0; }
+.hs-tong-b dt { font-size: 13px; }
+.hs-tong-b dd { font-size: 15px; }
+
+@media (min-width: 1024px) {
+  /* Mọi màn cùng một khung 7/5, nút luôn ở cùng chỗ */
+  .hs-work.is-trai, .hs-work.is-phai { max-width: none; margin: 0; grid-template-columns: 7fr 5fr; gap: 36px; align-items: start; }
+  .hs-work.is-trai > .hs-lam { background: #fff; border: 1px solid var(--hs-hair); border-radius: 22px; box-shadow: var(--hs-shadow-card); overflow: hidden; align-content: start; position: sticky; top: 24px; }
+  .hs-lam-goi { padding: 22px 26px 18px; display: grid; gap: 6px; }
+  .hs-lam-goi-t { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--hs-strong); }
+  .hs-work.is-trai .hs-dock { width: auto; max-width: none; margin: 0; padding: 18px 26px; border-top: 1px solid var(--hs-hair2); background: color-mix(in srgb, var(--hs-tint) 55%, #fff); }
+
+  /* Màn chỉ có các nhóm ô (ví dụ Tự đánh giá + Nhận xét): hai nhóm nằm cạnh nhau, nút dưới cột phải */
+  .hs-work.is-phai.has-nhom { grid-template-columns: 1fr 1fr; gap: 24px 28px; }
+  .hs-work.is-phai.has-nhom > .hs-doc { grid-column: 1 / -1; }
+  .hs-work.is-phai.has-nhom > .hs-lam, .hs-work.is-phai.has-nhom .hs-lam-body { display: contents; }
+  .hs-work.is-phai.has-nhom .hs-lam-body > :not(.hs-nhom) { grid-column: 1 / -1; }
+  .hs-work.is-phai.has-nhom > .hs-lam > .hs-dock { grid-column: 2; }
+
+  .hs-tong-b { padding: 20px 24px 22px; }
+  .hs-tong-b dl { grid-template-columns: 1fr 1fr; gap: 14px 28px; }
+  .hs-tong-b dl > div:has(table) { grid-column: 1 / -1; }
+}
+
+/* Thang mức (Chưa đạt / Đạt một phần / Đạt / Đạt tốt): điện thoại xếp 2x2 cho đều, không rớt một nút xuống dòng */
+@media (max-width: 639px) {
+  .hs-muc { display: grid; grid-template-columns: 1fr 1fr; }
+  .hs-muc > label { justify-content: center; text-align: center; }
+}

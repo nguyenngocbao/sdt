@@ -19,7 +19,7 @@ export function ONhap({ t, dl, anh, dat, datAnh, khoa, baoLoi }: { t: TruongNv; 
     const the = !t.kieu || t.kieu === 'radio'   // đáp án thường: thẻ chọn to, chữ cái A/B nếu đáp án bắt đầu bằng "A – "
     return (
       <fieldset disabled={khoa}><legend>{nhan}</legend>
-        <div className={the ? 'hs-opts' : t.kieu === 'muc' ? 'flex flex-wrap gap-1.5' : 'grid gap-2 sm:grid-cols-2'}>
+        <div className={the ? 'hs-opts' : t.kieu === 'muc' ? 'hs-muc flex flex-wrap gap-1.5' : 'grid gap-2 sm:grid-cols-2'}>
           {t.lua_chon!.map((x) => {
             if (the) {
               const m = /^([A-D])\s*[–-]\s*(.+)$/.exec(x)

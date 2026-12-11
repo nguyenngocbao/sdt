@@ -2,6 +2,8 @@
 @import "./styles/theme.css";
 @import "./styles/giao-vien.css";
 @import "./styles/hoc-sinh.css";
+@import "./styles/mau-c.css";
+@import "./styles/lam-bai.css";
 
 /* ── Token thiết kế — lấy mẫu màu trực tiếp từ requirements/design ─────────── */
 @theme {

@@ -8,6 +8,8 @@ Học sinh làm các nhiệm vụ cô đã mở cho lớp, mỗi nhiệm vụ l�
 - Chỉ hiện các bài máy chủ trả về, tách “Bài đang mở” và “Đã làm”; không hiện thanh chặng, bài chưa mở hay tổng số bài toàn chủ đề. Khối gợi mở giới thiệu cách dùng hỗ trợ, chỉ hiện ở lớp có gợi ý; không tự xin gợi ý thay học sinh.
 - Màn làm bài có tiêu đề lớn, thanh bước, vùng nhập thoáng và khối gợi ý tím. Ảnh đầu trang chỉ minh họa chủ đề, không thay các hình so sánh trong nhiệm vụ.
 - Trên điện thoại ảnh và nội dung xếp một cột; nút đi tiếp nằm trên thanh tab đáy. Trên desktop thẻ nhiệm vụ có ảnh bên phải, nội dung bên trái.
+- Màn làm bài trên máy tính luôn chia hai cột: trái để đọc, phải là phần em làm và nút. Màn chỉ đọc vẫn có khung phải với một câu hướng dẫn, nên nút không đổi chỗ giữa các màn. Nút ghi "Tiếp tục" hoặc "Nộp bài".
+- Khối trống (chưa có bài để xem lại, chưa có bài bạn, chưa có góp ý) nói rõ sau này hiện gì và có nút "Tải lại" khi cần chờ. Màn nộp xem lại câu trả lời theo từng bước, mỗi bước có nút "Sửa" quay về đúng màn. Thang mức (Chưa đạt đến Đạt tốt) trên điện thoại xếp 2x2.
 
 ## Mục đích
 

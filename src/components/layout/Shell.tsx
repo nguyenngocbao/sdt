@@ -145,7 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="sdt-app gv-app min-h-full">
       <header className="gv-top">
         {trongLop ? <>
-          <button type="button" onClick={() => setMoMenu(true)} className="grid h-11 w-11 place-items-center rounded-lg text-ink-soft hover:bg-slate-100 lg:hidden" aria-label="Mở menu của lớp"><Menu size={22} /></button>
+          <button type="button" onClick={() => setMoMenu(true)} className="gv-top-menu grid h-11 w-11 place-items-center rounded-lg lg:hidden" aria-label="Mở menu của lớp"><Menu size={22} /></button>
           <button type="button" className="gv-back hidden lg:flex" onClick={() => di('T')}><ArrowLeft size={16} />Tất cả lớp</button>
           <span className="gv-vsep hidden lg:block" />
           <TenLop />

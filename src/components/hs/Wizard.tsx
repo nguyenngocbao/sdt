@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Lightbulb, Check, Lock, Film } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Lightbulb, Check, Lock, Film, Inbox, Users, RefreshCw, PencilLine } from 'lucide-react'
 import { batDauNv, guiGopY, layChiTietNv, luuMoc, luuNhap, nopNv, xinGoiY, tenBaiHs, type Anh, type ChiTietNv, type DuLieu, type GiaTri, type Khoi, type Man, type NvDanhMuc, type TruongNv } from '../../data/nv'
 import { Trong } from '../ui/Ui'
 import { useApp } from '../../lib/store'
@@ -34,6 +34,16 @@ const daDien = (t: TruongNv, dl: DuLieu, anh: Anh) => {
 }
 
 const TONE = { xanh: 'border-brand-200 bg-brand-50 text-brand-800', vang: 'border-amber-200 bg-amber-50 text-amber-900', do: 'border-rose-200 bg-rose-50 text-rose-800', tim: 'border-violet-200 bg-violet-50 text-violet-900' }
+
+/** Trạng thái trống của một khối đọc: biểu tượng, một dòng chính, một câu giải thích, tuỳ chọn nút tải lại. */
+function KhoiTrong({ icon, tieu_de, mo_ta, taiLai }: { icon: ReactNode; tieu_de: string; mo_ta: string; taiLai?: () => void }) {
+  return (
+    <div className="hs-trong">
+      <span className="hs-trong-i" aria-hidden="true">{icon}</span>
+      <div className="min-w-0"><p className="hs-trong-t">{tieu_de}</p><p className="hs-trong-m">{mo_ta}</p>
+        {taiLai && <button type="button" className="hs-trong-nut" onClick={taiLai}><RefreshCw size={15} />Tải lại</button>}</div>
+    </div>)
+}
 
 /** Máy tính (từ 1024px): màn làm bài chia hai cột đọc / làm. Nhỏ hơn: giữ một cột theo thứ tự khối gốc. */
 function useMayTinh() {
@@ -210,7 +220,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
         const nguon = b.ma ? ct.lien_quan[b.ma] : { du_lieu: dl, anh: anhRa(anh) }
         const dmNguon = b.ma ? dm.find((x) => x.ma === b.ma) : nv
         return <div key={j} className="hs-ev"><p className="hs-lab mb-1.5">{thuong(b.nhan)}</p>
-          {nguon && dmNguon ? <BaiNopXem nv={dmNguon} du_lieu={nguon.du_lieu} anh={nguon.anh} chi={b.khoa} /> : <p className="hs-t3">Em chưa nộp {b.ma ? tenBaiHs(b.ma).toLowerCase() : 'bài này'}.</p>}</div>
+          {nguon && dmNguon ? <BaiNopXem nv={dmNguon} du_lieu={nguon.du_lieu} anh={nguon.anh} chi={b.khoa} /> : <KhoiTrong icon={<Inbox size={22} />} tieu_de={`Chưa có ${b.ma ? tenBaiHs(b.ma).toLowerCase() : 'bài này'} để xem lại`} mo_ta={`Em chưa nộp ${b.ma ? tenBaiHs(b.ma).toLowerCase() : 'bài này'}, nên ở đây chưa có số liệu. Em vẫn đi tiếp được.`} />}</div>
       }
       case 'goi_mo': return ct.goi_y.bat && ct.goi_mo ? <div key={j} className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-violet-900"><p className="flex items-center gap-1.5 text-[12px] font-bold"><Lightbulb size={15} />Gợi mở theo bài của em</p><p className="mt-1 text-[14px]">{ct.goi_mo.cau}</p></div> : null
       case 'ai': {
@@ -220,7 +230,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
         if (!goiY.length) return (
           <div key={j} className="grid gap-1.5">
             {phutCon > 0
-              ? <p className="text-[13.5px] text-[#5b3aa6]">💡 Bí ý? Khoảng {phutCon} phút nữa em có thể xin một câu gợi ý.</p>
+              ? <p className="flex items-center gap-1.5 text-[13.5px] text-[#5b3aa6]"><Lightbulb size={15} aria-hidden="true" />Bí ý? Khoảng {phutCon} phút nữa em có thể xin một câu gợi ý.</p>
               : <button type="button" onClick={xin} className="hs-btn is-line is-sm" style={{ color: '#5b3aa6', boxShadow: 'inset 0 0 0 1px #ddd0f3' }}><Lightbulb size={18} />Xin một câu gợi ý</button>}
             {goiYBao && <p role="status" className="text-[13.5px] text-[#5b3aa6]">{goiYBao}</p>}
           </div>)
@@ -240,7 +250,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       case 'chot': return ct.cong_bo?.ket_luan ? <div key={j} className="rounded-xl border border-brand-200 bg-brand-50 p-3"><p className="text-[12px] font-bold uppercase text-brand-700">Phần chốt kiến thức</p><p className="mt-1 whitespace-pre-wrap text-[14px] text-ink">{ct.cong_bo.ket_luan}</p></div> : <div key={j} className="rounded-xl border border-dashed border-line p-4 text-center text-[13px] text-ink-soft">Đang chờ thầy cô công bố phần chốt. <button type="button" className="font-semibold text-brand-700 underline" onClick={lamMoi}>Tải lại</button></div>
       case 'ban_hoc': {
         const bh = ct.ban_hoc
-        if (!bh) return <p key={j} className="rounded-xl border border-dashed border-line p-4 text-[13px] text-ink-soft">Chưa có bạn nào nộp sản phẩm. Em có thể đi tiếp; thầy cô sẽ góp ý trực tiếp.</p>
+        if (!bh) return <KhoiTrong key={j} icon={<Users size={22} />} tieu_de="Chưa có bài của bạn nào để đánh giá" mo_ta="Khi có bạn nộp, bài của một bạn (ẩn tên) sẽ hiện ở đây. Em cứ đi tiếp, thầy cô sẽ góp ý trực tiếp." taiLai={lamMoi} />
         const nguon = dm.find((x) => x.ma === (ma === 'NV09' ? 'NV08' : ma)) ?? nv   // danh mục học sinh chỉ có bài em thấy (G17)
         return <div key={j} className="space-y-3"><div className="student-evidence rounded-xl border border-line bg-slate-50 p-4"><p className="mb-2 text-[12px] font-bold uppercase text-brand-700">Sản phẩm của một bạn (ẩn tên)</p>
           <BaiNopXem nv={nguon} du_lieu={bh.san_pham.du_lieu} anh={bh.san_pham.anh} chi={ma === 'NV06' ? ['ban_ve_1', 'cach_che_tao', 'ly_do_ca_nhan'] : ma === 'NV09' ? ['anh_sau', 'cac_muc', 'hien_tuong'] : ['thay_doi_gi', 'bang_chung', 'gioi_han']} /></div>
@@ -248,7 +258,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       }
       case 'gop_y_nhan': {
         const nhanO = Object.fromEntries((nv.man.flatMap((m) => m.khoi).find((x) => x.k === 'ban_hoc') as Extract<Khoi, { k: 'ban_hoc' }> | undefined)?.o ?? [])
-        return <div key={j} className="space-y-2">{ct.gop_y.length ? ct.gop_y.map((g, n) => <div key={n} className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-[13px] text-violet-900"><b>Bạn {n + 1}</b>{Object.entries(g).map(([k, v]) => <p key={k}><span className="text-violet-700">{nhanO[k] ?? k}:</span> {v}</p>)}</div>) : <p className="rounded-xl border border-dashed border-line p-3 text-[13px] text-ink-soft">Chưa có bạn nào góp ý bài của em. <button type="button" className="font-semibold text-brand-700 underline" onClick={lamMoi}>Tải lại</button></p>}</div>
+        return <div key={j} className="space-y-2">{ct.gop_y.length ? ct.gop_y.map((g, n) => <div key={n} className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-[13px] text-violet-900"><b>Bạn {n + 1}</b>{Object.entries(g).map(([k, v]) => <p key={k}><span className="text-violet-700">{nhanO[k] ?? k}:</span> {v}</p>)}</div>) : <KhoiTrong icon={<Users size={22} />} tieu_de="Chưa có bạn nào góp ý bài của em" mo_ta="Góp ý của bạn sẽ hiện ở đây. Nếu chưa có, em chọn “Chưa có nhận xét” ở bên cạnh." taiLai={lamMoi} />}</div>
       }
       case 'phan_hoi_gv': return ct.bai_nop?.nhan_xet ? <p key={j} className="rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><b>Thầy cô nhận xét:</b> {ct.bai_nop.nhan_xet}</p> : null
       case 'so_sanh_lan': {
@@ -262,7 +272,14 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
         </tbody></table>
       }
       case 'de_xuat': return ct.goi_y.bat && ct.de_xuat ? <div key={j} className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-violet-900"><p className="flex items-center gap-1.5 text-[12px] font-bold"><Lightbulb size={15} />Gợi ý theo hồ sơ của riêng em</p><p className="mt-1 text-[14px] font-semibold">{ct.de_xuat.chon}</p><p className="text-[12.5px]">{ct.de_xuat.li_do} Em có quyền chọn khác.</p></div> : null
-      case 'tong_hop': return <div key={j} className="student-evidence rounded-xl border border-line bg-slate-50 p-4"><BaiNopXem nv={nv} du_lieu={dl} anh={anhRa(anh)} /></div>
+      case 'tong_hop': return <div key={j} className="hs-tong">{nv.buoc.map((ten, k) => {
+        const dsMan = nv.man.map((m, n) => ({ m, n })).filter((x) => x.m.buoc === k && !x.m.nop)
+        const khoa = dsMan.flatMap((x) => x.m.khoi.filter((q) => q.k === 'truong').map((q) => (q as TruongNv).khoa))
+        if (!khoa.length) return null
+        return <section key={k} className="hs-tong-b">
+          <div className="hs-tong-h"><h3>{k + 1}. {thuong(ten)}</h3><button type="button" className="hs-tong-sua" onClick={() => setI(dsMan[0].n)}><PencilLine size={15} />Sửa</button></div>
+          <BaiNopXem nv={nv} du_lieu={dl} anh={anhRa(anh)} chi={khoa} /></section>
+      })}</div>
     }
   }
 
@@ -301,7 +318,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       {conThieu > 0 && <p className="hs-t3 hidden lg:block" role="status">Còn {conThieu} ô chưa điền.</p>}
       <div className="grid grid-cols-[1fr_2fr] gap-2">
         <button type="button" className={`hs-btn is-line is-sm ${i === 0 ? 'is-off' : ''}`} disabled={i === 0 || dang} onClick={() => setI(i - 1)}>Quay lại</button>
-        <button type="button" className="hs-btn is-sm" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nop ? 'Nộp bài' : man.khoa ? 'Lưu & tiếp tục →' : 'Tiếp tục →'}</button>
+        <button type="button" className="hs-btn is-sm" disabled={dang} onClick={tiep}>{dang ? 'Đang lưu…' : man.nop ? 'Nộp bài' : <>Tiếp tục<ArrowRight size={18} aria-hidden="true" /></>}</button>
       </div>
     </div>)
 
@@ -324,6 +341,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
             {!coPhai && loiTin}
           </div>
           <aside className="hs-lam" aria-label="Phần em làm">
+            {!coPhai && <div className="hs-lam-goi"><p className="hs-lam-goi-t">{man.nop ? 'Xem lại rồi nộp' : 'Màn này để đọc'}</p><p className="hs-t2">{man.nop ? 'Em kiểm tra từng phần bên trái. Thấy chỗ nào chưa ổn thì bấm “Sửa” ở phần đó.' : 'Em đọc phần bên trái, xong thì bấm Tiếp tục.'}</p></div>}
             {coPhai && <>
               {!coNhom && <div className="hs-ch hs-lam-ch"><h2 className="hs-h2">Câu trả lời của em</h2>{canTrang.length >= 3 && <span className={`hs-cnt ${conThieu === 0 ? 'is-du' : ''}`}>Đã điền {canTrang.length - conThieu}/{canTrang.length}</span>}</div>}
               <div className="hs-lam-body">{phaiNode}{goiYRoi}{chanTin}{loiTin}</div>
