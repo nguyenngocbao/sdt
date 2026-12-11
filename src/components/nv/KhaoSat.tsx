@@ -4,6 +4,9 @@ import { useApp } from '../../lib/store'
 import { useAuth } from '../../lib/auth'
 import { layKhaoSat, nopKhaoSat, type KhaoSatDe } from '../../data/nv'
 
+const anhCau = new URL('../../assets/cau-giay.webp', import.meta.url).href
+const CHU = ['A', 'B', 'C', 'D', 'E']
+
 type Tin = { ai: 'bot' | 'em'; chu: string; hoi?: boolean }
 const tenGoi = (ho_ten: string) => ho_ten.split(' ').slice(-2).join(' ')
 const GIAM_CHUYEN_DONG = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -69,8 +72,20 @@ export function KhaoSat({ xong }: { xong: () => void }) {
     finally { setDang(false) }
   }
 
+  const daXong = het ? tong : buoc
   return (
-    <>
+    <div className="hs-ksat">
+      <aside className="hs-ksat-ben" aria-hidden>
+        <img src={anhCau} alt="" />
+        <div className="hs-ksat-ben-in">
+          <p className="hs-ksat-nhan">Trước bài đầu tiên</p>
+          <p className="hs-ksat-tieu">Vài câu để thầy cô hiểu em hơn</p>
+          <p className="hs-t2">Không có đúng sai, không tính điểm. Em chọn đáp án giống mình nhất.</p>
+          <div className="hs-ksat-tien"><span>{het ? 'Xong' : `Câu ${buoc + 1} trên ${tong}`}</span>
+            <ol>{Array.from({ length: tong }, (_, i) => <li key={i} className={i < daXong ? 'xong' : i === buoc && !het ? 'nay' : ''} />)}</ol></div>
+        </div>
+      </aside>
+      <div className="hs-ksat-chinh">
       <div className="hs-chat" role="log" aria-live="polite" aria-label="Cuộc trò chuyện khảo sát">
         {tin.map((t, i) => t.ai === 'bot'
           ? <div key={i} className="hs-hang"><div className={`hs-avt ${tin[i - 1]?.ai === 'bot' ? 'is-an' : ''}`} aria-hidden /><div className={`hs-bong ${t.hoi ? 'is-hoi' : ''}`}>{t.chu}</div></div>
@@ -88,12 +103,16 @@ export function KhaoSat({ xong }: { xong: () => void }) {
             <legend className="sr-only">Đáp án câu {buoc + 1}</legend>
             {cau.dap_an.map((t, i) => (
               <label key={`${cau.id}-${i}`} className={chon === i ? 'on' : ''}>
-                <input type="radio" name={cau.id} className="sr-only" checked={chon === i} onChange={() => setChon(i)} />{t}
+                <input type="radio" name={cau.id} className="sr-only" checked={chon === i} onChange={() => setChon(i)} /><b aria-hidden>{CHU[i]}</b><span>{t}</span>
               </label>))}
           </fieldset>
-          <button type="button" className={`hs-btn ${chon === null || go ? 'is-off' : ''}`} disabled={chon === null || go || dang} onClick={() => void gui()}>{dang ? 'Đang gửi…' : 'Gửi'}</button>
+          <div className="hs-ksat-gui">
+            <p className="hs-t3">{chon === null ? 'Chọn một đáp án để gửi' : 'Bấm Gửi để sang câu tiếp'}</p>
+            <button type="button" className={`hs-btn ${chon === null || go ? 'is-off' : ''}`} disabled={chon === null || go || dang} onClick={() => void gui()}>{dang ? 'Đang gửi…' : 'Gửi'}</button>
+          </div>
         </>}
       </div>
-    </>
+      </div>
+    </div>
   )
 }

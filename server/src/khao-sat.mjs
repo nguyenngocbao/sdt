@@ -11,7 +11,7 @@ export const THANG_CON = { gia_tri: 'Thấy chủ đề có giá trị', tu_hieu
 export const DIEM_DAP_AN = [1, 3, 5, 7]
 export const KHAO_SAT_CAU = [
   { id: 'q12', thang: 'tu_hieu_qua', nd: 'Sắp tới em sẽ học vì sao cầu giấy gấp nếp chịu tải tốt hơn giấy phẳng. Em thấy mình sẽ hiểu bài đó thế nào?',
-    dap_an: ['Chắc mình sẽ không hiểu', 'Hiểu một phần, cần người giảng lại', 'Hiểu nếu mình tự đọc kỹ', 'Hiểu ngay khi cô giảng'] },
+    dap_an: ['Chắc mình sẽ không hiểu', 'Hiểu một phần, cần người giảng lại', 'Hiểu nếu mình tự đọc kỹ', 'Hiểu ngay khi thầy cô giảng'] },
   { id: 'q20', thang: 'tu_hieu_qua', nd: 'Cuối chủ đề có bài kiểm tra. Em đoán mình sẽ làm được bao nhiêu?',
     dap_an: ['Rất ít câu', 'Khoảng một nửa', 'Phần lớn các câu', 'Gần như tất cả'] },
   { id: 'q21', thang: 'tu_hieu_qua', nd: 'Học xong chủ đề này, kết quả của em sẽ thế nào so với các chủ đề khác?',

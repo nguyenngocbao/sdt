@@ -29,9 +29,9 @@ export function DangNhap({ vaiTro }: { vaiTro: VaiTro }) {
       <div className="sdt-login-layout">
         <section className="sdt-login-story">
           <div className="sdt-brand"><Leaf aria-hidden="true" /><span>SDT<span className="font-medium">2.0</span></span></div>
-          <div className="sdt-login-message"><p className="sdt-eyebrow">Công nghệ 10 · Học qua thiết kế</p><h1>Cùng một thử thách.<br />Mỗi em một hành trình.</h1><p>Từ một tờ giấy, khám phá những ý tưởng có thể vươn xa.</p></div>
+          <div className="sdt-login-message"><p className="sdt-eyebrow">Công nghệ 10: học qua thiết kế</p><h1>Cùng một thử thách.<br />Mỗi em một hành trình.</h1><p>Từ một tờ giấy, khám phá những ý tưởng có thể vươn xa.</p></div>
           <div className="sdt-login-photo"><img src={anhCau} alt="Cầu giấy trên hai điểm tựa trong lớp học ngập nắng" /><span>{CHU_DE_TRIEN_KHAI}</span></div>
-          <p className="sdt-login-caption">Thử ý tưởng · Tìm bằng chứng · Cùng tiến bộ</p>
+          <p className="sdt-login-caption">Thử ý tưởng, tìm bằng chứng, cùng tiến bộ</p>
         </section>
         <section className="sdt-login-form">
           <div className="sdt-login-form-inner">

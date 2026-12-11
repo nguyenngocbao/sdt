@@ -19,7 +19,7 @@ export function LoTrinhGv({ ma }: { ma: string }) {
           <div>
             <h4 className="mb-1 text-[13px] font-bold">Em đang có ({new Date(d.da_xac_nhan.thoi_diem).toLocaleString('vi-VN')})</h4>
             <ul className="space-y-1 text-[13px]">{d.da_xac_nhan.muc.map((m) => (
-              <li key={m.nhiem_vu_id}>{m.tieu_de} <span className="text-ink-soft">· {m.chi_bao} · {m.bai_lam?.length ? `em đã làm ${m.bai_lam.length} lần` : 'em chưa làm'}</span>{m.bai_lam?.at(-1) && <p className="ml-3 text-ink-soft">“{m.bai_lam.at(-1)!.noi_dung}”</p>}</li>
+              <li key={m.nhiem_vu_id}>{m.tieu_de} <span className="text-ink-soft">· {m.chi_bao}, {m.bai_lam?.length ? `em đã làm ${m.bai_lam.length} lần` : 'em chưa làm'}</span>{m.bai_lam?.at(-1) && <p className="ml-3 text-ink-soft">“{m.bai_lam.at(-1)!.noi_dung}”</p>}</li>
             ))}</ul>
           </div>
         )}
@@ -30,7 +30,7 @@ export function LoTrinhGv({ ma }: { ma: string }) {
               <li key={m.nhiem_vu_id} className="text-[13px]">
                 <label className="flex items-start gap-2">
                   <input type="checkbox" checked={!bo.has(m.nhiem_vu_id)} onChange={(e) => setBo((s) => { const n = new Set(s); if (e.target.checked) n.delete(m.nhiem_vu_id); else n.add(m.nhiem_vu_id); return n })} />
-                  <span><b>{m.tieu_de}</b> <span className="text-ink-soft">· {m.chi_bao} đang ở mức {m.muc_hien_tai} · {NOI_LAM_NV[m.noi_lam]} · {m.phut} phút</span><br />{m.huong_dan}<br /><span className="text-ink-soft">{tenChiBao(m.chi_bao)}</span></span>
+                  <span><b>{m.tieu_de}</b> <span className="text-ink-soft">· {m.chi_bao} đang ở mức {m.muc_hien_tai}, {NOI_LAM_NV[m.noi_lam]}, {m.phut} phút</span><br />{m.huong_dan}<br /><span className="text-ink-soft">{tenChiBao(m.chi_bao)}</span></span>
                 </label>
               </li>
             ))}</ul>

@@ -34,12 +34,12 @@ export function ManO_TongQuanLop() {
   // Việc tiếp theo: một việc, theo thứ tự cô cần làm.
   let viec: Viec
   if (mb.si_so === 0) viec = { tieu_de: 'Thêm học sinh vào lớp', mo_ta: 'Lớp chưa có em nào. Thêm danh sách lớp rồi phát tài khoản cho em.', nut: 'Thêm học sinh', lam: () => di('F') }
-  else if (!dangHoc && tiep) viec = { tieu_de: `Mở ${tenBai(tiep.ma)} cho lớp`, mo_ta: `Học sinh chỉ thấy bài cô đã mở. Bài đầu tiên: ${tiep.ten}.`, nut: `Mở ${tenBai(tiep.ma)}`, lam: () => void moBai(tiep.ma) }
-  else if (v.cho_duyet.length) viec = { tieu_de: `Duyệt ${v.cho_duyet.length} bài đang chờ`, mo_ta: 'Em chưa làm tiếp được cho tới khi cô duyệt.', nut: 'Duyệt ngay', lam: () => di('P', { bai: v.cho_duyet[0].ma_nv, em: v.cho_duyet[0].ma_hs }) }
-  else if (chotToiLuc.length) { const c = chotToiLuc[0]; viec = { tieu_de: `Xem ${TEN_KET_QUA[c.chot].toLowerCase()} và chọn hướng đi cho từng em`, mo_ta: `${c.so_toi_luc} em đã xong ${tenBai(c.nv_moc)}. Hệ thống đã gợi ý sẵn hướng đi; cô xem và xác nhận.`, nut: `Xem ${TEN_KET_QUA[c.chot].toLowerCase()}`, lam: () => di('P', { chot: c.chot }) } }
+  else if (!dangHoc && tiep) viec = { tieu_de: `Mở ${tenBai(tiep.ma)} cho lớp`, mo_ta: `Học sinh chỉ thấy bài đã mở. Bài đầu tiên: ${tiep.ten}.`, nut: `Mở ${tenBai(tiep.ma)}`, lam: () => void moBai(tiep.ma) }
+  else if (v.cho_duyet.length) viec = { tieu_de: `Duyệt ${v.cho_duyet.length} bài đang chờ`, mo_ta: 'Em chưa làm tiếp được cho tới khi bài được duyệt.', nut: 'Duyệt ngay', lam: () => di('P', { bai: v.cho_duyet[0].ma_nv, em: v.cho_duyet[0].ma_hs }) }
+  else if (chotToiLuc.length) { const c = chotToiLuc[0]; viec = { tieu_de: `Xem ${TEN_KET_QUA[c.chot].toLowerCase()} và chọn hướng đi cho từng em`, mo_ta: `${c.so_toi_luc} em đã xong ${tenBai(c.nv_moc)}. Hệ thống đã gợi ý sẵn hướng đi; xem và xác nhận.`, nut: `Xem ${TEN_KET_QUA[c.chot].toLowerCase()}`, lam: () => di('P', { chot: c.chot }) } }
   else if (v.cho_cham.length) viec = { tieu_de: `Chấm ${v.cho_cham.length} mục bài đã nộp`, mo_ta: 'Điểm từng phần và gợi ý hướng đi cần các mức này.', nut: 'Chấm', lam: () => di('P', { bai: v.cho_cham[0].ma_nv, loc: 'can-co' }) }
   else if (dangHoc && tiep && dangHoc.so_da_nop >= mb.si_so) viec = { tieu_de: `Mở ${tenBai(tiep.ma)} cho tiết tới`, mo_ta: `Cả lớp đã nộp ${tenBai(dangHoc.ma)}. Bài tiếp: ${tiep.ten}.`, nut: `Mở ${tenBai(tiep.ma)}`, lam: () => void moBai(tiep.ma) }
-  else if (dangHoc) viec = { tieu_de: `Lớp đang làm ${tenBai(dangHoc.ma)} · ${dangHoc.ten}`, mo_ta: `${dangHoc.so_da_nop}/${mb.si_so} em đã nộp. Chưa có việc nào cần cô.`, nut: `Xem ${tenBai(dangHoc.ma)}`, lam: () => di('P', { bai: dangHoc.ma }) }
+  else if (dangHoc) viec = { tieu_de: `Lớp đang làm ${tenBai(dangHoc.ma)}. ${dangHoc.ten}`, mo_ta: `${dangHoc.so_da_nop}/${mb.si_so} em đã nộp. Chưa có việc nào cần làm.`, nut: `Xem ${tenBai(dangHoc.ma)}`, lam: () => di('P', { bai: dangHoc.ma }) }
   else viec = { tieu_de: 'Lớp đã học xong cả bài', mo_ta: 'Xem điểm từng em ở mục Học sinh.', nut: 'Xem học sinh', lam: () => di('L') }
 
   return (
@@ -82,7 +82,7 @@ export function ManO_TongQuanLop() {
               <span className="gv-no w-[52px] flex-none">{tenBai(b.ma)}</span><span className="min-w-0 flex-1 font-medium">{b.ten}</span><span className="gv-nop">{b.so_da_nop}/{mb.si_so} đã nộp</span><ArrowRight size={16} className="gv-arr" aria-hidden="true" /></li>))}
           {tiep && dangHoc && (
             <li className="gv-row" style={{ minHeight: 54 }}>
-              <span className="gv-no w-[52px] flex-none opacity-60">{tenBai(tiep.ma)}</span><span className="min-w-0 flex-1 text-ink-soft">{tiep.ten} · chưa mở</span>
+              <span className="gv-no w-[52px] flex-none opacity-60">{tenBai(tiep.ma)}</span><span className="min-w-0 flex-1 text-ink-soft">{tiep.ten}, chưa mở</span>
               <button type="button" className="gv-btn is-sm" disabled={dang} onClick={() => void moBai(tiep.ma)}>Mở cho lớp</button></li>)}
         </ul>
       </section>

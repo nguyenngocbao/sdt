@@ -28,8 +28,8 @@ export function PopupNhapExcel({ dong, ghi }: { dong: () => void; ghi: (ds: { ho
     setLoiFile(''); setLoiGhi([])
     try {
       const ds = kiemDong(await docFile(f))
-      if (ds.length === 0) throw new Error('File không có dòng học sinh nào. Cô kiểm tra lại hoặc tải file mẫu.')
-      if (ds.length > TOI_DA_EM) throw new Error(`File có ${ds.length} em, tối đa ${TOI_DA_EM} em mỗi lần. Cô tách thành nhiều file.`)
+      if (ds.length === 0) throw new Error('File không có dòng học sinh nào. Kiểm tra lại hoặc tải file mẫu.')
+      if (ds.length > TOI_DA_EM) throw new Error(`File có ${ds.length} em, tối đa ${TOI_DA_EM} em mỗi lần. Hãy tách thành nhiều file.`)
       setFile({ ten: f.name, dong: ds })
     } catch (e) { setLoiFile((e as Error).message); setFile(null) }
   }

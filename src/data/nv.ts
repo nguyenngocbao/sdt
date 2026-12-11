@@ -102,8 +102,8 @@ export const datNhom = (ma_hs: string, nhom: string | null) => request('/api/gv/
 export const layChiTietEm = (ma: string): Promise<{ hoc_sinh: { ma: string; ho_ten: string; nhom: string | null }; tien_do: TienDo; bai: { ma: string; bai_nop: BaiNop }[]; moc: Moc[]; gop_y: { ma_nv: string; ma_hs_gui: string; ma_hs_nhan: string; noi_dung: Record<string, string> }[]; tong_quan: TongQuan }> => request(`/api/gv/nv/hoc-sinh/${encodeURIComponent(ma)}`)
 
 export const TEN_TRANG_THAI_NV: Record<TrangThaiNv, { nhan: string; tone: 'slate' | 'green' | 'blue' | 'amber' | 'teal' }> = {
-  CHUA_NOP: { nhan: 'Chưa làm', tone: 'slate' }, DA_NOP: { nhan: 'Đã nộp', tone: 'green' }, CHO_DUYET: { nhan: 'Chờ cô duyệt', tone: 'blue' },
-  DA_DUYET: { nhan: 'Cô đã duyệt', tone: 'green' }, CAN_SUA: { nhan: 'Cần sửa', tone: 'amber' },
+  CHUA_NOP: { nhan: 'Chưa làm', tone: 'slate' }, DA_NOP: { nhan: 'Đã nộp', tone: 'green' }, CHO_DUYET: { nhan: 'Chờ duyệt', tone: 'blue' },
+  DA_DUYET: { nhan: 'Đã duyệt', tone: 'green' }, CAN_SUA: { nhan: 'Cần sửa', tone: 'amber' },
 }
 export const TEN_MUC_HO_TRO: Record<MucHoTro, string> = { NHIEU: 'Gợi ý mở sớm', VUA: 'Gợi ý mở vừa phải', IT: 'Gợi ý mở muộn' }
 

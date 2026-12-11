@@ -4,7 +4,7 @@ Cổng học sinh (`/`) dành cho học sinh làm bài theo chủ đề cầu gi
 
 | Chức năng | Màn | Làm gì |
 |---|---|---|
-| [Khảo sát đầu vào](khao-sat/README.md) | trong Bài học, trước NV01 | 18 câu động cơ, chọn mức gợi ý ban đầu |
+| [Khảo sát đầu vào](khao-sat/README.md) | trong Bài học, trước NV01 | 5 câu trò chuyện về động cơ, chọn mức gợi ý ban đầu |
 | [Bài học](bai-hoc/README.md) | `/bai-hoc` | Các bài cô đã mở, làm từng màn, góp ý bạn, xin [gợi ý](bai-hoc/goi-y.md) |
 | [Kết quả của em](ket-qua-cua-em/README.md) | `/ket-qua` | Điểm từng phần, nhận xét của cô, em đã đi tới đâu |
 | [Hướng dẫn](../chung/huong-dan/README.md) | `/huong-dan` | Các bước dùng hệ thống |

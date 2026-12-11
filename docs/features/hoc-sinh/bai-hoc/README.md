@@ -88,7 +88,7 @@ Thời lượng là ước tính theo nguyên mẫu, dùng để tính lúc mở
 - Dùng chung máy phải bấm đăng xuất.
 - Nhánh giáo viên chọn ở chốt chưa làm thay đổi nhiệm vụ của em.
 - Danh sách không tự cập nhật khi cô vừa mở bài; em chạm lại tab Bài học hoặc tải lại trang.
-- Mục "Cô nhận xét" ở [Kết quả của em](../ket-qua-cua-em/README.md) ghi bài mang minh chứng của mục đã chấm, nên em có thể đoán một bài sau (không có tên bài).
+- Mục "Thầy cô nhận xét" ở [Kết quả của em](../ket-qua-cua-em/README.md) ghi bài mang minh chứng của mục đã chấm, nên em có thể đoán một bài sau (không có tên bài).
 - Cần cô Phương rà soát trước khi dạy: 5 câu tự kiểm NV04, rubric NV09/NV12 (bản nháp), các câu gợi ý, hình minh hoạ. Mọi nhiệm vụ đang là cá nhân, chưa có phần nộp chung của nhóm.
 
 ## Tài liệu trong thư mục này

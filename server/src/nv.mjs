@@ -22,7 +22,7 @@ export function mucHoTro(khaoSat, soLanCanSua) {
   let m = khaoSat?.muc_ho_tro_ban_dau ?? 'VUA'
   const TEN = { NHIEU: 'sớm', VUA: 'vừa phải', IT: 'muộn' }
   const ly = [khaoSat ? `Theo khảo sát đầu vào, gợi ý nên mở ${TEN[m]}.` : 'Chưa làm khảo sát nên gợi ý mở vừa phải.']
-  if (soLanCanSua >= 1 && m !== 'NHIEU') { m = THU_TU_MUC[THU_TU_MUC.indexOf(m) + 1]; ly.push('Có nhiệm vụ cô cần em sửa lại nên tăng một mức hỗ trợ.') }
+  if (soLanCanSua >= 1 && m !== 'NHIEU') { m = THU_TU_MUC[THU_TU_MUC.indexOf(m) + 1]; ly.push('Có nhiệm vụ thầy cô cần em sửa lại nên tăng một mức hỗ trợ.') }
   return { muc: m, ly_do: ly }
 }
 export const nguongGoiYPhut = (nv, muc) => Math.round(nv.phut * TI_LE_NGUONG * HE_SO_MUC[muc] * 10) / 10
@@ -155,7 +155,7 @@ async function chanMo(db, maHs, n) {
   const truoc = NV_THEO_MA.get(n.can_truoc)
   const b = moiNhat(await cacBaiNopCuaEm(db, maHs), truoc.ma)
   if (trangThaiNv(truoc, b) === 'DA_DUYET') return null
-  return { code: 423, data: { message: `Nhiệm vụ này mở khi cô đã duyệt ${truoc.ma}.`, ma: 'CHUA_MO', can_truoc: truoc.ma } }
+  return { code: 423, data: { message: `Nhiệm vụ này mở khi thầy cô đã duyệt ${truoc.ma}.`, ma: 'CHUA_MO', can_truoc: truoc.ma } }
 }
 
 /* ── Gợi mở theo đúng chỗ còn vướng (luật, không sinh đáp án) ─────────────── */
@@ -390,8 +390,8 @@ export async function nopNv(pool, user, ma, input) {
   const maGui = typeof input.ma_gui === 'string' && /^[\w-]{6,60}$/.test(input.ma_gui) ? input.ma_gui : null
   const rows = await cacBaiNopCuaEm(pool, user.hoc_sinh_id)
   const cu = moiNhat(rows, ma)
-  if (cu && n.can_gv_duyet && cu.quyet_dinh === 'DA_DUYET') return { code: 409, data: { message: 'Nhiệm vụ này đã được cô duyệt; liên hệ cô nếu cần sửa.' } }
-  if (cu && n.can_gv_duyet && !cu.quyet_dinh) return { code: 409, data: { message: 'Bài của em đang chờ cô duyệt.' } }
+  if (cu && n.can_gv_duyet && cu.quyet_dinh === 'DA_DUYET') return { code: 409, data: { message: 'Nhiệm vụ này đã được duyệt; em hỏi thầy cô nếu cần sửa.' } }
+  if (cu && n.can_gv_duyet && !cu.quyet_dinh) return { code: 409, data: { message: 'Bài của em đang chờ thầy cô duyệt.' } }
   const luot = await moLuotLam(pool, user.hoc_sinh_id, ma, cu)
   const sk = await suKienCuaNv(pool, user.hoc_sinh_id, ma, luot)
   const batDau = sk.find((x) => x.loai === 'BAT_DAU')

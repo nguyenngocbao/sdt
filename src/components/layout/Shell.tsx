@@ -78,7 +78,7 @@ export function BangTaiKhoan({ dong }: { dong: () => void }) {
         <h3 className="text-sm font-bold text-ink">Tài khoản đăng nhập</h3>
         <button onClick={dong} aria-label="Đóng" className="rounded p-1 text-ink-mute hover:bg-slate-100"><X size={15} /></button>
       </div>
-      <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">{user.ho_ten} · {TEN_VAI_TRO[user.vai_tro]} · {user.email}</p>
+      <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">{user.ho_ten}, {TEN_VAI_TRO[user.vai_tro]}, {user.email}</p>
 
       <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 rounded-xl bg-slate-50 p-3">
         <input type="checkbox" checked={s.che_do_nghien_cuu} onChange={(e) => d({ kieu: 'BAT_CHE_DO_NGHIEN_CUU', bat: e.target.checked })} className="mt-0.5 h-4 w-4 accent-[#1f7a4d]" />
@@ -149,7 +149,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <button type="button" className="gv-back hidden lg:flex" onClick={() => di('T')}><ArrowLeft size={16} />Tất cả lớp</button>
           <span className="gv-vsep hidden lg:block" />
           <TenLop />
-          {lop && <span className="gv-meta hidden md:inline">{lop.so_hoc_sinh} em · {lop.che_do === 'DOI_CHUNG' ? 'Đối chứng' : 'Thực nghiệm'}</span>}
+          {lop && <span className="gv-meta hidden md:inline">{lop.so_hoc_sinh} em, {lop.che_do === 'DOI_CHUNG' ? 'đối chứng' : 'thực nghiệm'}</span>}
         </> : <>
           <span className="gv-logo"><span className="gv-logo-icon"><Leaf size={18} /></span><span className="hidden sm:inline">SDT 2.0</span></span>
           <nav className="gv-tnav" aria-label="Điều hướng chính">

@@ -69,18 +69,18 @@ export function KhungXuLy({ maHs, nv, conLai, dong, sauKhiLuu }: {
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="text-[20px] font-extrabold">{dl.hoc_sinh.ho_ten}</h3>
-          <p className="gv-t2">{bai ? <>{tenBai(nv.ma)} · nộp {gio(bai.thoi_diem)}{bai.thay_the_cho ? ' (nộp lại)' : ''} · {bai.so_goi_y > 0 ? `có mở ${bai.so_goi_y} gợi ý` : 'tự làm, không mở gợi ý'}</> : `${tenBai(nv.ma)} · em chưa nộp`}</p>
+          <p className="gv-t2">{bai ? <>{tenBai(nv.ma)}, nộp {gio(bai.thoi_diem)}{bai.thay_the_cho ? ' (nộp lại)' : ''}, {bai.so_goi_y > 0 ? `có mở ${bai.so_goi_y} gợi ý` : 'tự làm, không mở gợi ý'}</> : `${tenBai(nv.ma)}, em chưa nộp`}</p>
         </div>
         <button type="button" onClick={dong} aria-label="Đóng" className="grid h-11 w-11 place-items-center rounded-full text-ink-mute hover:bg-slate-100"><X size={20} /></button>
       </div>
 
       {!bai ? <Trong>Em chưa nộp bài này.</Trong> : <>
         <div className="rounded-xl bg-[#f5f8f2] px-4 py-3.5 text-[14px]"><BaiNopXem nv={nv} du_lieu={bai.du_lieu} anh={bai.anh} /></div>
-        {bai.quyet_dinh && <p className="gv-t2">{bai.quyet_dinh === 'DA_DUYET' ? 'Cô đã duyệt bài này.' : <>Cô đã yêu cầu sửa: {bai.nhan_xet}</>}</p>}
+        {bai.quyet_dinh && <p className="gv-t2">{bai.quyet_dinh === 'DA_DUYET' ? 'Đã duyệt bài này.' : <>Đã yêu cầu sửa: {bai.nhan_xet}</>}</p>}
 
         {canDuyet && (
           <section className="grid gap-2.5 rounded-xl p-4" style={{ background: '#fdf3dc', boxShadow: 'inset 0 0 0 1px #f1d9a6' }}>
-            <h4 className="text-[16px] font-bold" style={{ color: '#7a4f05' }}>Duyệt bài · em đang chờ để làm tiếp</h4>
+            <h4 className="text-[16px] font-bold" style={{ color: '#7a4f05' }}>Duyệt bài: em đang chờ để làm tiếp</h4>
             <label className="gv-label" htmlFor={`nx-${maHs}`}>Nhận xét (bắt buộc khi yêu cầu sửa)</label>
             <textarea id={`nx-${maHs}`} rows={2} value={nhanXet} onChange={(e) => setNhanXet(e.target.value)} className="gv-input min-h-[76px]" />
             <div className="flex flex-wrap justify-end gap-2.5"><button type="button" className="gv-btn is-warn" disabled={dang} onClick={() => void quyetDinh('CAN_SUA')}>Yêu cầu sửa</button><button type="button" className="gv-btn is-main" disabled={dang} onClick={() => void quyetDinh('DA_DUYET')}>{nv.ma === 'NV07' ? 'Đủ điều kiện thử tải' : 'Duyệt'}</button></div>
@@ -106,7 +106,7 @@ export function KhungXuLy({ maHs, nv, conLai, dong, sauKhiLuu }: {
                       <b>Mức {m}.</b> {CHI_BAO[o.chi_bao]?.mo_ta_muc[m]}
                     </label>))}
                 </div>
-                <label className="text-[14px] font-semibold" htmlFor={`ld-${maHs}-${o.chi_bao}`}>Vì sao cô chọn mức này</label>
+                <label className="text-[14px] font-semibold" htmlFor={`ld-${maHs}-${o.chi_bao}`}>Vì sao chọn mức này</label>
                 <textarea id={`ld-${maHs}-${o.chi_bao}`} rows={2} maxLength={1000} value={x.li_do} onChange={(e) => dat({ li_do: e.target.value })} placeholder="Em viết gì hoặc làm gì trong bài" className="gv-input min-h-[76px]" />
               </>}
             </section>)
@@ -114,7 +114,7 @@ export function KhungXuLy({ maHs, nv, conLai, dong, sauKhiLuu }: {
         {RUBRIC_LA_BAN_TAM && nghienCuu && muc.length > 0 && <KhoiLuuY>Bảng mô tả mức tạm ({RUBRIC_PHIEN_BAN}).</KhoiLuuY>}
         {muc.some((o) => !(o.trang_thai === 'DOC_LAP' || o.trang_thai === 'CO_HO_TRO') || chamLai[o.chi_bao]) && (
           <div className="flex flex-wrap items-center gap-2.5 border-t border-line pt-4">
-            <span className="gv-t2 mr-auto">{conLai > 0 ? `Còn ${conLai} em cần cô ở bài này` : 'Đây là em cuối cùng cần cô ở bài này'}</span>
+            <span className="gv-t2 mr-auto">{conLai > 0 ? `Còn ${conLai} em cần xử lý ở bài này` : 'Đây là em cuối cùng cần xử lý ở bài này'}</span>
             <button type="button" className="gv-btn" disabled={dang || !dangNhap.length} onClick={() => void luuCham(false)}>Lưu</button>
             {conLai > 0 && <button type="button" className="gv-btn is-main" disabled={dang || !dangNhap.length} onClick={() => void luuCham(true)}>Lưu và sang em tiếp</button>}
           </div>)}

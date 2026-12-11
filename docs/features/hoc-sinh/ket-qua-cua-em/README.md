@@ -11,7 +11,7 @@ Cho em xem cô đã chấm gì, được bao nhiêu điểm, và mình đã đi 
 Gọn trong khoảng một màn hình điện thoại, một cột, theo [bản thiết kế FE đã duyệt](../README.md#giao-diện-g21):
 
 - **Điểm từng phần**: 4 ô, điểm mỗi phần tối đa 2,5; "–" khi cô chưa xem xong phần đó (chỉ phần cô đã chốt, không hiện tên nhánh). Cách tính: [Chốt chặng](../../giao-vien/chot-chang/README.md).
-- **Cô nhận xét**: chỉ các mục cô đã chấm, bài mới nhất lên trước; mỗi mục có nhãn "Mức x/4" (xanh khi 3–4, vàng khi 1–2), tên mục bằng lời thường (tên ngắn trong `src/data/khbd.ts`), bài nào và lời cô ghi. Cô chưa chấm bài nào thì một dòng báo. Không hiện mã chỉ báo, không hiện mục chưa chấm.
+- **Thầy cô nhận xét**: chỉ các mục đã chấm, bài mới nhất lên trước; mỗi mục có nhãn "Mức x/4" (xanh khi 3–4, vàng khi 1–2), tên mục bằng lời thường (tên ngắn trong `src/data/khbd.ts`), bài nào và lời nhận xét. Chưa chấm bài nào thì một dòng báo "Thầy cô chưa chấm bài nào của em". Phần chưa có điểm ghi "Chưa có điểm"; em chưa xong bài nào thì "Em đã đi tới đâu" là một câu thay cho các thanh 0%. Không hiện mã chỉ báo, không hiện mục chưa chấm.
 - **Em đã đi tới đâu**: 4 thanh ngang (Hiểu vấn đề, Tìm hiểu ý tưởng, Chọn và làm cầu, Thử và cải tiến) cho tỉ lệ bài em đã nộp trong số bài em thấy ở mỗi hợp phần A–D, kèm dòng "không phải điểm số". Thay cho biểu đồ mạng nhện; dữ liệu `truc` giữ nguyên.
 
 Mọi con số tiến độ chỉ tính trên các bài em thấy được (bài cô đã mở hoặc em đã làm); không hiện tổng số bài của cả chủ đề.

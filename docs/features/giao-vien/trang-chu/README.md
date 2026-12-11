@@ -8,7 +8,8 @@ Trả lời hai câu hỏi đầu tiên của giáo viên: mình đang dạy nh�
 
 ## Cách hoạt động
 
-- **Các lớp của cô** (quản trị: mọi lớp): mỗi lớp một thẻ gồm tên, sĩ số, chế độ, đang học tới phần nào và bài nào (bài mở sau cùng), thanh số bài đã mở trên 13, số việc đang chờ. Nút "Vào lớp" mở [Tổng quan lớp](../tong-quan-lop/README.md); lớp chưa có em thì nút là "Thêm học sinh" và mở Cài đặt lớp.
+- Lời chào "Xin chào, {họ tên}", không dùng đại từ vì giáo viên có thể là thầy hoặc cô.
+- **Các lớp đang dạy** (quản trị: "Các lớp trong hệ thống", mọi lớp): mỗi lớp một thẻ gồm tên, sĩ số, chế độ, đang học tới phần nào và bài nào (bài mở sau cùng), thanh số bài đã mở trên 13, số việc đang chờ. Nút "Vào lớp" mở [Tổng quan lớp](../tong-quan-lop/README.md); lớp chưa có em thì nút là "Thêm học sinh" và mở Cài đặt lớp.
 - **Việc cần làm** của mọi lớp, mỗi dòng ghi lớp và lí do, xếp theo mức gấp:
 
   | Thứ tự | Việc | Khi nào | Bấm vào |

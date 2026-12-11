@@ -128,7 +128,7 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
     setLoi('')
     const t = thieu(man, dl, anh)
     if (t) return setLoi(`Em còn thiếu: ${t.nhan}`)
-    if (man.can_chot && !ct.cong_bo?.ket_luan) { await lamMoi(); return setLoi('Cô chưa công bố phần chốt. Em chờ cô rồi bấm lại.') }
+    if (man.can_chot && !ct.cong_bo?.ket_luan) { await lamMoi(); return setLoi('Thầy cô chưa công bố phần chốt. Em chờ một chút rồi bấm lại.') }
     setDang(true)
     try {
       const bh = man.khoi.find((b) => b.k === 'ban_hoc') as Extract<Khoi, { k: 'ban_hoc' }> | undefined
@@ -151,16 +151,16 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
     <div className="hs-wtop">
       <div className="flex items-center gap-2 lg:gap-3.5">
         <button onClick={dong} aria-label="Về danh sách bài" className="hs-wback"><ArrowLeft size={22} /></button>
-        <h1 className="hs-wtitle">{tenBaiHs(nv.ma)} · {nv.ten}</h1>
-        {conBuoc && mayTinh && <span className="hs-t3 shrink-0" role="status">Bước {buocN + 1}/{nv.buoc.length} · Màn {i + 1}/{soMan}{luuLuc && ` · đã tự lưu ${luuLuc}`}</span>}
+        <h1 className="hs-wtitle">{tenBaiHs(nv.ma)}. {nv.ten}</h1>
+        {conBuoc && mayTinh && <span className="hs-t3 shrink-0" role="status">Bước {buocN + 1}/{nv.buoc.length}, màn {i + 1}/{soMan}{luuLuc && `, đã tự lưu ${luuLuc}`}</span>}
       </div>
       {conBuoc && !mayTinh && <>
-        <div className="flex items-baseline px-1 text-[13px] text-ink-soft"><b className="text-ink">Bước {buocN + 1}/{nv.buoc.length} · {thuong(nv.buoc[buocN] ?? man.tieu_de)} · Màn {i + 1}/{soMan}</b><span className="ml-auto" role="status">{luuLuc && `đã tự lưu ${luuLuc}`}</span></div>
+        <div className="flex items-baseline px-1 text-[13px] text-ink-soft"><b className="text-ink">Bước {buocN + 1}/{nv.buoc.length}, {thuong(nv.buoc[buocN] ?? man.tieu_de)}, Màn {i + 1}/{soMan}</b><span className="ml-auto" role="status">{luuLuc && `đã tự lưu ${luuLuc}`}</span></div>
         <div className="hs-bar mx-1" role="progressbar" aria-label="Tiến độ theo màn" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={soMan}><i style={{ width: `${((i + 1) / soMan) * 100}%` }} /></div>
       </>}
       {conBuoc && mayTinh && (
         <ol className="hs-steps" aria-label="Các bước của bài">
-          {nv.buoc.map((ten, k) => <li key={k} className={k < buocN ? 'is-xong' : k === buocN ? 'is-nay' : ''} aria-current={k === buocN ? 'step' : undefined}>{k + 1} · {thuong(ten)}</li>)}
+          {nv.buoc.map((ten, k) => <li key={k} className={k < buocN ? 'is-xong' : k === buocN ? 'is-nay' : ''} aria-current={k === buocN ? 'step' : undefined}>{k + 1}. {thuong(ten)}</li>)}
         </ol>)}
     </div>)
 
@@ -174,23 +174,23 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
     const b = ct.bai_nop
     const duocSua = ct.trang_thai === 'CAN_SUA' || (ct.trang_thai === 'DA_NOP' && !nv.can_gv_duyet)
     const chamBai = (hs?.chi_bao ?? []).filter((o) => o.ma_nv === ma && o.muc !== null && (o.trang_thai === 'DOC_LAP' || o.trang_thai === 'CO_HO_TRO'))
-    const tieuDe = che === 'xong' ? `Em đã nộp ${tenBaiHs(ma).toLowerCase()}` : ct.trang_thai === 'CAN_SUA' ? 'Cô nhắc em sửa bài này' : `${tenBaiHs(ma)} em đã nộp`
-    const mo = ct.trang_thai === 'CHO_DUYET' ? 'Cô sẽ xem bài của em. Cô duyệt xong thì bài tiếp theo mới mở.' : ct.trang_thai === 'CAN_SUA' ? 'Em đọc nhận xét của cô rồi sửa và nộp lại. Bản cũ vẫn được giữ.' : null
+    const tieuDe = che === 'xong' ? `Em đã nộp ${tenBaiHs(ma).toLowerCase()}` : ct.trang_thai === 'CAN_SUA' ? 'Thầy cô nhắc em sửa bài này' : `${tenBaiHs(ma)} em đã nộp`
+    const mo = ct.trang_thai === 'CHO_DUYET' ? 'Thầy cô sẽ xem bài của em. Duyệt xong thì bài tiếp theo mới mở.' : ct.trang_thai === 'CAN_SUA' ? 'Em đọc nhận xét của thầy cô rồi sửa và nộp lại. Bản cũ vẫn được giữ.' : null
     return (
       <>{dauTrang(false)}
         <div className="hs-card grid justify-items-center gap-2.5 p-5 text-center">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-[#edf6e7] text-[#176c3e]"><Check size={30} /></span>
           <b className="text-[20px]">{tieuDe}</b>
           {mo && <p className="hs-t2">{mo}</p>}
-          {ct.trang_thai === 'CHO_DUYET' && <span className="hs-pill duong">Chờ cô duyệt</span>}
+          {ct.trang_thai === 'CHO_DUYET' && <span className="hs-pill duong">Chờ duyệt</span>}
           {b && b.so_goi_y > 0 && <span className="hs-pill tim">Có xin {b.so_goi_y} gợi ý</span>}
         </div>
-        {b?.nhan_xet && <p className="hs-note-vang"><b>Cô nhận xét:</b> {b.nhan_xet}</p>}
+        {b?.nhan_xet && <p className="hs-note-vang"><b>Thầy cô nhận xét:</b> {b.nhan_xet}</p>}
         {chamBai.length > 0 && (
-          <div className="hs-card grid gap-2 p-3.5"><b className="text-[15px]">Cô chấm bài này</b>
-            {chamBai.map((o) => <div key={o.chi_bao} className="flex items-start gap-2"><span className={`hs-pill flex-none ${o.muc! >= 3 ? 'xanh' : 'vang'}`}>Mức {o.muc}/4</span><span className="hs-t2">{tenChiBao(o.chi_bao)}{o.li_do ? ` · “${o.li_do}”` : ''}</span></div>)}
+          <div className="hs-card grid gap-2 p-3.5"><b className="text-[15px]">Thầy cô chấm bài này</b>
+            {chamBai.map((o) => <div key={o.chi_bao} className="flex items-start gap-2"><span className={`hs-pill flex-none ${o.muc! >= 3 ? 'xanh' : 'vang'}`}>Mức {o.muc}/4</span><span className="hs-t2">{tenChiBao(o.chi_bao)}{o.li_do ? `, “${o.li_do}”` : ''}</span></div>)}
           </div>)}
-        {ct.gop_y.length > 0 && <div className="hs-note-tim"><span><b>Bạn góp ý:</b> {ct.gop_y.flatMap((g) => Object.values(g)).join(' · ')}</span></div>}
+        {ct.gop_y.length > 0 && <div className="hs-note-tim"><span><b>Bạn góp ý:</b> {ct.gop_y.flatMap((g) => Object.values(g)).join('; ')}</span></div>}
         {b && <details className="hs-card group overflow-hidden"><summary className="flex h-14 cursor-pointer list-none items-center px-4 text-[15px] font-semibold">Bài em đã nộp<span className="hs-t3 ml-auto group-open:hidden">xem ▾</span></summary><div className="border-t border-line p-4"><BaiNopXem nv={nv} du_lieu={b.du_lieu} anh={b.anh} /></div></details>}
         <div className="hs-dock">
           {duocSua && <button type="button" className="hs-btn is-line is-sm" onClick={() => { maGui.current = `${ma}-${Date.now()}`; setI(0); setChe('lam'); void batDauNv(ma).then(lamMoi) }}>Sửa và nộp bản mới</button>}
@@ -236,11 +236,11 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
       case 'ket_qua_tu_kiem': return ct.tu_kiem ? (
         <div key={j} className="space-y-2"><p className="text-[14px] font-bold text-ink">Em đúng {ct.tu_kiem.so_dung}/{ct.tu_kiem.tong} câu</p>
           {ct.tu_kiem.cau.map((c) => <div key={c.khoa} className={`rounded-xl border px-3 py-2 text-[13px] ${c.dung ? TONE.xanh : TONE.vang}`}><b>{c.dung ? '✓' : '↻ Xem lại:'}</b> {c.cau}{!c.dung && ct.goi_y.bat && <span className="mt-0.5 block">{c.goi_y}</span>}</div>)}</div>) : <p key={j} className="text-[13px] text-ink-mute">Chưa có kết quả tự kiểm.</p>
-      case 'hai_du_doan': return <div key={j} className="grid gap-2 sm:grid-cols-2">{ct.cong_bo?.du_doan.length ? ct.cong_bo.du_doan.map((x, n) => <div key={n} className="rounded-xl border border-line bg-sky p-3 text-[13px]"><p className="font-bold text-ink">Dự đoán {n + 1} (ẩn tên): {x.mau}</p><p className="mt-1 text-ink-soft">{x.li_do}</p></div>) : <p className="text-[13px] text-ink-mute sm:col-span-2">Cô chưa chiếu hai dự đoán. Em vẫn ghi ý của mình trước.</p>}</div>
-      case 'chot': return ct.cong_bo?.ket_luan ? <div key={j} className="rounded-xl border border-brand-200 bg-brand-50 p-3"><p className="text-[12px] font-bold uppercase text-brand-700">Phần cô chốt</p><p className="mt-1 whitespace-pre-wrap text-[14px] text-ink">{ct.cong_bo.ket_luan}</p></div> : <div key={j} className="rounded-xl border border-dashed border-line p-4 text-center text-[13px] text-ink-soft">Đang chờ cô công bố phần chốt. <button type="button" className="font-semibold text-brand-700 underline" onClick={lamMoi}>Tải lại</button></div>
+      case 'hai_du_doan': return <div key={j} className="grid gap-2 sm:grid-cols-2">{ct.cong_bo?.du_doan.length ? ct.cong_bo.du_doan.map((x, n) => <div key={n} className="rounded-xl border border-line bg-sky p-3 text-[13px]"><p className="font-bold text-ink">Dự đoán {n + 1} (ẩn tên): {x.mau}</p><p className="mt-1 text-ink-soft">{x.li_do}</p></div>) : <p className="text-[13px] text-ink-mute sm:col-span-2">Thầy cô chưa chiếu hai dự đoán. Em vẫn ghi ý của mình trước.</p>}</div>
+      case 'chot': return ct.cong_bo?.ket_luan ? <div key={j} className="rounded-xl border border-brand-200 bg-brand-50 p-3"><p className="text-[12px] font-bold uppercase text-brand-700">Phần chốt kiến thức</p><p className="mt-1 whitespace-pre-wrap text-[14px] text-ink">{ct.cong_bo.ket_luan}</p></div> : <div key={j} className="rounded-xl border border-dashed border-line p-4 text-center text-[13px] text-ink-soft">Đang chờ thầy cô công bố phần chốt. <button type="button" className="font-semibold text-brand-700 underline" onClick={lamMoi}>Tải lại</button></div>
       case 'ban_hoc': {
         const bh = ct.ban_hoc
-        if (!bh) return <p key={j} className="rounded-xl border border-dashed border-line p-4 text-[13px] text-ink-soft">Chưa có bạn nào nộp sản phẩm. Em có thể đi tiếp; cô sẽ góp ý trực tiếp.</p>
+        if (!bh) return <p key={j} className="rounded-xl border border-dashed border-line p-4 text-[13px] text-ink-soft">Chưa có bạn nào nộp sản phẩm. Em có thể đi tiếp; thầy cô sẽ góp ý trực tiếp.</p>
         const nguon = dm.find((x) => x.ma === (ma === 'NV09' ? 'NV08' : ma)) ?? nv   // danh mục học sinh chỉ có bài em thấy (G17)
         return <div key={j} className="space-y-3"><div className="student-evidence rounded-xl border border-line bg-slate-50 p-4"><p className="mb-2 text-[12px] font-bold uppercase text-brand-700">Sản phẩm của một bạn (ẩn tên)</p>
           <BaiNopXem nv={nguon} du_lieu={bh.san_pham.du_lieu} anh={bh.san_pham.anh} chi={ma === 'NV06' ? ['ban_ve_1', 'cach_che_tao', 'ly_do_ca_nhan'] : ma === 'NV09' ? ['anh_sau', 'cac_muc', 'hien_tuong'] : ['thay_doi_gi', 'bang_chung', 'gioi_han']} /></div>
@@ -250,12 +250,12 @@ export function Wizard({ ma, dm, dong, xong }: { ma: string; dm: NvDanhMuc[]; do
         const nhanO = Object.fromEntries((nv.man.flatMap((m) => m.khoi).find((x) => x.k === 'ban_hoc') as Extract<Khoi, { k: 'ban_hoc' }> | undefined)?.o ?? [])
         return <div key={j} className="space-y-2">{ct.gop_y.length ? ct.gop_y.map((g, n) => <div key={n} className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-[13px] text-violet-900"><b>Bạn {n + 1}</b>{Object.entries(g).map(([k, v]) => <p key={k}><span className="text-violet-700">{nhanO[k] ?? k}:</span> {v}</p>)}</div>) : <p className="rounded-xl border border-dashed border-line p-3 text-[13px] text-ink-soft">Chưa có bạn nào góp ý bài của em. <button type="button" className="font-semibold text-brand-700 underline" onClick={lamMoi}>Tải lại</button></p>}</div>
       }
-      case 'phan_hoi_gv': return ct.bai_nop?.nhan_xet ? <p key={j} className="rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><b>Cô nhận xét:</b> {ct.bai_nop.nhan_xet}</p> : null
+      case 'phan_hoi_gv': return ct.bai_nop?.nhan_xet ? <p key={j} className="rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><b>Thầy cô nhận xét:</b> {ct.bai_nop.nhan_xet}</p> : null
       case 'so_sanh_lan': {
         const lan = (x: DuLieu | undefined) => { const m = (x?.cac_muc as Record<string, string | number>[] | undefined) ?? []; const on = m.filter((d) => d.du_gio === 'Có').map((d) => Number(d.tai)); return { cao: on.length ? `${Math.max(...on)} g` : '—', hong: [...new Set(m.map((d) => d.hien_tuong).filter((h) => h !== 'Ổn định'))].join(', ') || '—' } }
         const m1 = ct.lien_quan.NV08?.du_lieu, m2 = ma === 'NV11B' ? dl : ct.lien_quan.NV11B?.du_lieu
         const a = lan(m1), c = lan(m2)
-        const vatLieu = (g: unknown, k: unknown) => (g === undefined ? '—' : `${g} tờ · ${k ?? '?'} cm`)
+        const vatLieu = (g: unknown, k: unknown) => (g === undefined ? '—' : `${g} tờ, ${k ?? '?'} cm`)
         const nv07 = ct.lien_quan.NV07?.du_lieu
         return <table key={j} className="w-full text-[13px]"><thead><tr className="border-b border-line text-left text-ink-soft"><th className="py-1.5">Chỉ số</th><th>Lần 1</th><th>Lần 2</th></tr></thead><tbody>
           {[['Tải giữ ổn định cao nhất', a.cao, c.cao], ['Hiện tượng', a.hong, c.hong], ...(nv07 ? [['Vật liệu', vatLieu(nv07.giay_thuc, nv07.keo_thuc), vatLieu(m2?.giay_thuc, m2?.keo_thuc)]] : [])].map(([x, y, z]) => <tr key={x} className="border-b border-line/60"><td className="py-1.5 font-semibold">{x}</td><td>{y}</td><td>{z}</td></tr>)}

@@ -12,7 +12,7 @@ const ANH = {
 const GOC: Record<string, keyof typeof ANH> = { phang_mau: 'phang', gap_mau: 'gap', ong_mau: 'ong', hop_mau: 'hop' }
 
 const TEN: Record<string, string> = {
-  phang: 'Mẫu A · giấy phẳng', gap: 'Mẫu B · giấy gấp nếp', phang_tai: 'Mẫu phẳng khi đặt tải', gap_tai: 'Mẫu gấp nếp khi đặt tải',
+  phang: 'Mẫu A: giấy phẳng', gap: 'Mẫu B: giấy gấp nếp', phang_tai: 'Mẫu phẳng khi đặt tải', gap_tai: 'Mẫu gấp nếp khi đặt tải',
   phang_mau: 'Phẳng', gap_mau: 'Gấp nếp', ong: 'Cuộn ống', hop: 'Tiết diện hộp', ong_mau: 'Ống', hop_mau: 'Hộp', gian: 'Cầu giàn giấy',
 }
 

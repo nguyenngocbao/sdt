@@ -33,5 +33,5 @@ export async function changBiKhoa(db, maHs, ma) {
   if (!so || so === 1) return null
   if ((await changMoCuaEm(db, maHs)).mo[so]) return null
   const truoc = CHANG[so - 2]
-  return { code: 423, data: { message: `Chặng ${so} mở khi cô xem xong chặng ${so - 1}.`, ma: 'CHUA_MO_CHANG', chang: so, can_chot: truoc.chot } }
+  return { code: 423, data: { message: `Chặng ${so} mở khi thầy cô xem xong chặng ${so - 1}.`, ma: 'CHUA_MO_CHANG', chang: so, can_chot: truoc.chot } }
 }

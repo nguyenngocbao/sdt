@@ -50,8 +50,8 @@ export function PopupTaoLop({ dong, taoXong }: { dong: () => void; taoXong: (lop
   const tao = async (e: FormEvent) => {
     e.preventDefault()
     const l: typeof loi = {}
-    if (!truong.trim()) l.truong = 'Cô chọn hoặc nhập tên trường.'
-    if (!lop.trim()) l.lop = 'Cô nhập tên lớp, ví dụ 10A2.'
+    if (!truong.trim()) l.truong = 'Chọn hoặc nhập tên trường.'
+    if (!lop.trim()) l.lop = 'Nhập tên lớp, ví dụ 10A2.'
     setLoi(l)
     if (l.truong || l.lop) { (l.truong ? oTruong.current : oLop.current)?.focus(); return }
     setDang(true)
@@ -75,7 +75,7 @@ export function PopupTaoLop({ dong, taoXong }: { dong: () => void; taoXong: (lop
               <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-mute" />
               {moMenu && (goiY.length > 0 || coThem) && (
                 <div id="goi-y-truong" className="gv-menu" role="listbox">
-                  {goiY.length > 0 && <small>Trường cô đã dùng</small>}
+                  {goiY.length > 0 && <small>Trường đã dùng</small>}
                   {goiY.map((t) => <button type="button" key={t} role="option" aria-selected={t === truong} className={t === truong ? 'is-on' : ''} onClick={() => { setTruong(t); setMoMenu(false) }}>{t}</button>)}
                   {coThem && <><small>Chưa có trường này?</small><button type="button" onClick={() => { setTruong(truong.trim()); setMoMenu(false) }}>＋ Thêm “{truong.trim()}”</button></>}
                 </div>)}
@@ -109,7 +109,7 @@ export function PopupTaoLop({ dong, taoXong }: { dong: () => void; taoXong: (lop
               </div>)}
           </div>
 
-          <p className="text-[13px] text-ink-mute">Tạo xong, cô thêm học sinh ở màn Cài đặt lớp.</p>
+          <p className="text-[13px] text-ink-mute">Tạo xong, thêm học sinh ở màn Cài đặt lớp.</p>
           {loi.chung && <p role="alert" className="gv-err">{loi.chung}</p>}
           <div className="grid grid-cols-[1fr_2fr] gap-2.5 sm:flex sm:justify-end">
             <button type="button" className="gv-btn" onClick={dong}>Hủy</button>

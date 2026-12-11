@@ -41,7 +41,7 @@ export function ONhap({ t, dl, anh, dat, datAnh, khoa, baoLoi }: { t: TruongNv; 
       <div className="flex gap-2">{[1, 2, 3, 4, 5].map((x) => (
         <label key={x} className={`grid h-11 w-11 cursor-pointer place-items-center rounded-full text-sm font-bold ring-1 ${v === x ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-slate-300'}`}>
           <input type="radio" name={id} checked={v === x} onChange={() => dat(x)} className="sr-only" />{x}</label>))}</div>
-      <p className="mt-1 text-[11.5px] text-ink-mute">1 = chưa chắc · 5 = rất chắc</p></fieldset>)
+      <p className="mt-1 text-[11.5px] text-ink-mute">1 là chưa chắc, 5 là rất chắc</p></fieldset>)
 
   if (t.loai === 'so') return (
     <label className="block">{nhan}<input type="number" inputMode="numeric" disabled={khoa} min={t.min} max={t.max} value={(v as number | undefined) ?? ''} onChange={(e) => dat(e.target.value === '' ? undefined : Number(e.target.value))} className="field !w-40" />

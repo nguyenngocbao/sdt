@@ -35,8 +35,8 @@ export async function docFile(file: File): Promise<string[][]> {
       const data = await readSheet(file)
       return data.map((r) => r.map((c) => (c === null || c === undefined ? '' : c instanceof Date ? c.toISOString().slice(0, 10) : String(c))))
     }
-  } catch { throw new Error('Không đọc được file này. Cô kiểm tra lại file hoặc tải file mẫu.') }
-  if (ten.endsWith('.xls')) throw new Error('File .xls cũ chưa đọc được. Cô lưu lại thành .xlsx rồi chọn lại.')
+  } catch { throw new Error('Không đọc được file này. Kiểm tra lại file hoặc tải file mẫu.') }
+  if (ten.endsWith('.xls')) throw new Error('File .xls cũ chưa đọc được. Lưu lại thành .xlsx rồi chọn lại.')
   throw new Error('Chỉ nhận file .xlsx hoặc .csv.')
 }
 

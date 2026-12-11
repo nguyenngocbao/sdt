@@ -78,7 +78,7 @@ function CotBai({ mb, chonThat, doiChon, viecTheoBai }: { mb: DuLieuMoBai; chonT
     <nav aria-label="Các bài theo phần" className="gv-card gv-list lg:sticky lg:top-[88px]">
       {mb.chang.map((c) => (
         <div key={c.so}>
-          <p className="gv-list-ph">Phần {c.so} · {TEN_PHAN_NGAN[c.so]}</p>
+          <p className="gv-list-ph">Phần {c.so}. {TEN_PHAN_NGAN[c.so]}</p>
           {c.nv.map((ma) => {
             const b = mb.bai.find((x) => x.ma === ma)!
             const xong = b.mo && mb.si_so > 0 && b.so_da_nop >= mb.si_so
@@ -105,10 +105,10 @@ function OChonHep({ mb, chonThat, doiChon, viecTheoBai }: { mb: DuLieuMoBai; cho
       <select id="chon-bai-hep" className="gv-input font-bold" value={chonThat.kieu === 'bai' ? `bai:${chonThat.ma}` : `chot:${chonThat.chot}`}
         onChange={(e) => { const [k, v] = e.target.value.split(':'); doiChon(k === 'bai' ? { kieu: 'bai', ma: v } : { kieu: 'chot', chot: v as MaChot }) }}>
         {mb.chang.map((c) => (
-          <optgroup key={c.so} label={`Phần ${c.so} · ${TEN_PHAN[c.so]}`}>
+          <optgroup key={c.so} label={`Phần ${c.so}. ${TEN_PHAN[c.so]}`}>
             {c.nv.flatMap((ma) => {
               const b = mb.bai.find((x) => x.ma === ma)!, n = viecTheoBai.get(ma) ?? 0
-              const o = [<option key={ma} value={`bai:${ma}`}>{tenBai(ma)} · {b.ten}{b.mo ? '' : ' (chưa mở)'}{n ? ` · ${n} việc` : ''}</option>]
+              const o = [<option key={ma} value={`bai:${ma}`}>{tenBai(ma)}. {b.ten}{b.mo ? '' : ' (chưa mở)'}{n ? `, ${n} việc` : ''}</option>]
               if (ma === 'NV02' && mb.ap_dung_chot) o.push(<option key="NHANH" value="chot:NHANH">{TEN_KET_QUA.NHANH}</option>)
               return o
             })}
@@ -161,11 +161,11 @@ function ChiTietBai({ ma, mb, dm, cotBai, oChon, sauKhiDoi, sangBai, viecTheoBai
     <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-[22px]">
       <div className="hidden gap-3 lg:grid">
         <button type="button" onClick={() => chonEm(null)} className="gv-card px-4 py-3.5 text-left hover:bg-[#f8fbf5]">
-          <span className="gv-t2 flex items-center gap-1"><ArrowLeft size={15} />{tenBai(ma)} · {b.ten}</span>
-          <span className="mt-0.5 block text-[14px] font-semibold">Cần cô {nv.can_gv_duyet ? 'duyệt, chấm' : 'chấm'} · {hangCho.length} em</span>
+          <span className="gv-t2 flex items-center gap-1"><ArrowLeft size={15} />{tenBai(ma)}. {b.ten}</span>
+          <span className="mt-0.5 block text-[14px] font-semibold">Cần {nv.can_gv_duyet ? 'duyệt, chấm' : 'chấm'}, {hangCho.length} em</span>
         </button>
         <ul className="gv-card overflow-hidden">
-          {hangChoHien.length === 0 && <li className="gv-row gv-t2">Không còn em nào cần cô ở bài này.</li>}
+          {hangChoHien.length === 0 && <li className="gv-row gv-t2">Không còn em nào cần xử lý ở bài này.</li>}
           {hangChoHien.map((h) => (
             <li key={h.ma}><button type="button" onClick={() => chonEm(h.ma)} className="gv-row w-full text-left" style={h.ma === em ? { background: '#edf6e7' } : undefined}>
               <span className="min-w-0 flex-1 truncate" style={{ fontWeight: h.ma === em ? 700 : 600, color: h.ma === em ? '#0f4e2d' : undefined }}>{h.ho_ten}</span>
@@ -187,9 +187,9 @@ function ChiTietBai({ ma, mb, dm, cotBai, oChon, sauKhiDoi, sangBai, viecTheoBai
         <div className="gv-card grid gap-3 px-[22px] py-5">
           <div className="flex flex-wrap items-start gap-4">
             <div className="min-w-[14rem] flex-1">
-              <p className="gv-t2">{tenBai(ma)}{s.che_do_nghien_cuu ? ` (${ma})` : ''} · Phần {b.chang} · {b.mo ? `đang mở${b.thoi_diem ? ` từ ${ngay(b.thoi_diem)}` : ''}` : 'chưa mở cho lớp'}</p>
+              <p className="gv-t2">{tenBai(ma)}{s.che_do_nghien_cuu ? ` (${ma})` : ''}, Phần {b.chang}, {b.mo ? `đang mở${b.thoi_diem ? ` từ ${ngay(b.thoi_diem)}` : ''}` : 'chưa mở cho lớp'}</p>
               <h2 className="gv-title">{b.ten}</h2>
-              <p className="gv-t2">{b.noi_lam} · {b.phut} phút{b.can_gv_duyet ? ' · cô duyệt rồi em mới làm bài sau' : ''}{x?.bai.chi_bao.length ? ` · cô chấm ${x.bai.chi_bao.length} mục` : ''}</p>
+              <p className="gv-t2">{b.noi_lam}, {b.phut} phút{b.can_gv_duyet ? ', duyệt rồi em mới làm bài sau' : ''}{x?.bai.chi_bao.length ? `, chấm ${x.bai.chi_bao.length} mục` : ''}</p>
             </div>
             <div className="grid justify-items-start gap-2 sm:justify-items-end">
               {!b.mo ? <button type="button" className="gv-btn is-main" disabled={dang} onClick={() => void doiMo(ma, true)}>Mở bài cho lớp</button>
@@ -202,7 +202,7 @@ function ChiTietBai({ ma, mb, dm, cotBai, oChon, sauKhiDoi, sangBai, viecTheoBai
           </div>
           {b.mo && <div className="flex items-center gap-3"><div className="gv-bar flex-1"><i style={{ width: `${mb.si_so ? Math.round((b.so_da_nop / mb.si_so) * 100) : 0}%` }} /></div><span className="text-[14px] font-semibold tabular-nums">{b.so_da_nop}/{mb.si_so} đã nộp</span></div>}
           {!b.mo && <p className="gv-t2">Bài chưa mở cho lớp: học sinh chưa thấy bài này.</p>}
-          {soChuaThay > 0 && <p className="gv-t2">{soChuaThay} em chưa thấy bài này: chưa được xác nhận ở kết quả phần trước, hoặc bài trước cần cô duyệt.</p>}
+          {soChuaThay > 0 && <p className="gv-t2">{soChuaThay} em chưa thấy bài này: chưa được xác nhận ở kết quả phần trước, hoặc bài trước chưa được duyệt.</p>}
           {xemDe && nv && <div className="rounded-xl bg-[#f5f8f2] p-4 text-[14px]"><p>{nv.mo_ta}</p><ol className="mt-2 list-decimal pl-5 text-ink-soft">{nv.buoc.map((y, i) => <li key={i}>{y}</li>)}</ol></div>}
           {ma === 'NV03' && <div>
             <button type="button" onClick={() => setMoCongBo((v) => !v)} aria-expanded={moCongBo} className="gv-btn is-sm"><Megaphone size={15} />Chiếu dự đoán và công bố cho lớp{moCongBo ? <ChevronDown size={15} /> : <ChevronRight size={15} />}</button>
@@ -211,12 +211,12 @@ function ChiTietBai({ ma, mb, dm, cotBai, oChon, sauKhiDoi, sangBai, viecTheoBai
 
         {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
         <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap" role="group" aria-label="Lọc học sinh">
-          {([['tat-ca', 'Tất cả'], ['can-co', 'Cần cô'], ['da-nop', 'Đã nộp'], ['dang-lam', 'Đang làm'], ['chua-lam', 'Chưa làm']] as [Loc, string][]).map(([k, nhan]) => (
+          {([['tat-ca', 'Tất cả'], ['can-co', 'Cần xử lý'], ['da-nop', 'Đã nộp'], ['dang-lam', 'Đang làm'], ['chua-lam', 'Chưa làm']] as [Loc, string][]).map(([k, nhan]) => (
             <button key={k} type="button" onClick={() => doiLoc(k)} aria-pressed={loc === k} className={`gv-chip ${k === 'can-co' && dem[k] && loc !== k ? 'is-vang' : ''}`}>{nhan} {dem[k]}</button>))}
         </div>
         {!x ? <Trong>Đang tải danh sách em…</Trong> : (
           <ul className="gv-card">
-            {ds.filter(hop).length === 0 && <li className="gv-row gv-t2">{loc === 'can-co' ? <span>Không còn em nào cần cô ở bài này.{baiKhacCoViec && <> <button type="button" className="gv-link" onClick={() => sangBai(baiKhacCoViec)}>Sang {tenBai(baiKhacCoViec)}</button> còn việc.</>}</span> : 'Không có em nào.'}</li>}
+            {ds.filter(hop).length === 0 && <li className="gv-row gv-t2">{loc === 'can-co' ? <span>Không còn em nào cần xử lý ở bài này.{baiKhacCoViec && <> <button type="button" className="gv-link" onClick={() => sangBai(baiKhacCoViec)}>Sang {tenBai(baiKhacCoViec)}</button> còn việc.</>}</span> : 'Không có em nào.'}</li>}
             {ds.filter(hop).map((h) => <DongEm key={h.ma} h={h} chon={() => chonEm(h.ma)} />)}
           </ul>)}
       </div>
@@ -226,10 +226,10 @@ function ChiTietBai({ ma, mb, dm, cotBai, oChon, sauKhiDoi, sangBai, viecTheoBai
 function DongEm({ h, chon }: { h: EmTheoBai; chon: () => void }) {
   const daCham = h.cham.filter((o) => o.muc !== null)
   let trangThai: ReactNode
-  if (h.can_co === 'DUYET') trangThai = <span className="gv-pill vang">Chờ cô duyệt</span>
-  else if (h.can_co === 'CHAM') trangThai = <span className="gv-pill vang">Cần cô chấm{h.so_lan_nop > 1 ? ' · nộp lại' : ''}</span>
+  if (h.can_co === 'DUYET') trangThai = <span className="gv-pill vang">Chờ duyệt</span>
+  else if (h.can_co === 'CHAM') trangThai = <span className="gv-pill vang">Cần chấm{h.so_lan_nop > 1 ? ', nộp lại' : ''}</span>
   else if (h.trang_thai === 'CAN_SUA') trangThai = <span className="gv-t2">Đang sửa theo nhận xét</span>
-  else if (h.trang_thai !== 'CHUA_NOP') trangThai = daCham.length ? <span className="gv-pill xanh">{daCham.map((o) => `Mức ${o.muc}`).join(' · ')}</span> : <span className="gv-pill xanh">Đã nộp{h.trang_thai === 'DA_DUYET' ? ' · đã duyệt' : ''}</span>
+  else if (h.trang_thai !== 'CHUA_NOP') trangThai = daCham.length ? <span className="gv-pill xanh">{daCham.map((o) => `Mức ${o.muc}`).join(', ')}</span> : <span className="gv-pill xanh">Đã nộp{h.trang_thai === 'DA_DUYET' ? ', đã duyệt' : ''}</span>
   else trangThai = <span className="gv-t2">{!h.hien ? 'Chưa thấy bài' : h.dang_lam ? 'Đang làm' : 'Chưa bắt đầu'}</span>
   const nut = h.can_co === 'DUYET' ? 'Duyệt' : h.can_co === 'CHAM' ? 'Chấm' : h.trang_thai !== 'CHUA_NOP' ? 'Xem' : null
   return (

@@ -23,8 +23,8 @@ export function ManT_TrangChu() {
     <div className="mx-auto grid max-w-[1120px] gap-7">
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="gv-h1">Chào {laGv ? 'cô ' : ''}{user?.ho_ten}</h1>
-          {x && <p className="gv-sub mt-1">{x.lop.length} lớp · {x.viec.length ? `${x.viec.length} việc đang chờ${laGv ? ' cô' : ''}` : 'không có việc đang chờ'}</p>}
+          <h1 className="gv-h1">Xin chào, {user?.ho_ten}</h1>
+          {x && <p className="gv-sub mt-1">{x.lop.length} lớp, {x.viec.length ? `${x.viec.length} việc đang chờ` : 'không có việc đang chờ'}</p>}
         </div>
         <button type="button" className="gv-btn" onClick={() => setMoForm(true)}><Plus size={16} />Tạo lớp mới</button>
       </div>
@@ -33,7 +33,7 @@ export function ManT_TrangChu() {
 
       {!x ? <Trong>Đang tải…</Trong> : <>
         <section className="grid gap-3">
-          <h2 className="gv-h2">Các lớp của {laGv ? 'cô' : 'hệ thống'}</h2>
+          <h2 className="gv-h2">{laGv ? 'Các lớp đang dạy' : 'Các lớp trong hệ thống'}</h2>
           {x.lop.length === 0 ? <Trong>Chưa có lớp nào. Bấm “Tạo lớp mới” để bắt đầu.</Trong> : (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{x.lop.map((l) => <li key={l.id}><TheLop l={l} vao={() => vao(l.id, l.si_so ? 'O' : 'F')} /></li>)}</ul>)}
         </section>
@@ -51,10 +51,10 @@ function TheLop({ l, vao }: { l: LopTrangChu; vao: () => void }) {
   return (
     <div className="gv-card grid h-full gap-2.5 p-5" style={l.si_so ? undefined : { borderStyle: 'dashed' }}>
       <div className="flex items-start justify-between gap-2">
-        <div><h3 className="text-[20px] font-extrabold">{l.ten}</h3><p className="gv-t2">{l.si_so} em · {l.che_do === 'DOI_CHUNG' ? 'Đối chứng' : 'Thực nghiệm'}</p></div>
+        <div><h3 className="text-[20px] font-extrabold">{l.ten}</h3><p className="gv-t2">{l.si_so} em, {l.che_do === 'DOI_CHUNG' ? 'đối chứng' : 'thực nghiệm'}</p></div>
         {l.so_viec > 0 && <span className="gv-pill vang">{l.so_viec} việc</span>}
       </div>
-      <p className="text-[14px]">{l.bai_dang_hoc ? <>Đang học: <b>Phần {l.bai_dang_hoc.chang} · {tenBai(l.bai_dang_hoc.ma)}</b></> : <span className="text-ink-mute">{l.si_so ? 'Chưa mở bài nào' : 'Chưa có học sinh'}</span>}</p>
+      <p className="text-[14px]">{l.bai_dang_hoc ? <>Đang học: <b>Phần {l.bai_dang_hoc.chang}, {tenBai(l.bai_dang_hoc.ma)}</b></> : <span className="text-ink-mute">{l.si_so ? 'Chưa mở bài nào' : 'Chưa có học sinh'}</span>}</p>
       <div className="gv-bar" aria-label={`Đã mở ${l.so_bai_mo}/${l.tong_bai} bài`}><i style={{ width: `${Math.round((l.so_bai_mo / l.tong_bai) * 100)}%` }} /></div>
       <div className="mt-1 flex justify-end">{l.si_so ? <button type="button" className="gv-btn is-main is-sm" onClick={vao}>Vào lớp</button> : <button type="button" className="gv-btn is-sm" onClick={vao}>Thêm học sinh</button>}</div>
     </div>)
@@ -67,7 +67,7 @@ const LOAI: Record<ViecTrangChu['loai'], { nhan: string; mau: string }> = {
 function DongViec({ v, vao }: { v: ViecTrangChu; vao: (lop: string, man?: ManHinh, tham_so?: Record<string, string>) => void }) {
   let chinh: string, phu: string, nut: string, di: () => void
   switch (v.loai) {
-    case 'DUYET': chinh = `${tenBai(v.ma_nv)} của ${v.ho_ten}${v.nop_lai ? ' (nộp lại)' : ''}`; phu = 'em đang chờ cô duyệt để làm tiếp'; nut = 'Duyệt'; di = () => vao(v.lop_id, 'P', { bai: v.ma_nv, em: v.ma_hs }); break
+    case 'DUYET': chinh = `${tenBai(v.ma_nv)} của ${v.ho_ten}${v.nop_lai ? ' (nộp lại)' : ''}`; phu = 'em đang chờ duyệt để làm tiếp'; nut = 'Duyệt'; di = () => vao(v.lop_id, 'P', { bai: v.ma_nv, em: v.ma_hs }); break
     case 'KET_QUA_PHAN': chinh = `${TEN_KET_QUA[v.chot]}: chọn hướng đi cho em`; phu = `${v.so_em} em đã xong ${tenBai(v.nv_moc)}`; nut = 'Xem'; di = () => vao(v.lop_id, 'P', { chot: v.chot }); break
     case 'CHAM': chinh = `Chấm ${v.so} mục bài đã nộp`; phu = v.ma_nv.map(tenBai).join(', '); nut = 'Chấm'; di = () => vao(v.lop_id, 'P', { bai: v.ma_nv[0], loc: 'can-co' }); break
     case 'MO_BAI': chinh = v.dau_tien ? `Mở ${tenBai(v.ma_nv)} cho lớp` : `Mở ${tenBai(v.ma_nv)} cho tiết tới`; phu = v.dau_tien ? 'lớp chưa có bài nào để làm' : 'cả lớp đã nộp bài trước'; nut = 'Mở bài'; di = () => vao(v.lop_id, 'P', { bai: v.ma_nv }); break
@@ -76,7 +76,7 @@ function DongViec({ v, vao }: { v: ViecTrangChu; vao: (lop: string, man?: ManHin
   const l = LOAI[v.loai]
   return <>
     <span className={`gv-pill ${l.mau} w-[72px] shrink-0 justify-center`}>{l.nhan}</span>
-    <span className="min-w-0 flex-1"><span className="block font-semibold">{chinh}</span><span className="gv-t2 block">{v.lop_ten} · {phu}</span></span>
+    <span className="min-w-0 flex-1"><span className="block font-semibold">{chinh}</span><span className="gv-t2 block">{v.lop_ten}, {phu}</span></span>
     <button type="button" className={`gv-btn is-sm ${v.loai === 'DUYET' ? 'is-main' : ''}`} onClick={di}>{nut}</button>
   </>
 }

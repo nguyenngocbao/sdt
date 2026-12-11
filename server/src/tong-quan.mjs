@@ -27,7 +27,7 @@ export async function tongQuan(db, maHs, { choHocSinh = false } = {}) {
   const coHoTro = daNop.filter((x) => x.ho_tro === 'CO_HO_TRO').length
   const canhBao = []
   if (!td.khao_sat) canhBao.push({ loai: 'KHAO_SAT', muc: 'nhac', noi_dung: 'Em chưa làm khảo sát đầu vào. Làm xong, hệ thống sẽ chọn mức gợi ý phù hợp hơn với em.' })
-  for (const x of td.nv) if (x.trang_thai === 'CAN_SUA') canhBao.push({ loai: 'CAN_SUA', muc: 'can_lam', ma_nv: x.ma, noi_dung: `${tenBai(x.ma)}: cô đề nghị em sửa lại. ${x.nhan_xet ?? ''}`.trim() })
+  for (const x of td.nv) if (x.trang_thai === 'CAN_SUA') canhBao.push({ loai: 'CAN_SUA', muc: 'can_lam', ma_nv: x.ma, noi_dung: `${tenBai(x.ma)}: thầy cô đề nghị em sửa lại. ${x.nhan_xet ?? ''}`.trim() })
   const i = td.nv.map((x) => XONG.has(x.trang_thai))
   const cuoi = i.lastIndexOf(true)
   for (let k = 0; k < cuoi; k++) if (!i[k]) canhBao.push({ loai: 'BO_SOT', muc: 'nhac', ma_nv: td.nv[k].ma, noi_dung: `${tenBai(td.nv[k].ma)} chưa nộp trong khi em đã làm các nhiệm vụ sau nó.` })

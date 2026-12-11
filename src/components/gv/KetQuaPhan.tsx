@@ -12,8 +12,8 @@ import {
 const CHANG_SAU: Partial<Record<Chot, number>> = { C1: 2, C2: 3, C3: 4 }
 
 const MO_TA: Record<Chot, string> = {
-  NHANH: 'Trước tiết có bài 03. Dựa vào lần tự kiểm đầu ở bài 02 và giả thuyết em viết ở bài 01 (cô gắn nhãn), không cần chấm mức. Hướng đi dùng cho 10 phút đầu bài 03.',
-  C1: 'Sau bài 04. Điểm Phần 1 tính từ mức cô đã chấm ở bài 01, 02, 03. Hướng đi dùng cho Phần 2 (bài 05, 06).',
+  NHANH: 'Trước tiết có bài 03. Dựa vào lần tự kiểm đầu ở bài 02 và giả thuyết em viết ở bài 01 (đã gắn nhãn), không cần chấm mức. Hướng đi dùng cho 10 phút đầu bài 03.',
+  C1: 'Sau bài 04. Điểm Phần 1 tính từ mức đã chấm ở bài 01, 02, 03. Hướng đi dùng cho Phần 2 (bài 05, 06).',
   C2: 'Khi duyệt bài 06. Điểm Phần 2 tính từ bài 05 và 06. Hướng đi dùng cho Phần 3 (bài 07–09).',
   C3: 'Đầu bài 10. Điểm Phần 3 tính từ bài 07, 08, 09. Hướng đi dùng cho Phần 4 (bài 10–12).',
   CUOI: 'Sau bài 12. Điểm Phần 4 tính từ bài 11A và 12. Dùng để giao bài luyện thêm sau bài.',
@@ -70,7 +70,7 @@ export function KetQuaPhan({ chot, chamBai }: { chot: Chot; chamBai?: (ma_nv: st
       const c = chon[h.ma]
       if (c?.nhanh && h.goi_y.nhanh && c.nhanh !== h.goi_y.nhanh && !c.li_do.trim()) thieu[h.ma] = 'Khác gợi ý: ghi lí do một dòng.'
     }
-    if (Object.keys(thieu).length) { setLoiEm(thieu); setLoi('Có em cô chọn khác gợi ý nhưng chưa ghi lí do.'); return }
+    if (Object.keys(thieu).length) { setLoiEm(thieu); setLoi('Có em được chọn khác gợi ý nhưng chưa ghi lí do.'); return }
     if (!ds.length) { setLoi('Chưa chọn hướng đi cho em nào.'); return }
     setDangLuu(true); setLoi('')
     try {
@@ -100,11 +100,11 @@ export function KetQuaPhan({ chot, chamBai }: { chot: Chot; chamBai?: (ma_nv: st
     <div className="grid min-w-0 gap-4">
       <div>
         <h2 className="gv-title">{TEN_KET_QUA[chot]}</h2>
-        <p className="gv-sub max-w-[70ch]">{MO_TA[chot]} Hệ thống gợi ý hướng đi, cô quyết định. Học sinh chỉ thấy điểm.</p>
+        <p className="gv-sub max-w-[70ch]">{MO_TA[chot]} Hệ thống gợi ý hướng đi, giáo viên quyết định. Học sinh chỉ thấy điểm.</p>
       </div>
       {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
       {!dl ? <Trong>Đang tải…</Trong> : !dl.hoc_sinh.length ? <Trong>Lớp chưa có học sinh.</Trong> : <>
-        {!dl.ap_dung && <KhoiLuuY>{dl.lop.ten} là lớp đối chứng: không chọn hướng đi cho em. Bảng dưới chỉ để cô theo dõi điểm.</KhoiLuuY>}
+        {!dl.ap_dung && <KhoiLuuY>{dl.lop.ten} là lớp đối chứng: không chọn hướng đi cho em. Bảng dưới chỉ để theo dõi điểm.</KhoiLuuY>}
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {NHANH.map((n) => <div key={n} className="gv-k"><span className="gv-t2">{TEN_NHANH[n]}</span><b>{dem[n]}</b></div>)}
           <div className="gv-k"><span className="gv-t2">{chot === 'NHANH' ? 'Chưa đủ dữ liệu' : 'Chưa đủ bài chấm'}</span><b>{dem.chua_goi_y}</b></div>
@@ -121,7 +121,7 @@ export function KetQuaPhan({ chot, chamBai }: { chot: Chot; chamBai?: (ma_nv: st
               {chot === 'NHANH' ? <><th>Tự kiểm bài 02</th><th>Giả thuyết bài 01 và nhãn</th><th>Tự tin</th></>
                 : <><th>Điểm {TEN_KET_QUA[chot].replace('Kết quả ', '')}</th><th>Mức đã chấm</th>{nghienCuu && <th className="so">Luỹ kế</th>}</>}
               <th>Hệ thống gợi ý</th>
-              {dl.ap_dung && <th style={{ minWidth: 262 }}>Cô chọn</th>}
+              {dl.ap_dung && <th style={{ minWidth: 262 }}>Hướng đi chọn</th>}
             </tr></thead>
             <tbody>{hs.map((h) => (
               <Hang key={h.ma} h={h} chot={chot} apDung={dl.ap_dung} c={chon[h.ma] ?? { nhanh: null, li_do: '' }} loi={loiEm[h.ma]}
@@ -138,14 +138,14 @@ export function KetQuaPhan({ chot, chamBai }: { chot: Chot; chamBai?: (ma_nv: st
           </div>)}
         {CHANG_SAU[chot] && (
           <div className="gv-card flex flex-wrap items-center gap-3 px-[18px] py-3.5">
-            <span className="gv-t2 min-w-[14rem] flex-1">Phần {CHANG_SAU[chot]} mở cho em nào cô đã xác nhận. Tới tiết học có thể mở cho cả lớp một lần{dl.ap_dung ? '' : ' (cách duy nhất ở lớp đối chứng)'}.</span>
+            <span className="gv-t2 min-w-[14rem] flex-1">Phần {CHANG_SAU[chot]} mở cho em nào đã được xác nhận. Tới tiết học có thể mở cho cả lớp một lần{dl.ap_dung ? '' : ' (cách duy nhất ở lớp đối chứng)'}.</span>
             {dl.chang_da_mo.includes(CHANG_SAU[chot]!)
               ? <span className="gv-pill xanh">Phần {CHANG_SAU[chot]} đã mở cho cả lớp</span>
               : <button type="button" className="gv-btn is-sm" onClick={() => void moChang(CHANG_SAU[chot]!)}>Mở Phần {CHANG_SAU[chot]} cho cả lớp</button>}
           </div>)}
         {nghienCuu && (
           <p className="gv-t2">
-            Luật {dl.luat.phien_ban}. Củng cố khi trung bình mức dưới {so(dl.luat.nguong.cung_co_duoi, 1)} hoặc có M1 · Mở rộng khi từ {so(dl.luat.nguong.mo_rong_tu, 1)}, không chỉ báo nào dưới M{dl.luat.nguong.mo_rong_muc_toi_thieu} và ít nhất {dl.luat.nguong.mo_rong_so_tu_lam} chỉ báo tự làm · chỉ báo M1–M2 kèm một bài bù. Điểm mỗi phần tối đa 2,5; điểm chủ đề = trung bình mức 12 chỉ báo × 2,5. Xin gợi ý không bị trừ điểm.
+            Luật {dl.luat.phien_ban}. Củng cố khi trung bình mức dưới {so(dl.luat.nguong.cung_co_duoi, 1)} hoặc có M1, Mở rộng khi từ {so(dl.luat.nguong.mo_rong_tu, 1)}, không chỉ báo nào dưới M{dl.luat.nguong.mo_rong_muc_toi_thieu} và ít nhất {dl.luat.nguong.mo_rong_so_tu_lam} chỉ báo tự làm, chỉ báo M1–M2 kèm một bài bù. Điểm mỗi phần tối đa 2,5; điểm chủ đề = trung bình mức 12 chỉ báo × 2,5. Xin gợi ý không bị trừ điểm.
           </p>)}
       </>}
     </div>
@@ -178,10 +178,10 @@ function Hang({ h, chot, apDung, c, loi, datChon, ganNhan, nghienCuu, chamBai }:
           <div className="flex flex-wrap gap-1.5">{h.chang?.chi_bao.map((x) => {
             const ma = CHI_BAO_NV[x.chi_bao]
             const nhan = `${nghienCuu ? x.chi_bao : tenBai(ma)} ${x.muc === null ? '–' : `M${x.muc}`}`
-            const tieuDe = `${tenBai(ma)} · ${tenChiBao(x.chi_bao)}${x.boi_canh === 'CO_HO_TRO' ? ' · có mở gợi ý' : x.boi_canh === 'DOC_LAP' ? ' · tự làm' : ''}`
+            const tieuDe = `${tenBai(ma)}. ${tenChiBao(x.chi_bao)}${x.boi_canh === 'CO_HO_TRO' ? ', có mở gợi ý' : x.boi_canh === 'DOC_LAP' ? ', tự làm' : ''}`
             const mau = x.muc === null ? 'xam' : x.muc <= 2 ? 'vang' : 'xanh'
             return x.muc === null && chamBai
-              ? <button key={x.chi_bao} type="button" title={`${tieuDe} · bấm để chấm`} onClick={() => chamBai(ma)} className={`gv-pill ${mau} underline underline-offset-2`}>{nhan} chấm</button>
+              ? <button key={x.chi_bao} type="button" title={`${tieuDe}, bấm để chấm`} onClick={() => chamBai(ma)} className={`gv-pill ${mau} underline underline-offset-2`}>{nhan} chấm</button>
               : <span key={x.chi_bao} title={tieuDe} className={`gv-pill ${mau}`}>{nhan}</span>
           })}</div>
         </td>
@@ -202,7 +202,7 @@ function Hang({ h, chot, apDung, c, loi, datChon, ganNhan, nghienCuu, chamBai }:
             {(khac || c.li_do) && <input aria-label={`Lí do cho ${h.ho_ten}`} value={c.li_do} maxLength={500} onChange={(e) => datChon({ ...c, li_do: e.target.value })}
               placeholder={khac ? 'Khác gợi ý: vì sao?' : 'Lí do (không bắt buộc)'} className="gv-input mt-2" style={loi ? { borderColor: '#e15b6a' } : undefined} />}
             {loi && <p className="mt-1 text-[12.5px] text-rose-700">{loi}</p>}
-            {chuaDu && <p className="gv-t2 mt-1">Chưa đủ bài chấm: cô chọn theo nhận định của mình</p>}
+            {chuaDu && <p className="gv-t2 mt-1">Chưa đủ bài chấm: chọn theo nhận định của giáo viên</p>}
             {h.quyet_dinh && <p className="gv-t2 mt-1">Đã xác nhận: {TEN_NHANH[h.quyet_dinh.nhanh_gv]}</p>}
           </>
         </td>)}

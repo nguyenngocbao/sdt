@@ -74,6 +74,7 @@
 .hs-ico { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #6732a5; display: grid; place-items: center; flex: none; box-shadow: 0 8px 16px -10px #6732a5; }
 .hs-k { background: #fff; padding: 16px 18px; }
 .hs-k .hs-t3 { display: block; font-size: 12px; font-weight: 600; color: var(--hs-ink2); }
+.hs-k-chua { display: block; margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--hs-muted); }
 .hs-k b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.04em; line-height: 1.2; color: var(--hs-strong); font-variant-numeric: tabular-nums; }
 .hs-ks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--hs-hair2); }
 @media (min-width: 768px) { .hs-ks { grid-template-columns: repeat(4, 1fr); } .hs-k { padding: 16px 22px; } }
@@ -314,3 +315,50 @@
   .hs-work.has-nhom > .hs-lam .hs-dock { background: #fff; border: 1px solid var(--hs-hair); border-radius: 22px; box-shadow: var(--hs-shadow-card); padding: 16px 24px; }
 }
 }
+
+/* NHÁP bố cục khảo sát màn rộng (chưa duyệt) */
+@layer components {
+.hs-ksat-ben { display: none; }
+.hs-ksat-chinh { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.hs-dapan label { gap: 12px; }
+.hs-dapan label b { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--hs-brand); background: var(--hs-tint); }
+.hs-dapan label.on b { background: var(--sdt-green); color: #fff; }
+.hs-ksat-gui { display: grid; gap: 6px; }
+.hs-ksat-gui .hs-t3 { text-align: center; }
+@media (min-width: 768px) {
+  .hs-dapan { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hs-dapan label { min-height: 64px; align-items: center; }
+  .hs-ksat-gui { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 4px; }
+  .hs-ksat-gui .hs-t3 { text-align: left; }
+  .hs-ksat-gui .hs-btn { width: auto; min-width: 140px; padding: 0 32px; height: 48px; }
+  .hs-ksat-gui .hs-btn.is-off { background: #eef2ea; color: #8b998c; }
+  .hs-dock.is-chat { padding: 18px; }
+}
+@media (min-width: 1024px) {
+  .hs-app.is-toan-man .hs-main:has(.hs-ksat) { max-width: 1120px; }
+  .hs-ksat { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 36px; align-items: start; }
+  .hs-ksat-ben { display: block; position: sticky; top: 96px; background: #fff; border: 1px solid var(--hs-hair); border-radius: 20px; overflow: hidden; }
+  .hs-ksat-ben img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .hs-ksat-ben-in { padding: 20px 22px 22px; display: grid; gap: 8px; }
+  .hs-ksat-nhan { margin: 0; font-size: 13px; font-weight: 600; color: var(--hs-brand); }
+  .hs-ksat-tieu { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; color: var(--hs-strong); }
+  .hs-ksat-tien { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--hs-hair2); display: grid; gap: 10px; font-size: 14px; font-weight: 600; color: var(--hs-strong); }
+  .hs-ksat-tien ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .hs-ksat-tien li { height: 6px; border-radius: 3px; background: var(--hs-hair); }
+  .hs-ksat-tien li.xong { background: var(--sdt-green); }
+  .hs-ksat-tien li.nay { background: var(--hs-bar2); }
+  .hs-hang { margin-right: 96px; }
+}
+}
+@media (max-width: 767px) { .hs-ksat-gui .hs-t3 { display: none; } }
+/* NHÁP màn làm bài màn rộng (chưa duyệt) */
+@media (min-width: 1024px) {
+  .hs-doc { display: flex; flex-direction: column; }
+  .hs-doc > .hs-q { order: 0; }
+  .hs-doc > p.rounded-xl { order: 1; }
+  .hs-doc > div:has(> .hs-video) { order: 2; }
+  .hs-video { display: block; max-height: 46vh; width: auto; max-width: 100%; margin: 0 auto; }
+  .hs-doc > div:has(> .hs-video) > .hs-t3 { text-align: center; }
+}
+.hs-btn.is-line.is-off, .hs-btn.is-line:disabled { background: transparent; color: #9aa69b; box-shadow: inset 0 0 0 1px var(--hs-hair); }
+@media (min-width: 1024px) { .hs-work.is-trai .hs-dock { width: 380px; } }

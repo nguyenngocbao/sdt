@@ -169,9 +169,5 @@
 /* Ngoài @layer để thắng nền .sdt-app ở trên (quy tắc ngoài layer luôn thắng quy tắc trong layer) */
 .sdt-app.hs-app, .sdt-app.gv-app {
   color: var(--hs-ink);
-  background:
-    radial-gradient(circle at 89% 8%, var(--hs-mesh1), transparent 30%),
-    radial-gradient(circle at 12% 62%, var(--hs-mesh3), transparent 32%),
-    radial-gradient(circle at 70% 96%, var(--hs-mesh2), transparent 34%),
-    var(--hs-paper);
+  background: var(--hs-paper); /* bỏ các vệt màu loang: nền phẳng cho dễ đọc */
 }

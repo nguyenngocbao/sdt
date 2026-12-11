@@ -34,7 +34,7 @@ export function ManL_HocSinh() {
         <label className="w-full max-w-[260px]"><span className="sr-only">Tìm tên em</span><input id="tim-hoc-sinh" className="gv-input" value={tim} onChange={(e) => setTim(e.target.value)} placeholder="Tìm tên em" /></label>
         <div className="gv-card overflow-x-auto">
           <table className="gv-table is-gon min-w-[500px]">
-            <thead><tr><th>Em</th><th>Đã làm</th>{[1, 2, 3, 4].map((p) => <th key={p} className="so" title={`Điểm Phần ${p}, tối đa 2,5`}>P{p}</th>)}<th className="so" title="Điểm cả bài, thang 10; có khi đã chấm đủ">Cả bài</th><th>Cô cần</th></tr></thead>
+            <thead><tr><th>Em</th><th>Đã làm</th>{[1, 2, 3, 4].map((p) => <th key={p} className="so" title={`Điểm Phần ${p}, tối đa 2,5`}>P{p}</th>)}<th className="so" title="Điểm cả bài, thang 10; có khi đã chấm đủ">Cả bài</th><th>Cần làm</th></tr></thead>
             <tbody>{ds.map((h) => {
               const can = h.duyet.length + h.cham.length
               return (

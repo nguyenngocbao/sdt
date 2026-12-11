@@ -29,7 +29,7 @@ export function HoSoHocSinh({ em, ds, dm, tab, doiEm, doiTab, dong }: {
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <h2 className="text-[20px] font-extrabold">{em.ho_ten}</h2>
-          <p className="gv-t2">Đã làm {em.da_lam}/13 bài{ct ? ` · ${ct.tong_quan.ho_tro.co_ho_tro} bài có dùng gợi ý` : ''}{em.nhom ? ` · nhóm ${em.nhom}` : ''}</p>
+          <p className="gv-t2">Đã làm {em.da_lam}/13 bài{ct ? `, ${ct.tong_quan.ho_tro.co_ho_tro} bài có dùng gợi ý` : ''}{em.nhom ? `, nhóm ${em.nhom}` : ''}</p>
         </div>
         <button type="button" disabled={!truoc} onClick={() => truoc && doiEm(truoc.ma)} aria-label="Em trước" className="grid h-11 w-11 place-items-center rounded-full text-ink-soft hover:bg-slate-100 disabled:opacity-30"><ChevronLeft size={18} /></button>
         <button type="button" disabled={!sau} onClick={() => sau && doiEm(sau.ma)} aria-label="Em sau" className="grid h-11 w-11 place-items-center rounded-full text-ink-soft hover:bg-slate-100 disabled:opacity-30"><ChevronRight size={18} /></button>
@@ -60,11 +60,11 @@ export function HoSoHocSinh({ em, ds, dm, tab, doiEm, doiTab, dong }: {
       {tab === 'bai-nop' && (!ct ? <Trong>Đang tải…</Trong> : !ct.bai.length ? <Trong>Em chưa nộp bài nào.</Trong> : (
         <div className="grid gap-3">
           {ct.bai.map(({ ma, bai_nop }) => { const n = dm.find((x) => x.ma === ma); return n && (
-            <Card key={ma} title={`${tenBai(ma)} · ${n.ten}`} action={<><Chip tone={bai_nop.so_goi_y > 0 ? 'teal' : 'green'}>{bai_nop.so_goi_y > 0 ? `${bai_nop.so_goi_y} gợi ý` : 'Tự làm'}</Chip>{bai_nop.quyet_dinh && <Chip tone={bai_nop.quyet_dinh === 'DA_DUYET' ? 'green' : 'amber'}>{TEN_TRANG_THAI_NV[bai_nop.quyet_dinh].nhan}</Chip>}</>}>
-              <BaiNopXem nv={n} du_lieu={bai_nop.du_lieu} anh={bai_nop.anh} />{bai_nop.nhan_xet && <p className="mt-2 text-[12.5px] text-ink-soft"><b>Nhận xét của cô:</b> {bai_nop.nhan_xet}</p>}
+            <Card key={ma} title={`${tenBai(ma)}. ${n.ten}`} action={<><Chip tone={bai_nop.so_goi_y > 0 ? 'teal' : 'green'}>{bai_nop.so_goi_y > 0 ? `${bai_nop.so_goi_y} gợi ý` : 'Tự làm'}</Chip>{bai_nop.quyet_dinh && <Chip tone={bai_nop.quyet_dinh === 'DA_DUYET' ? 'green' : 'amber'}>{TEN_TRANG_THAI_NV[bai_nop.quyet_dinh].nhan}</Chip>}</>}>
+              <BaiNopXem nv={n} du_lieu={bai_nop.du_lieu} anh={bai_nop.anh} />{bai_nop.nhan_xet && <p className="mt-2 text-[12.5px] text-ink-soft"><b>Nhận xét:</b> {bai_nop.nhan_xet}</p>}
               {ct.moc.some((m) => m.ma_nv === ma) && <details className="mt-3 rounded-lg bg-slate-50 px-3 py-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-brand-700">Bản đầu em đã khoá (để so sánh)</summary>
                 <div className="mt-2"><BaiNopXem nv={n} du_lieu={ct.moc.filter((m) => m.ma_nv === ma).reduce((a, m) => ({ ...a, ...m.du_lieu }), {})} anh={[]} /></div></details>}
-              {ct.gop_y.filter((g) => g.ma_nv === ma).map((g, k) => <p key={k} className="mt-2 text-[12.5px] text-ink-soft"><b>{g.ma_hs_gui === ct.hoc_sinh.ma ? `Em góp ý cho ${tenHs(g.ma_hs_nhan)}` : `${tenHs(g.ma_hs_gui)} góp ý cho em`}:</b> {Object.values(g.noi_dung).join(' · ')}</p>)}
+              {ct.gop_y.filter((g) => g.ma_nv === ma).map((g, k) => <p key={k} className="mt-2 text-[12.5px] text-ink-soft"><b>{g.ma_hs_gui === ct.hoc_sinh.ma ? `Em góp ý cho ${tenHs(g.ma_hs_nhan)}` : `${tenHs(g.ma_hs_gui)} góp ý cho em`}:</b> {Object.values(g.noi_dung).join(', ')}</p>)}
             </Card>) })}
         </div>))}
 

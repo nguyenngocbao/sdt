@@ -32,7 +32,7 @@ export function ViecLoTrinh({ m, xong }: { m: NhiemVu; xong: () => void }) {
     <li className="rounded-xl p-3.5 ring-1 ring-slate-200 sm:p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="text-sm font-bold">{m.tieu_de}</h4>
-        <span className="text-[12px] text-ink-soft">{NOI_LAM_NV[m.noi_lam]} · khoảng {m.phut} phút · liên quan {m.chi_bao}</span>
+        <span className="text-[12px] text-ink-soft">{NOI_LAM_NV[m.noi_lam]}, khoảng {m.phut} phút, liên quan {m.chi_bao}</span>
       </div>
       <p className="mt-1 text-[13px]">{m.huong_dan}</p>
       <p className="mt-1 text-[12px] text-ink-soft">{tenChiBao(m.chi_bao)}</p>

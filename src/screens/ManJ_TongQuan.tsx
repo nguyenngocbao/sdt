@@ -30,25 +30,26 @@ export function ManJ_TongQuan() {
       <section className="hs-card overflow-hidden">
         <div className="hs-ch"><h2 className="hs-h2">Điểm từng phần</h2></div>
         <div className="hs-ks">
-          {[1, 2, 3, 4].map((n) => <div key={n} className="hs-k"><span className="hs-t3">Phần {n}</span><b>{diemPhan(n) ? so(diemPhan(n)!.diem) : '–'}</b></div>)}
+          {[1, 2, 3, 4].map((n) => <div key={n} className="hs-k"><span className="hs-t3">Phần {n}</span>{diemPhan(n) ? <b>{so(diemPhan(n)!.diem)}</b> : <span className="hs-k-chua">Chưa có điểm</span>}</div>)}
         </div>
-        <p className="hs-t3 px-[18px] py-3 md:px-[22px]">Mỗi phần tối đa 2,5 điểm, hiện khi cô xem xong phần đó. Xin gợi ý không bị trừ điểm.</p>
+        <p className="hs-t3 px-[18px] py-3 md:px-[22px]">Mỗi phần tối đa 2,5 điểm, hiện khi thầy cô xem xong phần đó. Xin gợi ý không bị trừ điểm.</p>
       </section>
 
       <div className="hs-cols is-kq">
       <section className="hs-card overflow-hidden">
-        <div className="hs-ch"><h2 className="hs-h2">Cô nhận xét</h2></div>
-        {!hs ? <p className="hs-body">Đang tải…</p> : daCham.length === 0 ? <p className="hs-body">Cô chưa chấm bài nào của em. Khi cô chấm, nhận xét sẽ hiện ở đây.</p> : (
+        <div className="hs-ch"><h2 className="hs-h2">Thầy cô nhận xét</h2></div>
+        {!hs ? <p className="hs-body">Đang tải…</p> : daCham.length === 0 ? <p className="hs-body">Thầy cô chưa chấm bài nào của em. Khi có bài được chấm, nhận xét sẽ hiện ở đây.</p> : (
           <ul>{daCham.map((o) => (
             <li key={o.chi_bao} className="hs-li" style={{ alignItems: 'flex-start' }}>
               <span className={`hs-pill flex-none ${o.muc! >= 3 ? 'xanh' : 'vang'}`}>Mức {o.muc}/4</span>
               <span className="min-w-0 flex-1"><span className="ten block">{TEN_NGAN[o.chi_bao] ?? o.chi_bao}</span>
-                <span className="hs-t3 block">{tenBaiHs(CHI_BAO_NV[o.chi_bao] ?? o.ma_nv)}{o.li_do ? ` · “${o.li_do}”` : ''}</span></span>
+                <span className="hs-t3 block">{tenBaiHs(CHI_BAO_NV[o.chi_bao] ?? o.ma_nv)}{o.li_do ? `, “${o.li_do}”` : ''}</span></span>
             </li>))}</ul>)}
       </section>
 
       <section className="hs-card hs-td overflow-hidden">
         <div className="hs-ch"><h2 className="hs-h2">Em đã đi tới đâu</h2></div>
+        {t.truc.every((x) => x.tien_do === 0) ? <p className="hs-body">Em chưa làm xong bài nào. Làm xong bài đầu, phần này sẽ bắt đầu đầy lên.</p> : <>
         <div className="pb-1 pt-2.5">
           {t.truc.map((x) => (
             <div key={x.ma} className="hs-pb">
@@ -58,6 +59,7 @@ export function ManJ_TongQuan() {
             </div>))}
         </div>
         <p className="hs-t3 px-[18px] pb-4 pt-1.5 md:px-[22px]">Đây không phải điểm số, chỉ để em thấy mình đã đi tới đâu.</p>
+        </>}
       </section>
       </div>
     </>

@@ -8,9 +8,9 @@ import { useAuth } from '../lib/auth'
 import { Lightbulb as Bong } from 'lucide-react'
 
 const BUOC_HS: [string, string][] = [
-  ['Làm một cây cầu giấy', 'Em thiết kế và làm cầu qua nhiều bài nhỏ. Cô mở bài nào thì em làm bài đó.'],
+  ['Làm một cây cầu giấy', 'Em thiết kế và làm cầu qua nhiều bài nhỏ. Thầy cô mở bài nào thì em làm bài đó.'],
   ['Tự làm trước, bí thì xin gợi ý', 'Gợi ý là một câu hỏi giúp em nghĩ tiếp, không phải đáp án.'],
-  ['Trả lời 18 câu ngắn trước bài đầu', 'Khoảng 5 phút. Không có đúng sai và không tính điểm.'],
+  ['Trả lời 5 câu ngắn trước bài đầu', 'Chỉ vài phút. Không có đúng sai và không tính điểm.'],
 ]
 
 export function ManH_HuongDan() {
@@ -31,7 +31,7 @@ export function ManH_HuongDan() {
       <section className="grid gap-1.5 rounded-[20px] border border-[#ddd0f3] bg-[#f3edfb] px-4 py-3.5 text-[15px]">
         <h2 className="text-[17px] font-bold text-[#5b3aa6]">Về gợi ý</h2>
         <div>• Gợi ý mở sau khi em đã thử và làm bài một lúc.</div>
-        <div>• Cô nhắc em sửa bài thì gợi ý mở ngay.</div>
+        <div>• Thầy cô nhắc em sửa bài thì gợi ý mở ngay.</div>
         <div>• Có xin gợi ý hay không đều không bị trừ điểm.</div>
       </section>
       <button type="button" className="hs-btn is-line" onClick={() => window.dispatchEvent(new Event('sdt:mo-gioi-thieu'))}><Bong size={18} />Xem lại phần giới thiệu</button>
