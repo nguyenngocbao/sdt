@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, BookOpen, ChevronDown, HelpCircle, LayoutDashboard, Leaf, LogOut, Menu, Settings2, Users, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronDown, HelpCircle, LayoutDashboard, LogOut, Menu, Settings2, Users, X, type LucideIcon } from 'lucide-react'
 import { MAN_TRONG_LOP, useApp, type ManHinh } from '../../lib/store'
 import { layViecCanLam, SU_KIEN_VIEC_DOI, type ViecCanLam } from '../../data/nv'
 import { TEN_VAI_TRO } from '../../lib/cong'
 import { Avatar, Toast } from '../ui/Ui'
 import { useAuth } from '../../lib/auth'
 import { GioiThieu } from './GioiThieu'
+import { Logo } from '../ui/Logo'
 
 /** G20 — khung cổng giáo viên theo bản thiết kế đã duyệt (Màn 1, 2, 8; CSS ở src/styles/giao-vien.css).
  *  Ngoài lớp: thanh trên có Trang chủ, Hướng dẫn, không thanh bên. Trong lớp: thanh trên "← Tất cả lớp · tên lớp ▾",
@@ -151,7 +152,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <TenLop />
           {lop && <span className="gv-meta hidden md:inline">{lop.so_hoc_sinh} em, {lop.che_do === 'DOI_CHUNG' ? 'đối chứng' : 'thực nghiệm'}</span>}
         </> : <>
-          <span className="gv-logo"><span className="gv-logo-icon"><Leaf size={18} /></span><span className="hidden sm:inline">SDT 2.0</span></span>
+          <span className="gv-logo"><Logo tone="toi" size={30} anChu /></span>
           <nav className="gv-tnav" aria-label="Điều hướng chính">
             <button type="button" aria-current={s.man_hinh === 'T' ? 'page' : undefined} onClick={() => di('T')}>Trang chủ</button>
             <button type="button" aria-current={s.man_hinh === 'H' ? 'page' : undefined} onClick={() => di('H')}>Hướng dẫn</button>

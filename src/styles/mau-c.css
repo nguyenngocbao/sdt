@@ -49,3 +49,9 @@
   .gv-chao { flex-direction: column; align-items: stretch; }
   .gv-chao .gv-btn { justify-content: center; }
 }
+
+/* G34 - Logo cỏ bốn lá kèm chữ Student Digital Twin nhỏ */
+.sdt-logo { display: inline-flex; align-items: center; gap: 9px; }
+.sdt-logo-chu { font-size: 14px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
+.gv-top .sdt-logo-chu, .hs-top .sdt-logo-chu { color: #fff; }
+.sdt-brand .sdt-logo-chu { font-size: 17px; color: var(--sdt-green-dark, #0b3d25); letter-spacing: -.015em; }

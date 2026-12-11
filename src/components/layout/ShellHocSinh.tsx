@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BookOpen, CircleHelp, Leaf, Trophy, type LucideIcon } from 'lucide-react'
+import { BookOpen, CircleHelp, Trophy, type LucideIcon } from 'lucide-react'
 import { useApp, type ManHinh } from '../../lib/store'
 import { useAuth } from '../../lib/auth'
 import { Avatar, Toast } from '../ui/Ui'
 import { BangTaiKhoan } from './Shell'
 import { GioiThieu } from './GioiThieu'
+import { Logo } from '../ui/Logo'
 
 const TAB: Partial<Record<ManHinh, { nhan: string; icon: LucideIcon }>> = {
   I: { nhan: 'Bài học', icon: BookOpen },
@@ -41,7 +42,7 @@ export function ShellHocSinh({ children }: { children: ReactNode }) {
       {!laLamBai && (
         <header className="hs-top">
           <div className="hs-top-in">
-            <span className="hs-logo"><span className="hs-logo-icon"><Leaf size={17} aria-hidden="true" /></span>SDT 2.0</span>
+            <span className="hs-logo"><Logo tone="toi" size={30} /></span>
             <nav aria-label="Điều hướng chính" className="hs-ttabs">
               {tabs.map(({ man, nhan }) => <button key={man} type="button" aria-current={man === s.man_hinh ? 'page' : undefined} onClick={() => di(man)}>{nhan}</button>)}
             </nav>

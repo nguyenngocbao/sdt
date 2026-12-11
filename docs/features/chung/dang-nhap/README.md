@@ -30,7 +30,7 @@ Học sinh là cổng mặc định ở gốc tên miền. Không có trang ch�
 - Theo bản thiết kế FE đã duyệt (G21): dưới 768px thanh đầu 56px (logo, tài khoản) và thanh tab ở đáy 64px (Bài học · Kết quả · Hướng dẫn); khảo sát ẩn thanh tab, làm bài ẩn cả thanh đầu. Từ 768px: thanh đầu 64px có 3 tab ở giữa, một cột nội dung rộng tối đa 760px. Tên chủ đề và lớp hiển thị thêm từ 1280px.
 - Chạm lại tab đang mở thì màn về trạng thái đầu (đang làm nhiệm vụ thì về danh sách).
 - Thanh nút (làm bài, khảo sát) dính sát đáy màn hình, ô nhập luôn nằm trên nó. Bảng tài khoản và hộp giới thiệu mở từ đáy màn hình.
-- Trang đăng nhập: nền sáng, thương hiệu SDT2.0 và nội dung riêng theo vai trò; desktop có ảnh chủ đề cạnh form, mobile gom một cột và ẩn ảnh lớn để ưu tiên form.
+- Trang đăng nhập: nền sáng, logo cỏ bốn lá kèm chữ "Student Digital Twin" và nội dung riêng theo vai trò; desktop có ảnh chủ đề cạnh form, mobile gom một cột và ẩn ảnh lớn để ưu tiên form.
 
 ## Vị trí
 
@@ -44,3 +44,4 @@ Code: [module web](../../../modules/web/README.md) (entry cổng, khung, store),
 - Chưa thử trên máy iOS/Android thật.
 
 Lịch sử thay đổi: [changelog/](changelog/).
+- Logo (G34): `src/components/ui/Logo.tsx`, hình cỏ bốn lá (bốn lá ứng với bốn hợp phần A, B, C, D) kèm chữ "Student Digital Twin" cỡ nhỏ, không ghi "2.0". Dùng chung cho màn đăng nhập, thanh trên trang giáo viên (điện thoại chỉ hiện hình) và trang học sinh. Favicon ở `public/favicon.svg`.

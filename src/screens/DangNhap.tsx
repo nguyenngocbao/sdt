@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, GraduationCap, Leaf, LockKeyhole, Mail, ShieldCheck, Users } from 'lucide-react'
+import { ArrowRight, GraduationCap, LockKeyhole, Mail, ShieldCheck, Users } from 'lucide-react'
 import type { VaiTro } from '../types'
 import { useAuth } from '../lib/auth'
 import { CHU_DE_TRIEN_KHAI } from '../lib/dedai'
+import { Logo } from '../components/ui/Logo'
 
 const anhCau = new URL('../assets/cau-giay.webp', import.meta.url).href
 const ROLE: Record<VaiTro, { title: string; description: string; icon: typeof GraduationCap }> = {
@@ -28,7 +29,7 @@ export function DangNhap({ vaiTro }: { vaiTro: VaiTro }) {
     <main className="sdt-login">
       <div className="sdt-login-layout">
         <section className="sdt-login-story">
-          <div className="sdt-brand"><Leaf aria-hidden="true" /><span>SDT<span className="font-medium">2.0</span></span></div>
+          <div className="sdt-brand"><Logo size={40} /></div>
           <div className="sdt-login-message"><p className="sdt-eyebrow">Công nghệ 10: học qua thiết kế</p><h1>Cùng một thử thách.<br />Mỗi em một hành trình.</h1><p>Từ một tờ giấy, khám phá những ý tưởng có thể vươn xa.</p></div>
           <div className="sdt-login-photo"><img src={anhCau} alt="Cầu giấy trên hai điểm tựa trong lớp học ngập nắng" /><span>{CHU_DE_TRIEN_KHAI}</span></div>
           <p className="sdt-login-caption">Thử ý tưởng, tìm bằng chứng, cùng tiến bộ</p>
